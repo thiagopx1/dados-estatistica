@@ -1,0 +1,749 @@
+@G Conceitos do modelo relacional | #c792ea | Antes dos comandos: como um banco relacional organiza os dados. Os exemplos do curso usam o banco hospital_curso.sqlite, com as tabelas MEDICO, PACIENTE e INTERNACAO.
+@@ Tabela, linha e coluna
+::k SQL
+::f Banco de Dados · Aula 8
+::o Num banco relacional os dados ficam em tabelas (relações). Cada coluna é um atributo (nome, idade) e cada linha é um registro (um paciente).
+::q É como uma planilha com regras: cada coluna tem um tipo definido e um conjunto de valores aceitos (o "domínio", ex.: sexo só aceita 'F' ou 'M').
+::p Tabela (relação) | conjunto de linhas com as mesmas colunas. Ex.: PACIENTE.
+::p Coluna (atributo) | uma característica. Ex.: nome, sexo, cidade.
+::p Linha (tupla, registro) | uma ocorrência. Ex.: a paciente Ana Silva.
+::p Grau | número de colunas da tabela.
+::p Cardinalidade | número de linhas da tabela.
+::p Domínio | os valores válidos de uma coluna (ex.: idade entre 0 e 150).
+::e
+SELECT * FROM PACIENTE
+::r
+  id_paciente          nome  data_nasc sexo   cidade id_medico
+1           1     Ana Silva 1981-04-12    F Brasília         1
+2           2 Carlos Mendes 1956-09-03    M  Goiânia         2
+3           3 Beatriz Costa 1968-07-25    F Brasília         1
+4           4  José Almeida 1985-11-30    M Anápolis         3
+5           5  Márcia Rocha 1952-03-18    F  Goiânia         2
+::a Neste banco PACIENTE tem grau 6 (6 colunas) e cardinalidade 5 (5 linhas).
+::v PRIMARY KEY (chave primária) | FOREIGN KEY (chave estrangeira) | Relacionamentos 1:1, 1:N e N:M
+@@ PRIMARY KEY (chave primária)
+::k SQL
+::f Banco de Dados · Aulas 8 e 10
+::o A coluna que identifica cada linha de forma única: nunca se repete e nunca fica vazia.
+::q É o "CPF" da linha. id_paciente = 1 é sempre e só a Ana Silva. No SQLite, uma coluna INTEGER PRIMARY KEY é numerada sozinha (1, 2, 3…) quando você não informa o valor.
+::s
+CREATE TABLE TABELA (
+  id_tabela INTEGER PRIMARY KEY,
+  ...
+)
+::p INTEGER PRIMARY KEY | define a chave primária e ativa a numeração automática no SQLite.
+::p PRIMARY KEY (col1, col2) | chave composta: a COMBINAÇÃO das duas colunas é que não pode se repetir.
+::p Chave candidata | outra coluna que também poderia ser a PK (ex.: CPF ou CNS), mas não foi a escolhida.
+::e
+CREATE TABLE IF NOT EXISTS MEDICO (
+  id_medico     INTEGER PRIMARY KEY,
+  nome          TEXT NOT NULL,
+  especialidade TEXT NOT NULL,
+  crm           TEXT UNIQUE NOT NULL
+)
+::r
+[1] 0
+::a dbExecute() devolve 0 para CREATE TABLE porque nenhuma linha de dados foi alterada.
+::a Tentar inserir um id repetido dá erro "UNIQUE constraint failed".
+::v FOREIGN KEY (chave estrangeira) | CREATE TABLE | NOT NULL e UNIQUE
+@@ FOREIGN KEY (chave estrangeira)
+::k SQL
+::f Banco de Dados · Aulas 8 e 10
+::o Uma coluna que aponta para a chave primária de OUTRA tabela, criando a ligação entre as duas.
+::q Em PACIENTE, a coluna id_medico guarda o número do médico responsável. Ela é FK porque "aponta" para MEDICO.id_medico. O banco impede cadastrar um paciente com um médico que não existe.
+::s
+FOREIGN KEY (coluna_local) REFERENCES OUTRA_TABELA(coluna_pk)
+::p coluna_local | a coluna desta tabela que guarda a referência.
+::p REFERENCES | "aponta para".
+::p OUTRA_TABELA(coluna_pk) | a tabela e a chave primária de destino.
+::e
+CREATE TABLE IF NOT EXISTS PACIENTE (
+  id_paciente INTEGER PRIMARY KEY,
+  nome        TEXT NOT NULL,
+  data_nasc   DATE NOT NULL,
+  sexo        TEXT NOT NULL CHECK (sexo IN ('M', 'F')),
+  cidade      TEXT,
+  id_medico   INTEGER NOT NULL,
+  FOREIGN KEY (id_medico) REFERENCES MEDICO(id_medico)
+)
+::r
+[1] 0
+::a O nome da FK NÃO precisa ser igual ao da PK: codigo_pac pode apontar para id_paciente. O que liga é o REFERENCES.
+::a No SQLite, a verificação de FK só funciona depois de dbExecute(con, "PRAGMA foreign_keys = ON"), a cada conexão.
+::a A FK pode aceitar NULL quando o vínculo é opcional.
+::v PRIMARY KEY (chave primária) | PRAGMA foreign_keys = ON | INNER JOIN
+@@ Relacionamentos 1:1, 1:N e N:M
+::k SQL
+::f Banco de Dados · Aula 8
+::o Os três jeitos de duas tabelas se relacionarem: um para um, um para muitos e muitos para muitos.
+::q 1:1 → cada paciente tem um prontuário. 1:N → um médico atende muitos pacientes (a FK fica do lado "muitos", em PACIENTE). N:M → um paciente toma vários medicamentos e um medicamento é dado a vários pacientes: precisa de uma TABELA INTERMEDIÁRIA.
+::p 1:1 | a FK pode ficar em qualquer um dos lados.
+::p 1:N | a FK fica na tabela do lado N (muitos).
+::p N:M | cria-se uma tabela intermediária com as duas FKs (e atributos próprios, como dose e data).
+::e
+CREATE TABLE PRESCRICAO (
+  id_paciente    INTEGER,
+  id_medicamento TEXT,
+  dose           TEXT,
+  PRIMARY KEY (id_paciente, id_medicamento),
+  FOREIGN KEY (id_paciente)    REFERENCES PACIENTE(id_paciente),
+  FOREIGN KEY (id_medicamento) REFERENCES MEDICAMENTO(id_medicamento)
+)
+::a Esse exemplo é da teoria (Aula 8); as tabelas MEDICAMENTO e PRESCRICAO não existem no banco hospital_curso.sqlite.
+::v FOREIGN KEY (chave estrangeira) | INNER JOIN
+@@ -- (comentário em SQL)
+::k SQL
+::f Banco de Dados · Aula 12
+::o Dois hífens iniciam um comentário: o resto da linha é ignorado pelo banco.
+::s
+-- seu comentário
+::e
+SELECT nome, cidade   -- só duas colunas
+FROM PACIENTE
+::r
+           nome   cidade
+1     Ana Silva Brasília
+2 Carlos Mendes  Goiânia
+3 Beatriz Costa Brasília
+4  José Almeida Anápolis
+5  Márcia Rocha  Goiânia
+::a Dentro do R, o SQL está entre aspas; o # do R não funciona ali dentro, use --.
+
+@G SQL dentro do R (DBI e RSQLite) | #4aa3ff | No curso, o SQL é escrito dentro do R. O pacote DBI dá os comandos de conexão e o RSQLite "traduz" para o SQLite, um banco que é só um arquivo .sqlite. Instale uma vez: install.packages(c("DBI", "RSQLite")).
+@@ dbConnect()
+::k DBI
+::f Banco de Dados · Aula 10
+::o Abre a conexão com o banco de dados. No SQLite, se o arquivo não existir, ele é criado vazio.
+::q É "abrir a porta" do banco. O objeto con é a chave dessa porta e vai em todos os comandos seguintes.
+::s
+library(DBI)
+library(RSQLite)
+con <- dbConnect(SQLite(), dbname = "arquivo.sqlite")
+::p SQLite() | o "driver": diz que tipo de banco é.
+::p dbname | o nome do arquivo do banco (na pasta de trabalho).
+::p con <- | guarda a conexão. Pode ter outro nome, mas o curso usa con.
+::e
+library(DBI)
+library(RSQLite)
+con <- dbConnect(SQLite(), dbname = "hospital_curso.sqlite")
+dbExecute(con, "PRAGMA foreign_keys = ON")
+dbListTables(con)
+::r
+[1] 0
+[1] "INTERNACAO" "MEDICO"     "PACIENTE"
+::a Se dbListTables() vier vazio (character(0)), você provavelmente está na pasta errada e o SQLite criou um banco NOVO e vazio. Confira getwd().
+::a O ciclo de toda operação: 1) dbConnect, 2) dbExecute/dbGetQuery, 3) dbDisconnect.
+::v dbExecute() | dbGetQuery() | dbDisconnect() e dbIsValid() | PRAGMA foreign_keys = ON
+@@ PRAGMA foreign_keys = ON
+::k DBI
+::f Banco de Dados · Aulas 10 e 11
+::o Liga, no SQLite, a verificação das chaves estrangeiras (FK). Sem isso, o banco aceita referências inválidas.
+::s
+dbExecute(con, "PRAGMA foreign_keys = ON")
+::r
+[1] 0
+::a Precisa ser executado toda vez que você abrir uma nova conexão.
+::v FOREIGN KEY (chave estrangeira) | dbConnect()
+@@ dbExecute()
+::k DBI
+::f Banco de Dados · Aula 10
+::o Envia ao banco um comando que ALTERA algo (CREATE, INSERT, UPDATE, DELETE, PRAGMA) e devolve quantas linhas foram afetadas.
+::q Regra simples: comandos que criam/mudam → dbExecute(); comandos que perguntam (SELECT) → dbGetQuery().
+::s
+dbExecute(con, "comando SQL")
+::p con | a conexão aberta.
+::p "comando SQL" | o comando, entre aspas duplas. Textos dentro do SQL usam aspas simples: 'Oncologia'.
+::e
+dbExecute(con, "INSERT INTO MEDICO (nome, especialidade, crm)
+                VALUES ('Dra. Carla Lima', 'Oncologia', 'CRM-GO-12345')")
+::r
+[1] 1
+::a O [1] 1 significa "1 linha inserida". Para CREATE TABLE, o retorno é 0.
+::a Aspas: duplas por fora (string do R) e simples por dentro (texto do SQL). Misturar dá erro.
+::v dbGetQuery() | INSERT INTO | CREATE TABLE
+@@ dbGetQuery()
+::k DBI
+::f Banco de Dados · Aulas 10 a 12
+::o Envia uma consulta SELECT ao banco e devolve o resultado como um data frame do R.
+::q Depois disso, o resultado é um data frame comum: você pode guardar numa variável e usar head(), nrow(), dplyr, gráficos…
+::s
+resultado <- dbGetQuery(con, "SELECT ... FROM ...")
+::e
+medicos <- dbGetQuery(con, "SELECT * FROM MEDICO")
+medicos
+class(medicos)
+::r
+  id_medico                nome especialidade          crm
+1         1     Dra. Carla Lima     Oncologia CRM-GO-12345
+2         2    Dr. Rafael Sousa   Pneumologia CRM-GO-67890
+3         3 Dra. Fernanda Neves   Cardiologia CRM-GO-11223
+[1] "data.frame"
+::a Consultas longas podem ocupar várias linhas dentro das aspas; isso facilita a leitura.
+::a Para montar uma consulta com valores de variáveis do R, use paste0(): dbGetQuery(con, paste0("SELECT * FROM PACIENTE WHERE id_paciente IN (", ids, ")")).
+::v dbExecute() | SELECT e FROM
+@@ dbWriteTable()
+::k DBI
+::f Banco de Dados · Aulas 10 e 18
+::o Grava um data frame do R inteiro como tabela no banco (criando, substituindo ou acrescentando linhas).
+::q Em vez de vários INSERT, você manda a tabela pronta de uma vez. É o caminho do "pipeline R → SQL" da Aula 18.
+::s
+dbWriteTable(con, "NOME_TABELA", data_frame, append = FALSE, overwrite = FALSE, row.names = FALSE)
+::p "NOME_TABELA" | o nome da tabela no banco.
+::p append = TRUE | acrescenta as linhas numa tabela que já existe.
+::p overwrite = TRUE | apaga a tabela antiga e grava de novo.
+::p row.names = FALSE | não grava os nomes das linhas do R.
+::e
+novos <- data.frame(
+  nome = c("Pedro", "Sofia"), data_nasc = c("1990-06-20", "2001-12-05"),
+  sexo = c("M", "F"), cidade = c("Goiânia", "Brasília"), id_medico = c(1, 3)
+)
+dbWriteTable(con, "PACIENTE", novos, append = TRUE, row.names = FALSE)
+::a Com append = TRUE, os nomes das colunas do data frame precisam bater com os da tabela.
+::v dbExecute() | INSERT INTO
+@@ dbListTables() e dbListFields()
+::k DBI
+::f Banco de Dados · Aula 10
+::o dbListTables() lista as tabelas do banco; dbListFields() lista as colunas de uma tabela.
+::s
+dbListTables(con)
+dbListFields(con, "NOME_TABELA")
+dbGetQuery(con, "PRAGMA table_info(NOME_TABELA)")   # detalhado
+::e
+dbListTables(con)
+dbListFields(con, "MEDICO")
+::r
+[1] "INTERNACAO" "MEDICO"     "PACIENTE"
+[1] "id_medico"     "nome"          "especialidade" "crm"
+::v dbConnect()
+@@ dbDisconnect() e dbIsValid()
+::k DBI
+::f Banco de Dados · Aula 10
+::o dbDisconnect() fecha a conexão com o banco; dbIsValid() diz se ela ainda está aberta.
+::q Sempre feche ao terminar: conexões abertas ocupam memória e podem deixar o arquivo bloqueado. O arquivo .sqlite continua salvo no disco.
+::s
+dbIsValid(con)
+dbDisconnect(con)
+::e
+dbIsValid(con)
+dbDisconnect(con)
+dbIsValid(con)
+::r
+[1] TRUE
+[1] FALSE
+::v dbConnect()
+
+@G Criar tabelas e inserir dados | #ff9f43 | CREATE TABLE define a estrutura (colunas, tipos e regras); INSERT INTO coloca os dados. No R, os dois são enviados com dbExecute().
+@@ CREATE TABLE
+::k SQL
+::f Banco de Dados · Aula 10
+::o Cria uma tabela nova, dizendo o nome, o tipo e as regras de cada coluna.
+::q É o "molde" da tabela. IF NOT EXISTS evita erro se você rodar o código de novo.
+::s
+CREATE TABLE IF NOT EXISTS NOME (
+  coluna1 TIPO REGRAS,
+  coluna2 TIPO REGRAS,
+  ...
+)
+::p IF NOT EXISTS | só cria se a tabela ainda não existir.
+::p INTEGER | números inteiros (1, 42, 2024).
+::p REAL | números decimais (1.75).
+::p TEXT | texto de qualquer tamanho ('Ana Silva', 'J18.1').
+::p DATE | datas (guardadas como texto 'AAAA-MM-DD').
+::p BLOB | dados binários (arquivos, imagens).
+::p , | separa as colunas. A última coluna (ou regra) NÃO leva vírgula.
+::e
+CREATE TABLE IF NOT EXISTS INTERNACAO (
+  id_internacao   INTEGER PRIMARY KEY,
+  data_entrada    DATE NOT NULL,
+  data_saida      DATE,
+  cid10_principal TEXT NOT NULL,
+  id_paciente     INTEGER NOT NULL,
+  FOREIGN KEY (id_paciente) REFERENCES PACIENTE(id_paciente)
+)
+::r
+[1] 0
+::a data_saida sem NOT NULL é proposital: fica vazia (NULL) enquanto o paciente está internado.
+::a Erro clássico: vírgula sobrando depois da última coluna, antes do ")".
+::v PRIMARY KEY (chave primária) | NOT NULL e UNIQUE | CHECK | INSERT INTO
+@@ NOT NULL e UNIQUE
+::k SQL
+::f Banco de Dados · Aula 10
+::o Regras de coluna: NOT NULL proíbe deixar vazio; UNIQUE proíbe valores repetidos.
+::s
+coluna TIPO NOT NULL   coluna TIPO UNIQUE   coluna TIPO UNIQUE NOT NULL
+::e
+crm TEXT UNIQUE NOT NULL
+::a Inserir NULL numa coluna NOT NULL dá "NOT NULL constraint failed"; repetir um valor UNIQUE dá "UNIQUE constraint failed".
+::v CHECK | CREATE TABLE
+@@ CHECK
+::k SQL
+::f Banco de Dados · Aula 10
+::o Restringe os valores aceitos numa coluna a uma condição (restrição de domínio).
+::s
+coluna TIPO CHECK (condição)
+::e
+sexo TEXT NOT NULL CHECK (sexo IN ('M', 'F'))
+::a Inserir 'X' em sexo dá erro "CHECK constraint failed".
+::v NOT NULL e UNIQUE | IN e NOT IN
+@@ INSERT INTO
+::k SQL
+::f Banco de Dados · Aula 10
+::o Insere uma (ou mais) linha(s) numa tabela.
+::q Você lista as colunas e, na mesma ordem, os valores. A chave primária INTEGER pode ser omitida: o SQLite numera sozinho.
+::s
+INSERT INTO TABELA (col1, col2, ...) VALUES (valor1, valor2, ...)
+::p (col1, col2) | as colunas que você vai preencher.
+::p VALUES (…) | os valores, na mesma ordem. Textos e datas entre aspas simples.
+::p coluna omitida | fica NULL (ou numerada, se for a PK).
+::e
+INSERT INTO PACIENTE (nome, data_nasc, sexo, cidade, id_medico)
+VALUES ('Ana Silva', '1981-04-12', 'F', 'Brasília', 1)
+::r
+[1] 1
+::a Para deixar um campo vazio, simplesmente não coloque a coluna na lista (ex.: internação em aberto, sem data_saida).
+::a Com PRAGMA foreign_keys = ON, inserir id_medico = 999 (que não existe) dá "FOREIGN KEY constraint failed".
+::v dbExecute() | dbWriteTable() | CREATE TABLE
+
+@G Consultar dados | #6bd66b | SELECT é a pergunta; WHERE é o filtro; ORDER BY ordena; LIMIT limita. A ordem de escrita é sempre SELECT → FROM → WHERE → ORDER BY → LIMIT.
+@@ SELECT e FROM
+::k SQL
+::f Banco de Dados · Aula 10
+::o SELECT escolhe as colunas que você quer ver; FROM diz de qual tabela.
+::q "Mostre o nome e a cidade, da tabela PACIENTE". O asterisco * significa "todas as colunas".
+::s
+SELECT coluna1, coluna2 FROM TABELA
+SELECT * FROM TABELA
+::p SELECT | quais colunas, separadas por vírgula.
+::p * | todas as colunas.
+::p FROM | de qual tabela.
+::e
+SELECT nome, especialidade
+FROM MEDICO
+::r
+                 nome especialidade
+1     Dra. Carla Lima     Oncologia
+2    Dr. Rafael Sousa   Pneumologia
+3 Dra. Fernanda Neves   Cardiologia
+::a Em bases reais (DATASUS) com dezenas de colunas, evite SELECT *: escolha só as colunas necessárias.
+::a Não há vírgula depois da última coluna, antes do FROM.
+::v WHERE | AS (apelido) | dbGetQuery()
+@@ AS (apelido)
+::k SQL
+::f Banco de Dados · Aulas 11 e 12
+::o Dá um apelido temporário a uma coluna ou tabela no resultado da consulta.
+::q Não muda nada no banco, só o nome que aparece no data frame. Em JOINs, apelidos curtos para tabelas (p, m, i) deixam o código bem mais legível.
+::s
+SELECT coluna AS apelido FROM TABELA
+FROM TABELA AS t
+::e
+SELECT nome AS nome_paciente, cidade AS municipio
+FROM PACIENTE
+::r
+  nome_paciente municipio
+1     Ana Silva  Brasília
+2 Carlos Mendes   Goiânia
+3 Beatriz Costa  Brasília
+4  José Almeida  Anápolis
+5  Márcia Rocha   Goiânia
+::v SELECT e FROM | INNER JOIN | rename()
+@@ WHERE
+::k SQL
+::f Banco de Dados · Aula 11
+::o Filtra as linhas: só aparecem as que satisfazem a condição.
+::q O banco testa a condição em cada linha e devolve só as verdadeiras. Equivale ao filter() do dplyr.
+::s
+SELECT colunas
+FROM TABELA
+WHERE condição
+::p condição | comparações com =, <>, >, <, IN, LIKE, IS NULL, BETWEEN… combinadas com AND e OR.
+::e
+SELECT nome, data_nasc, cidade
+FROM PACIENTE
+WHERE sexo = 'F'
+::r
+           nome  data_nasc   cidade
+1     Ana Silva 1981-04-12 Brasília
+2 Beatriz Costa 1968-07-25 Brasília
+3  Márcia Rocha 1952-03-18  Goiânia
+::a Em SQL a igualdade é com UM sinal: sexo = 'F' (no R seria ==).
+::a Textos entre aspas simples. Dependendo de como o banco foi criado, 'Brasilia' e 'Brasília' são valores diferentes.
+::v = <> != > < >= <= | AND, OR e parênteses | filter()
+@@ = <> != > < >= <=
+::k SQL
+::f Banco de Dados · Aula 11
+::o Operadores de comparação usados no WHERE e no HAVING.
+::p = | igual (só um sinal).
+::p <> ou != | diferente.
+::p > < >= <= | maior, menor, maior ou igual, menor ou igual.
+::e
+SELECT nome, cidade
+FROM PACIENTE
+WHERE cidade <> 'Brasília'
+::r
+           nome   cidade
+1 Carlos Mendes  Goiânia
+2  José Almeida Anápolis
+3  Márcia Rocha  Goiânia
+::v WHERE | == != > < >= <= (comparação)
+@@ AND, OR e parênteses
+::k SQL
+::f Banco de Dados · Aula 11
+::o Combinam condições: AND exige todas verdadeiras; OR exige pelo menos uma.
+::q Ao misturar AND e OR, use parênteses: assim como na matemática, o AND é avaliado antes do OR e pode gerar resultados inesperados.
+::s
+WHERE cond1 AND (cond2 OR cond3)
+::e
+SELECT nome, sexo, cidade
+FROM PACIENTE
+WHERE sexo = 'F'
+  AND (cidade = 'Brasília' OR cidade = 'Goiânia')
+::r
+           nome sexo   cidade
+1     Ana Silva    F Brasília
+2 Beatriz Costa    F Brasília
+3  Márcia Rocha    F  Goiânia
+::v IN e NOT IN | & | ! (lógicos E, OU, NÃO)
+@@ IN e NOT IN
+::k SQL
+::f Banco de Dados · Aula 11
+::o Testa se o valor pertence (IN) ou não pertence (NOT IN) a uma lista.
+::q Mais legível que encadear vários OR. É o %in% do R.
+::s
+WHERE coluna IN ('valor1', 'valor2')
+::e
+SELECT id_internacao, cid10_principal
+FROM INTERNACAO
+WHERE cid10_principal NOT IN ('J18.1', 'J45', 'I10', 'I21')
+::r
+  id_internacao cid10_principal
+1             2             E11
+::v %in% | AND, OR e parênteses
+@@ LIKE
+::k SQL
+::f Banco de Dados · Aula 11
+::o Busca parcial em texto usando curingas: % significa "qualquer coisa" e _ significa "exatamente um caractere".
+::q 'J%' = começa com J. '%Silva%' = contém Silva em qualquer posição. 'J1_' = J1 seguido de um caractere qualquer.
+::s
+WHERE coluna LIKE 'padrão'
+::p % | qualquer sequência de caracteres (inclusive nenhuma).
+::p _ | exatamente um caractere.
+::e
+SELECT id_internacao, cid10_principal, data_entrada
+FROM INTERNACAO
+WHERE cid10_principal LIKE 'J%'
+::r
+  id_internacao cid10_principal data_entrada
+1             1           J18.1   2024-01-10
+2             4             J45   2024-03-01
+::a No SQLite, LIKE não diferencia maiúsculas de minúsculas em letras sem acento, mas diferencia nas acentuadas.
+::v grep() e grepl() | str_detect(), str_locate() e str_count()
+@@ IS NULL e IS NOT NULL
+::k SQL
+::f Banco de Dados · Aula 11
+::o Testam se um campo está vazio (IS NULL) ou preenchido (IS NOT NULL).
+::q NULL é a ausência de valor (o NA do R). Comparar com = NULL nunca funciona: o resultado é "desconhecido" e a linha não aparece.
+::s
+WHERE coluna IS NULL
+::e
+SELECT id_internacao, data_entrada, cid10_principal, id_paciente
+FROM INTERNACAO
+WHERE data_saida IS NULL
+::r
+  id_internacao data_entrada cid10_principal id_paciente
+1             4   2024-03-01             J45           1
+::a WHERE data_saida = NULL não dá erro, mas devolve zero linhas. Sempre use IS NULL.
+::v is.na() e !is.na() | LEFT JOIN
+@@ BETWEEN
+::k SQL
+::f Banco de Dados · Aula 11
+::o Filtra valores dentro de um intervalo, incluindo os dois extremos.
+::s
+WHERE coluna BETWEEN inicio AND fim
+::e
+SELECT id_internacao, data_entrada, cid10_principal
+FROM INTERNACAO
+WHERE data_entrada BETWEEN '2024-01-01' AND '2024-02-28'
+::r
+  id_internacao data_entrada cid10_principal
+1             1   2024-01-10           J18.1
+2             2   2024-01-12             E11
+3             3   2024-02-03             I10
+::a Datas funcionam porque o SQLite as guarda como texto 'AAAA-MM-DD', e nesse formato a ordem alfabética coincide com a cronológica.
+::v WHERE | AND, OR e parênteses
+@@ ORDER BY ASC / DESC
+::k SQL
+::f Banco de Dados · Aula 11
+::o Ordena o resultado por uma ou mais colunas: ASC crescente (padrão) ou DESC decrescente.
+::q Sem ORDER BY o banco não garante ordem nenhuma. Com várias colunas, a segunda só desempata a primeira.
+::s
+ORDER BY coluna1 ASC, coluna2 DESC
+::e
+SELECT nome, sexo, cidade
+FROM PACIENTE
+ORDER BY cidade ASC, nome ASC
+::r
+           nome sexo   cidade
+1  José Almeida    M Anápolis
+2     Ana Silva    F Brasília
+3 Beatriz Costa    F Brasília
+4 Carlos Mendes    M  Goiânia
+5  Márcia Rocha    F  Goiânia
+::v LIMIT e OFFSET | arrange() e desc() | sort() e order()
+@@ LIMIT e OFFSET
+::k SQL
+::f Banco de Dados · Aula 11
+::o LIMIT devolve só as n primeiras linhas; OFFSET pula algumas linhas antes de começar.
+::q Combinado com ORDER BY responde "qual a internação mais recente?" (ORDER BY data DESC LIMIT 1). Sem ORDER BY, as linhas escolhidas podem variar.
+::s
+ORDER BY coluna LIMIT n OFFSET m
+::e
+SELECT id_internacao, data_entrada, cid10_principal
+FROM INTERNACAO
+ORDER BY data_entrada DESC
+LIMIT 2 OFFSET 1
+::r
+  id_internacao data_entrada cid10_principal
+1             4   2024-03-01             J45
+2             3   2024-02-03             I10
+::a LIMIT 2 OFFSET 1 = "pule a 1ª e traga as 2 seguintes" (a 2ª e a 3ª mais recentes).
+::v ORDER BY ASC / DESC | slice(), slice_head() e slice_sample()
+@@ DISTINCT
+::k SQL
+::f Banco de Dados · Aula 17 (tabela dplyr ↔ SQL)
+::o Remove repetições do resultado, mostrando cada combinação de valores uma vez só.
+::s
+SELECT DISTINCT coluna FROM TABELA
+::e
+SELECT DISTINCT cidade
+FROM PACIENTE
+ORDER BY cidade
+::r
+    cidade
+1 Anápolis
+2 Brasília
+3  Goiânia
+::v distinct() | unique()
+
+@G Juntar, agrupar e resumir | #e056a0 | JOIN junta tabelas pelas chaves; funções de agregação resumem; GROUP BY faz o resumo por grupo; HAVING filtra grupos.
+@@ INNER JOIN
+::k SQL
+::f Banco de Dados · Aula 12
+::o Junta duas tabelas pela coluna em comum e mostra só as linhas que têm par nos DOIS lados.
+::q Leia como uma frase: "da tabela PACIENTE, una com MEDICO onde o id_medico coincide". Paciente sem médico válido ou médico sem paciente não aparecem.
+::s
+SELECT a.coluna, b.coluna
+FROM TABELA_A AS a
+INNER JOIN TABELA_B AS b ON a.chave = b.chave
+::p FROM … AS a | a tabela da esquerda e seu apelido.
+::p INNER JOIN … AS b | a tabela que será unida (JOIN sozinho também significa INNER JOIN).
+::p ON a.chave = b.chave | a regra de ligação: normalmente FK = PK.
+::p a.coluna | "a coluna da tabela a": obrigatório quando as duas tabelas têm colunas com o mesmo nome (ex.: nome).
+::e
+SELECT p.nome AS paciente, p.cidade, m.nome AS medico, m.especialidade
+FROM PACIENTE AS p
+INNER JOIN MEDICO AS m ON p.id_medico = m.id_medico
+::r
+       paciente   cidade              medico especialidade
+1     Ana Silva Brasília     Dra. Carla Lima     Oncologia
+2 Carlos Mendes  Goiânia    Dr. Rafael Sousa   Pneumologia
+3 Beatriz Costa Brasília     Dra. Carla Lima     Oncologia
+4  José Almeida Anápolis Dra. Fernanda Neves   Cardiologia
+5  Márcia Rocha  Goiânia    Dr. Rafael Sousa   Pneumologia
+::a Erro "ambiguous column name: nome" = as duas tabelas têm a coluna nome. Use o prefixo p.nome ou m.nome.
+::v LEFT JOIN | JOIN com 3 tabelas | left_join(), inner_join(), right_join(), full_join()
+@@ LEFT JOIN
+::k SQL
+::f Banco de Dados · Aula 12
+::o Junta duas tabelas mantendo TODAS as linhas da tabela da esquerda; onde não há par, as colunas da direita ficam NULL.
+::q "Todos os pacientes, internados ou não." Truque: LEFT JOIN + WHERE coluna_da_direita IS NULL encontra quem NUNCA teve par (pacientes nunca internados).
+::s
+SELECT ...
+FROM ESQUERDA AS a
+LEFT JOIN DIREITA AS b ON a.chave = b.chave
+::e
+SELECT p.nome AS paciente, p.cidade, i.id_internacao
+FROM PACIENTE AS p
+LEFT JOIN INTERNACAO AS i ON p.id_paciente = i.id_paciente
+ORDER BY p.nome
+::r
+       paciente   cidade id_internacao
+1     Ana Silva Brasília             1
+2     Ana Silva Brasília             4
+3 Beatriz Costa Brasília             3
+4 Carlos Mendes  Goiânia             2
+5  José Almeida Anápolis            NA
+6  Márcia Rocha  Goiânia             5
+::a José Almeida aparece com NA porque não tem internação. No INNER JOIN ele sumiria.
+::a Ana Silva aparece duas vezes porque tem duas internações: o JOIN repete a linha da esquerda para cada par encontrado.
+::v INNER JOIN | IS NULL e IS NOT NULL | semi_join() e anti_join()
+@@ JOIN com 3 tabelas
+::k SQL
+::f Banco de Dados · Aula 12
+::o Encadeia vários JOINs: cada novo JOIN acrescenta uma tabela usando a chave em comum.
+::q INTERNACAO → PACIENTE (por id_paciente) → MEDICO (por id_medico). Assim você vê cada internação com o nome do paciente e do médico.
+::s
+FROM A AS a
+INNER JOIN B AS b ON a.chave_ab = b.chave_ab
+INNER JOIN C AS c ON b.chave_bc = c.chave_bc
+::e
+SELECT i.id_internacao, i.data_entrada, p.nome AS paciente, m.nome AS medico
+FROM INTERNACAO AS i
+INNER JOIN PACIENTE AS p ON i.id_paciente = p.id_paciente
+INNER JOIN MEDICO   AS m ON p.id_medico   = m.id_medico
+ORDER BY i.data_entrada DESC
+::r
+  id_internacao data_entrada      paciente           medico
+1             5   2024-03-15  Márcia Rocha Dr. Rafael Sousa
+2             4   2024-03-01     Ana Silva  Dra. Carla Lima
+3             3   2024-02-03 Beatriz Costa  Dra. Carla Lima
+4             2   2024-01-12 Carlos Mendes Dr. Rafael Sousa
+5             1   2024-01-10     Ana Silva  Dra. Carla Lima
+::v INNER JOIN | GROUP BY
+@@ COUNT, SUM, AVG, MIN e MAX
+::k SQL
+::f Banco de Dados · Aula 12
+::o Funções de agregação: resumem várias linhas num único valor (contagem, soma, média, mínimo, máximo).
+::q COUNT(*) conta TODAS as linhas; COUNT(coluna) conta só as linhas em que aquela coluna está preenchida. A diferença entre os dois mostra quantos NULL existem.
+::s
+SELECT COUNT(*), COUNT(col), SUM(col), AVG(col), MIN(col), MAX(col)
+FROM TABELA
+::p COUNT(*) | número de linhas (inclui as que têm NULL).
+::p COUNT(coluna) | linhas com valor não nulo naquela coluna.
+::p SUM / AVG | soma e média.
+::p MIN / MAX | menor e maior (também funcionam com datas e textos).
+::e
+SELECT COUNT(*)                    AS total_internacoes,
+       COUNT(data_saida)           AS encerradas,
+       COUNT(*) - COUNT(data_saida) AS em_aberto,
+       MIN(data_entrada)           AS mais_antiga,
+       MAX(data_entrada)           AS mais_recente
+FROM INTERNACAO
+::r
+  total_internacoes encerradas em_aberto mais_antiga mais_recente
+1                 5          4         1  2024-01-10   2024-03-15
+::v GROUP BY | ROUND() | group_by() e summarise()
+@@ GROUP BY
+::k SQL
+::f Banco de Dados · Aula 12
+::o Agrupa as linhas que têm o mesmo valor numa coluna, para calcular as agregações (COUNT, AVG…) por grupo.
+::q Sem GROUP BY, COUNT(*) conta a tabela inteira; com GROUP BY cidade, conta POR cidade. É o group_by() + summarise() do dplyr.
+::s
+SELECT coluna_grupo, COUNT(*) AS n
+FROM TABELA
+GROUP BY coluna_grupo
+::p Regra de ouro | toda coluna do SELECT que NÃO for uma agregação precisa estar no GROUP BY.
+::e
+SELECT cidade, COUNT(*) AS qtd
+FROM PACIENTE
+GROUP BY cidade
+ORDER BY qtd DESC, cidade
+::r
+    cidade qtd
+1 Brasília   2
+2  Goiânia   2
+3 Anápolis   1
+::a O ORDER BY pode usar o apelido criado no SELECT (qtd).
+::a Para agrupar por médico, inclua o id e o nome no GROUP BY (GROUP BY m.id_medico, m.nome): dois médicos podem ter o mesmo nome.
+::v HAVING | COUNT, SUM, AVG, MIN e MAX | group_by() e summarise()
+@@ HAVING
+::k SQL
+::f Banco de Dados · Aula 12
+::o Filtra GRUPOS depois do GROUP BY, usando o resultado das agregações.
+::q Analogia da aula: o WHERE é o porteiro que decide quem entra na festa (filtra linhas antes); o HAVING é o segurança que, com todo mundo sentado, decide quais MESAS ficam (filtra grupos depois).
+::s
+SELECT coluna, COUNT(*)
+FROM TABELA
+WHERE condição_das_linhas      -- antes de agrupar
+GROUP BY coluna
+HAVING condição_dos_grupos     -- depois de agrupar
+::e
+SELECT cidade, COUNT(*) AS qtd
+FROM PACIENTE
+GROUP BY cidade
+HAVING COUNT(*) > 1
+ORDER BY cidade
+::r
+    cidade qtd
+1 Brasília   2
+2  Goiânia   2
+::a WHERE COUNT(*) > 1 dá erro: o WHERE roda antes das agregações existirem. Agregação no filtro → HAVING.
+::v GROUP BY | WHERE | Ordem das cláusulas
+@@ ROUND()
+::k SQL
+::f Banco de Dados · Aulas 12 e 18
+::o Arredonda um número com a quantidade de casas decimais que você escolher.
+::s
+ROUND(valor, casas)
+::e
+SELECT cidade, COUNT(*) AS n, ROUND(COUNT(*) * 100.0 / 5, 1) AS pct
+FROM PACIENTE
+GROUP BY cidade
+::r
+    cidade n pct
+1 Anápolis 1  20
+2 Brasília 2  40
+3  Goiânia 2  40
+::a Divisão de inteiros no SQLite descarta as casas decimais: 3 / 5 = 0. Multiplique por 100.0 (com ponto) para forçar decimal.
+::v COUNT, SUM, AVG, MIN e MAX | round(), ceiling() e floor()
+@@ Ordem das cláusulas
+::k SQL
+::f Banco de Dados · Aula 12
+::o A ordem em que as partes de uma consulta precisam ser ESCRITAS, e a ordem em que o banco as EXECUTA.
+::q Escrita: SELECT → FROM → JOIN → WHERE → GROUP BY → HAVING → ORDER BY → LIMIT. Execução: FROM → JOIN → WHERE → GROUP BY → HAVING → SELECT → ORDER BY → LIMIT. Por isso o WHERE não enxerga agregações e o ORDER BY enxerga os apelidos do SELECT.
+::s
+SELECT    o que mostrar
+FROM      de onde vem
+JOIN      unir tabelas
+WHERE     filtrar linhas
+GROUP BY  agrupar
+HAVING    filtrar grupos
+ORDER BY  ordenar
+LIMIT     limitar
+::e
+SELECT m.especialidade, COUNT(i.id_internacao) AS total
+FROM INTERNACAO AS i
+INNER JOIN PACIENTE AS p ON i.id_paciente = p.id_paciente
+INNER JOIN MEDICO   AS m ON p.id_medico   = m.id_medico
+WHERE i.data_saida IS NOT NULL
+GROUP BY m.especialidade
+HAVING COUNT(i.id_internacao) >= 1
+ORDER BY total DESC, m.especialidade
+LIMIT 3
+::r
+  especialidade total
+1     Oncologia     2
+2   Pneumologia     2
+::a Inverter a ordem (ex.: WHERE depois do GROUP BY) dá erro de sintaxe ("syntax error").
+::v dplyr ↔ SQL (equivalências)
+@@ dplyr ↔ SQL (equivalências)
+::k SQL
+::f Banco de Dados · Aulas 17 e 18
+::o Tabela de tradução entre os verbos do dplyr e as cláusulas do SQL: a lógica é a mesma.
+::q Quem entende um, entende o outro. A Aula 18 faz a mesma análise nas duas linguagens e obtém o mesmo resultado.
+::p filter(cond) | WHERE cond
+::p select(cols) | SELECT cols
+::p arrange(col) / arrange(desc(col)) | ORDER BY col / ORDER BY col DESC
+::p slice_head(n = k) | LIMIT k
+::p group_by(col) | GROUP BY col
+::p summarise(n = n(), m = mean(x)) | COUNT(*), AVG(x)
+::p filter() depois do summarise() | HAVING
+::p inner_join(b, by = "k") | INNER JOIN b ON a.k = b.k
+::p left_join(b, by = "k") | LEFT JOIN b ON a.k = b.k
+::p rename(novo = antigo) | antigo AS novo
+::p distinct(col) | SELECT DISTINCT col
+::p count(col) | SELECT col, COUNT(*) … GROUP BY col
+::e
+# dplyr
+pacientes |>
+  group_by(cidade) |>
+  summarise(qtd = n()) |>
+  filter(qtd > 1) |>
+  arrange(desc(qtd))
+# SQL equivalente
+dbGetQuery(con, "
+  SELECT cidade, COUNT(*) AS qtd
+  FROM PACIENTE
+  GROUP BY cidade
+  HAVING COUNT(*) > 1
+  ORDER BY qtd DESC")
+::v filter() | group_by() e summarise() | GROUP BY | HAVING

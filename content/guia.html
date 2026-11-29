@@ -1,0 +1,80 @@
+<h2>A página de cada comando</h2>
+<div class="card">
+<h3>O que tem em cada comando</h3>
+<ol>
+<li><b>O que faz</b>, em uma frase, e um quadro 💡 com uma comparação do dia a dia e quando usar.</li>
+<li><b>Como se escreve</b>: o "molde" do comando. As palavras em português são as partes que você troca pelos seus dados.</li>
+<li><b>Peça por peça</b>: cada parte do molde explicada.</li>
+<li><b>Exemplo para copiar</b> (botão 📋), <b>▶ Rodar aqui</b> (o R roda no seu navegador) e <b>o que aparece no Console</b> quando você roda.</li>
+<li><b>⚠️ Cuidado</b>: os erros mais comuns com aquele comando.</li>
+<li><b>🔗 Veja também</b>: comandos parecidos ou que costumam andar juntos (clique para pular até eles).</li>
+<li><b>🏋️ Pratique</b>: os exercícios daquele comando, para fazer ali mesmo.</li>
+</ol>
+<p>No topo de cada detalhe aparece se o comando já vem no R (<i>R base</i>) ou se precisa de <code>library(pacote)</code>, e de qual aula ele veio. No fim de cada página há links para o comando anterior e o seguinte.</p>
+</div>
+
+<h2>O RStudio em 1 minuto</h2>
+<div class="card">
+<h3>Os quatro painéis</h3>
+<ul>
+<li><b>Script</b> (em cima, à esquerda): onde você escreve e salva o código (.R ou .Rmd). Nada roda sozinho aqui.</li>
+<li><b>Console</b> (embaixo, à esquerda): onde o código roda e as respostas aparecem.</li>
+<li><b>Environment</b> (em cima, à direita): as variáveis e tabelas que existem na memória.</li>
+<li><b>Files / Plots / Packages / Help</b> (embaixo, à direita): arquivos da pasta, gráficos, pacotes e a ajuda.</li>
+</ul>
+<h3>Atalhos que valem ouro</h3>
+<ul>
+<li><span class="kbd">Ctrl</span> + <span class="kbd">Enter</span>: roda a linha onde está o cursor (ou o trecho selecionado).</li>
+<li><span class="kbd">Ctrl</span> + <span class="kbd">Shift</span> + <span class="kbd">Enter</span>: roda o script inteiro.</li>
+<li><span class="kbd">Alt</span> + <span class="kbd">-</span>: escreve a seta <code>&lt;-</code>. &nbsp; <span class="kbd">Ctrl</span> + <span class="kbd">Shift</span> + <span class="kbd">M</span>: escreve o pipe <code>%&gt;%</code>.</li>
+<li><span class="kbd">Ctrl</span> + <span class="kbd">Shift</span> + <span class="kbd">C</span>: comenta/descomenta as linhas selecionadas. &nbsp; <span class="kbd">Ctrl</span> + <span class="kbd">Alt</span> + <span class="kbd">I</span>: novo chunk no .Rmd.</li>
+<li><span class="kbd">Tab</span>: completa nomes de funções, variáveis e arquivos. &nbsp; <span class="kbd">Esc</span>: cancela um comando travado ou incompleto.</li>
+</ul>
+<h3>Lendo o Console</h3>
+<ul>
+<li><code>&gt;</code> no começo da linha: o R está pronto para receber um comando.</li>
+<li><code>+</code> no começo da linha: o comando anterior ficou incompleto (faltou fechar um parêntese, uma aspa ou uma chave). Complete ou aperte Esc.</li>
+<li><code>[1]</code> antes do resultado: só indica a posição do primeiro valor mostrado naquela linha; não faz parte do resultado.</li>
+</ul>
+</div>
+
+<h2>Anatomia de um comando</h2>
+<div class="card">
+<pre>media_turma &lt;- mean(notas, na.rm = TRUE)
+<span class="cm">    (1)         (2)   (3)      (4)</span></pre>
+<ol>
+<li><b>media_turma</b>: o nome da variável que vai guardar o resultado (opcional; sem ele, o resultado só aparece no Console).</li>
+<li><b>mean</b>: o nome da função (o "verbo": calcular a média).</li>
+<li><b>notas</b>: o primeiro argumento, o dado em que a função vai trabalhar.</li>
+<li><b>na.rm = TRUE</b>: um argumento com nome, que ajusta o comportamento (aqui: "ignore os NA").</li>
+</ol>
+<p>Parênteses sempre abrem e fecham em pares; vírgulas separam argumentos; textos ficam entre aspas; nomes de variáveis e colunas, não.</p>
+</div>
+
+<h2>As mensagens de erro mais comuns</h2>
+<div class="card">
+<ul>
+<li><code>Error: object 'x' not found</code>: a variável não existe. Você rodou a linha que a cria? O nome está escrito igual (maiúsculas importam)?</li>
+<li><code>could not find function "filter"</code>: faltou carregar o pacote (<code>library(dplyr)</code>) ou o nome da função está errado.</li>
+<li><code>there is no package called 'xxx'</code>: o pacote não está instalado. Rode <code>install.packages("xxx")</code>.</li>
+<li><code>unexpected symbol</code> / <code>unexpected ','</code> / <code>unexpected ')'</code>: erro de digitação: vírgula sobrando ou faltando, parêntese ou aspas sem par.</li>
+<li><code>non-numeric argument to binary operator</code>: tentou fazer conta com texto. Converta com <code>as.numeric()</code>.</li>
+<li><code>cannot open file 'x.csv': No such file or directory</code>: o R não achou o arquivo. Confira <code>getwd()</code> e <code>list.files()</code>.</li>
+<li><code>Warning: NAs introduced by coercion</code>: <b>aviso</b>, não erro. Alguns textos não viraram número e se tornaram NA.</li>
+<li>SQL: <code>no such table</code> (nome da tabela errado ou banco errado), <code>no such column</code> (coluna digitada errada), <code>ambiguous column name</code> (coluna existe nas duas tabelas do JOIN: use o apelido, ex.: <code>p.nome</code>).</li>
+</ul>
+</div>
+
+<h2>Roteiro para qualquer base nova</h2>
+<div class="card">
+<ol>
+<li><b>Achar o arquivo</b>: <code>getwd()</code>, <code>file.exists("arquivo.csv")</code>.</li>
+<li><b>Importar</b>: <code>dados &lt;- read.csv("arquivo.csv")</code> (ou <code>read.csv2</code>, <code>read_excel</code>).</li>
+<li><b>Conferir</b>: <code>head(dados)</code>, <code>dim(dados)</code>, <code>str(dados)</code>.</li>
+<li><b>Diagnosticar</b>: <code>summary(dados)</code>, <code>colSums(is.na(dados))</code>, <code>skim(dados)</code>, <code>count(dados, coluna)</code>.</li>
+<li><b>Limpar</b> (documentando cada decisão com #): converter tipos, excluir inválidos, tratar NA, remover duplicatas.</li>
+<li><b>Criar variáveis</b>: <code>mutate()</code> com <code>if_else()</code> e <code>case_when()</code>.</li>
+<li><b>Analisar</b>: <code>group_by()</code> + <code>summarise()</code>, gráficos, ou SQL com <code>dbGetQuery()</code>.</li>
+<li><b>Salvar</b>: <code>saveRDS(dados, "base_tratada.rds")</code>.</li>
+</ol>
+</div>

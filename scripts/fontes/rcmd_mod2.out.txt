@@ -1,0 +1,846 @@
+@G Probabilidade e contagem | #e76f51 | Sortear, contar resultados possíveis e calcular probabilidades (também por simulação). Material: Análise Estatística para Data Science, Aula 1.
+@@ sample()
+::k base
+::f Análise Estatística · Aula 1 · Atividade 9
+::o Sorteia elementos de um vetor: simula dados, moedas, urnas e também tira uma amostra aleatória das linhas de uma base.
+::q É a "urna" do R: você coloca os itens, diz quantos quer tirar e se pode devolver a bolinha à urna (reposição) antes do próximo sorteio.
+::s sample(x, size, replace = FALSE, prob = NULL)
+::p x | os itens da urna (ex.: 1:6 para um dado, c("K", "C") para uma moeda).
+::p size | quantos sorteios fazer.
+::p replace = TRUE | com reposição: o mesmo item pode sair de novo (dado jogado várias vezes). Padrão FALSE (sem reposição).
+::p prob | probabilidades de cada item, se não forem iguais (moeda viciada).
+::p df[sample(nrow(df), 200), ] | sorteia 200 linhas de uma tabela: é a amostra aleatória simples da aula.
+::e
+set.seed(123)
+sample(1:6, 10, replace = TRUE)          # 10 lançamentos de um dado
+sample(c("K", "C"), 5, replace = TRUE)   # 5 lançamentos de uma moeda
+sample(1:60, 6)                          # um jogo da Mega-Sena (sem repetir)
+sample(c("cara", "coroa"), 8, replace = TRUE, prob = c(0.8, 0.2))
+::r
+ [1] 3 6 3 2 2 6 3 5 4 6
+[1] "C" "K" "C" "K" "C"
+[1]  5 51 27 57 28  9
+[1] "cara"  "cara"  "cara"  "cara"  "cara"  "cara"  "coroa" "coroa"
+::a Sem set.seed(), cada execução dá um sorteio diferente. Com o mesmo set.seed(), o resultado se repete (no RStudio também).
+::a Sem replace = TRUE, size não pode ser maior que o número de itens (não dá para tirar 10 bolas de uma urna com 6 sem devolver).
+::v runif(), rnorm() e set.seed() | Simulação: frequência relativa com mean() | C:Probabilidade: clássica e frequentista
+@@ choose()
+::k base
+::f Análise Estatística · Aula 1
+::o Calcula a combinação C(N, n): de quantas maneiras dá para escolher n itens entre N, sem importar a ordem e sem repetir.
+::q Quantos grupos diferentes de 6 números existem na Mega-Sena? A ordem em que você marca os números não muda a aposta: isso é combinação.
+::s choose(N, n)
+::p N | total de itens disponíveis.
+::p n | quantos itens são escolhidos.
+::p Fórmula | C(N, n) = N! / (n! (N - n)!).
+::e
+choose(60, 6)          # apostas possíveis na Mega-Sena
+1 / choose(60, 6)      # chance de ganhar com uma aposta simples
+choose(8, 2)           # dominó: combinação COM reposição = choose(7 + 2 - 1, 2)
+choose(5, 3)           # do exemplo da binomial: 5 verificações, 3 sucessos
+::r
+[1] 50063860
+[1] 1.997449e-08
+[1] 28
+[1] 10
+::a Para combinação COM reposição (como as peças do dominó) use choose(N + n - 1, n).
+::a 1 / choose(60, 6) aparece em notação científica (2e-08 = 0,00000002). Use format(x, scientific = FALSE) para ver por extenso.
+::v Arranjo e permutação com factorial() | log(), log10(), log2() e factorial() | C:Métodos de contagem
+@@ Arranjo e permutação com factorial()
+::k base
+::f Análise Estatística · Aula 1
+::o Receita para os casos de contagem em que a ORDEM importa: permutação (N!), arranjo sem reposição (N!/(N−n)!) e arranjo com reposição (N^n).
+::q Senha, código de produto e ordem de chegada numa corrida: trocar a ordem gera um resultado diferente. Por isso a conta é maior do que a da combinação.
+::s
+factorial(N)                       # permutação: N itens em fila
+factorial(N) / factorial(N - n)    # ordenada SEM reposição (arranjo)
+N^n                                # ordenada COM reposição
+::p factorial(4) | 4! = 4 · 3 · 2 · 1 = 24 roteiros para visitar 4 atrações.
+::p factorial(10) / factorial(6) | 10 · 9 · 8 · 7: códigos com 4 dígitos distintos.
+::p 10^4 | 4 dígitos que podem se repetir.
+::e
+factorial(4)                       # roteiros com 4 atrações
+factorial(10) / factorial(10 - 4)  # códigos com 4 dígitos distintos
+prod(10:7)                         # a mesma conta, multiplicando 10*9*8*7
+10^4                               # 4 dígitos, podendo repetir
+::r
+[1] 24
+[1] 5040
+[1] 5040
+[1] 10000
+::a Resumo das 4 contagens da aula: ordenada sem reposição = N!/(N−n)!; ordenada com reposição = N^n; não ordenada sem reposição = choose(N, n); não ordenada com reposição = choose(N + n − 1, n).
+::a Por definição, 0! = 1: factorial(0) devolve 1.
+::v choose() | log(), log10(), log2() e factorial() | sum(), mean(), prod() e cumsum() | C:Métodos de contagem
+@@ union(), intersect() e setdiff()
+::k base
+::f Análise Estatística · Aula 1 (eventos como conjuntos)
+::o Operações de conjuntos: union() é a união (A ∪ B), intersect() a interseção (A ∩ B) e setdiff() a diferença (o que está em A e não em B, usada para o complementar).
+::q Eventos são conjuntos de resultados. "A ou B" = união; "A e B" = interseção; "não A" = tudo do espaço amostral menos A.
+::s
+union(A, B)        # A ∪ B
+intersect(A, B)    # A ∩ B
+setdiff(omega, A)  # complementar de A
+::p A, B | vetores com os resultados de cada evento.
+::p omega | o espaço amostral inteiro (ex.: 1:6).
+::e
+omega <- 1:6
+A <- c(2, 4, 6)          # par
+C <- c(5, 6)             # >= 5
+union(A, C)
+intersect(A, C)
+setdiff(omega, A)        # complementar de A
+length(union(A, C)) / length(omega)   # P(A ∪ C) = 4/6
+::r
+[1] 2 4 6 5
+[1] 6
+[1] 1 3 5
+[1] 0.6666667
+::a length(intersect(A, B)) == 0 indica eventos disjuntos (não podem ocorrer juntos).
+::v %in% | length() | C:União, interseção e complementar
+@@ expand.grid()
+::k base
+::f Extra (além dos slides) · ajuda na Aula 1
+::o Cria uma tabela com TODAS as combinações de valores: ótimo para listar o espaço amostral de dois ou mais experimentos e contar casos favoráveis.
+::q Jogar dois dados tem 36 resultados. Em vez de escrever um por um, expand.grid() monta a lista inteira, e você filtra os que interessam.
+::s expand.grid(nome1 = valores1, nome2 = valores2)
+::p nome1 = valores1 | cada argumento vira uma coluna.
+::p Resultado | um data frame com uma linha para cada combinação possível.
+::e
+dados <- expand.grid(d1 = 1:6, d2 = 1:6)
+nrow(dados)                              # tamanho do espaço amostral
+head(dados, 3)
+mean(dados$d1 + dados$d2 == 7)           # P(soma = 7)
+mean(dados$d1 == dados$d2)               # P(os dois iguais)
+::r
+[1] 36
+  d1 d2
+1  1  1
+2  2  1
+3  3  1
+[1] 0.1666667
+[1] 0.1666667
+::a mean() de uma condição dá a proporção de linhas em que ela é verdadeira, que é P(A) = casos favoráveis ÷ casos possíveis (definição clássica).
+::a Não aparece nos slides da disciplina; é um atalho útil para conferir contas de probabilidade.
+::v Simulação: frequência relativa com mean() | C:Espaço amostral e eventos | data.frame()
+@@ Simulação: frequência relativa com mean()
+::k base
+::f Análise Estatística · Aula 1 (definição frequentista)
+::o Receita para estimar uma probabilidade repetindo o experimento muitas vezes no computador e calculando a proporção de vezes em que o evento ocorreu.
+::q Em vez de fazer a conta, você "joga o dado" 10.000 vezes e conta quantas deu par. É a definição frequentista: P(A) ≈ n(A) / n.
+::s
+x <- sample(..., size = n_grande, replace = TRUE)   # repete o experimento
+mean(condição sobre x)                              # proporção de vezes em que A ocorreu
+::p mean(x %% 2 == 0) | TRUE conta como 1 e FALSE como 0, então a média é a proporção de TRUE.
+::p n grande | quanto mais repetições, mais perto da probabilidade verdadeira (Lei dos Grandes Números).
+::e
+set.seed(2026)
+dado <- sample(1:6, 10000, replace = TRUE)
+mean(dado %% 2 == 0)        # P(par): teórico 0,5
+mean(dado >= 2)             # P(nº >= 2): teórico 5/6 = 0,833
+moeda <- sample(c("K", "C"), 100, replace = TRUE)
+mean(moeda == "K")          # proporção de caras em 100 lançamentos
+::r
+[1] 0.5044
+[1] 0.8279
+[1] 0.53
+::a Com poucas repetições o resultado oscila bastante; com muitas, chega perto do valor teórico, mas raramente é exatamente igual.
+::v sample() | Lei dos Grandes Números (simulação) | C:Probabilidade: clássica e frequentista
+@@ Lei dos Grandes Números (simulação)
+::k base
+::f Análise Estatística · Aula 1
+::o Receita para ver a frequência relativa "se acalmar" e se aproximar da probabilidade verdadeira à medida que o número de repetições cresce.
+::q A cada lançamento, recalculamos "caras até agora ÷ lançamentos até agora". No começo a linha pula muito; depois fica quase reta perto de 0,5.
+::s
+x <- sample(c(0, 1), n, replace = TRUE)     # 1 = cara
+freq <- cumsum(x) / (1:n)                    # frequência relativa acumulada
+plot(freq, type = "l"); abline(h = 0.5, lty = 2)
+::p cumsum(x) | número de caras até cada lançamento.
+::p 1:n | número de lançamentos até cada momento.
+::p abline(h = 0.5) | a probabilidade teórica, para comparar.
+::e
+set.seed(1)
+x <- sample(c(0, 1), 1000, replace = TRUE)
+freq <- cumsum(x) / (1:1000)
+round(freq[c(1, 2, 3, 4, 10, 100, 1000)], 3)
+plot(freq, type = "l", ylim = c(0, 1), xlab = "Lançamentos", ylab = "Frequência de caras")
+abline(h = 0.5, lty = 2, col = "red")
+::r
+[1] 0.000 0.500 0.333 0.250 0.400 0.510 0.498
+(e o gráfico aparece na aba Plots)
+::a A LGN não diz que "depois de muitas coroas vem cara para compensar": cada lançamento continua com 50%. O que acontece é que os primeiros resultados passam a pesar cada vez menos na média.
+::v Simulação: frequência relativa com mean() | sum(), mean(), prod() e cumsum() | plot() | C:Lei dos Grandes Números
+@@ Teorema de Bayes com vetores
+::k base
+::f Análise Estatística · Aula 1
+::o Receita para aplicar o Teorema de Bayes no R: guarde as probabilidades a priori P(Ci) e as condicionais P(A|Ci) em vetores e faça a conta para todos os casos de uma vez.
+::q Primeiro multiplica (prior × chance de A em cada caso), depois divide pela soma (probabilidade total de A). O resultado são as probabilidades "atualizadas" depois de saber que A aconteceu.
+::s
+prior <- c(...)            # P(C1), P(C2), ...
+verossim <- c(...)         # P(A | C1), P(A | C2), ...
+conjunta <- prior * verossim
+posterior <- conjunta / sum(conjunta)   # P(Ci | A)
+::p prior * verossim | P(A ∩ Ci) para cada i.
+::p sum(conjunta) | P(A): probabilidade total.
+::p conjunta / sum(conjunta) | Bayes: P(Ci | A).
+::e
+# exemplo da empresa: bons, médios e fracos
+prior <- c(B = 0.25, M = 0.50, F = 0.25)
+aprov <- c(B = 0.80, M = 0.50, F = 0.20)   # P(aprovado | grupo)
+sum(prior * aprov)                          # P(aprovado)
+prior * aprov / sum(prior * aprov)          # P(grupo | aprovado)
+# exemplo das urnas
+p_urna <- c(C1 = 2/5, C2 = 2/5, C3 = 1/5)
+p_branca <- c(C1 = 1/2, C2 = 1/3, C3 = 1)
+round(p_urna * p_branca / sum(p_urna * p_branca), 3)
+::r
+[1] 0.5
+  B   M   F 
+0.4 0.5 0.1 
+   C1    C2    C3 
+0.375 0.250 0.375 
+::a Os resultados (posteriores) sempre somam 1.
+::a Confira com os slides: P(F | aprovado) = 0,10 e P(C3 | branca) = 3/8 = 0,375.
+::v sum(), mean(), prod() e cumsum() | names() | C:Teorema de Bayes
+@@ numeric() (vetor vazio para guardar resultados)
+::k base
+::f Análise Estatística · Atividade 6 (simulação do TLC)
+::o Cria um vetor numérico vazio (ou de zeros) para ir guardando os resultados de cada volta de um laço for.
+::q É a "planilha em branco": a cada repetição você escreve o resultado numa nova posição: media[i] <- mean(amostra).
+::s
+resultados <- numeric()        # vazio
+resultados <- numeric(1000)    # já com 1000 zeros (mais rápido)
+for (i in 1:1000) { resultados[i] <- ... }
+::p numeric() | vetor de tamanho 0, que cresce conforme você preenche.
+::p numeric(n) | vetor com n zeros já reservados.
+::p resultados[i] <- valor | guarda o valor da volta i.
+::e
+numeric(3)
+set.seed(10)
+medias <- numeric(5)
+for (i in 1:5) {
+  medias[i] <- mean(sample(1:6, 10, replace = TRUE))
+}
+medias
+::r
+[1] 0 0 0
+[1] 3.0 4.3 2.8 3.1 3.0
+::a Esquecer de criar o vetor antes do laço dá erro "objeto não encontrado" na primeira volta.
+::v for | Simulação do Teorema do Limite Central | rep()
+
+@G Distribuições de probabilidade | #2a9d8f | As funções d, p, q e r do R para as distribuições da aula: binomial, Poisson, uniforme e normal. d = probabilidade (densidade), p = acumulada, q = quantil, r = sorteio. Material: Análise Estatística, Aula 2 e Atividade 4.
+@@ dbinom()
+::k base (stats)
+::f Análise Estatística · Aula 2 · Atividade 4
+::o Calcula P(X = x) numa distribuição binomial: a probabilidade de EXATAMENTE x sucessos em n tentativas independentes, com probabilidade de sucesso p em cada uma.
+::q 5 comprimidos verificados, cada um com 80% de chance de estar dentro da especificação. Qual a chance de exatamente 3 estarem ok? dbinom(3, 5, 0.8).
+::s dbinom(x, size, prob)
+::p x | número de sucessos que você quer (pode ser um vetor: 0:5).
+::p size | n, o número de tentativas.
+::p prob | p, a probabilidade de sucesso em cada tentativa.
+::p Fórmula | P(X = x) = C(n, x) p^x (1 − p)^(n − x).
+::e
+dbinom(3, size = 5, prob = 0.8)          # exemplo do slide 24
+choose(5, 3) * 0.8^3 * 0.2^2             # a mesma conta pela fórmula
+round(dbinom(0:5, size = 5, prob = 0.8), 4)
+sum(dbinom(0:5, size = 5, prob = 0.8))   # soma de todas = 1
+::r
+[1] 0.2048
+[1] 0.2048
+[1] 0.0003 0.0064 0.0512 0.2048 0.4096 0.3277
+[1] 1
+::a dbinom(x, 1, p) é a distribuição de Bernoulli (uma tentativa só).
+::a "Pelo menos", "no máximo" e "entre" pedem soma de várias probabilidades: use pbinom() ou sum(dbinom(...)).
+::v pbinom() | qbinom() | rbinom() | choose() | C:Distribuições de Bernoulli e binomial
+@@ pbinom()
+::k base (stats)
+::f Análise Estatística · Atividade 4
+::o Calcula a probabilidade acumulada P(X ≤ q) da binomial: a chance de NO MÁXIMO q sucessos.
+::q pbinom(2, 5, 0.8) soma P(X=0) + P(X=1) + P(X=2) de uma vez.
+::s
+pbinom(q, size, prob)                       # P(X <= q)
+pbinom(q, size, prob, lower.tail = FALSE)   # P(X > q)
+::p q | o valor até onde acumular.
+::p lower.tail = FALSE | devolve a cauda de cima: P(X > q). É o mesmo que 1 − pbinom(q, ...).
+::e
+pbinom(2, size = 5, prob = 0.8)                       # P(X <= 2)
+sum(dbinom(0:2, size = 5, prob = 0.8))                # conferindo
+1 - pbinom(2, size = 5, prob = 0.8)                   # P(X >= 3)
+pbinom(2, size = 5, prob = 0.8, lower.tail = FALSE)   # o mesmo
+::r
+[1] 0.05792
+[1] 0.05792
+[1] 0.94208
+[1] 0.94208
+::a Em variáveis discretas, cuidado com < e ≤: P(X < 3) = P(X ≤ 2) = pbinom(2, ...). P(X ≥ 3) = 1 − pbinom(2, ...).
+::v dbinom() | qbinom() | C:Função de probabilidade e função acumulada
+@@ qbinom()
+::k base (stats)
+::f Análise Estatística · Atividade 4
+::o Faz o caminho inverso do pbinom(): dada uma probabilidade acumulada p, devolve o MENOR valor x tal que P(X ≤ x) ≥ p (o quantil).
+::q "Até quantos sucessos eu acumulo pelo menos 50% de chance?" Para b(5; 0,8), a resposta é 4.
+::s qbinom(p, size, prob)
+::p p | a probabilidade acumulada desejada (entre 0 e 1).
+::p Resultado | min{x : P(X ≤ x) ≥ p}.
+::e
+qbinom(0.5, size = 5, prob = 0.8)
+round(pbinom(0:5, size = 5, prob = 0.8), 4)   # conferindo: o primeiro valor >= 0,5 é o do x = 4
+qbinom(c(0.1, 0.9), size = 20, prob = 0.5)
+::r
+[1] 4
+[1] 0.0003 0.0067 0.0579 0.2627 0.6723 1.0000
+[1]  7 13
+::a Em distribuições discretas o quantil "pula" de um valor inteiro para o outro; por isso o resultado é sempre um número inteiro de sucessos.
+::v pbinom() | dbinom() | qnorm()
+@@ rbinom()
+::k base (stats)
+::f Análise Estatística · Atividade 4
+::o Sorteia valores de uma distribuição binomial: cada número sorteado é a quantidade de sucessos em n tentativas.
+::q rbinom(10, 5, 0.8) simula 10 vezes a inspeção de 5 comprimidos e mostra quantos estavam ok em cada inspeção.
+::s rbinom(n, size, prob)
+::p n | quantos valores sortear (atenção: aqui n NÃO é o número de tentativas).
+::p size | número de tentativas de cada sorteio.
+::p prob | probabilidade de sucesso.
+::e
+set.seed(123)
+rbinom(10, size = 5, prob = 0.8)
+x <- rbinom(10000, size = 5, prob = 0.8)
+mean(x)          # perto de E(X) = n p = 4
+var(x)           # perto de Var(X) = n p (1 - p) = 0,8
+::r
+ [1] 5 3 4 3 3 5 4 3 4 4
+[1] 4.0101
+[1] 0.7868767
+::a Cuidado com os nomes: em rbinom(n, size, prob), n é a quantidade de sorteios e size é o número de tentativas.
+::v dbinom() | sample() | C:Distribuições de Bernoulli e binomial
+@@ dpois() e ppois()
+::k base (stats)
+::f Análise Estatística · Aula 2 · Atividade 4
+::o dpois() calcula P(X = x) e ppois() calcula P(X ≤ q) na distribuição de Poisson, que conta ocorrências de um evento raro num intervalo (de tempo, área, volume).
+::q Um tecido tem, em média, 2 defeitos por m². Qual a chance de achar 4 defeitos num m²? dpois(4, 2). E de achar 2 ou mais? 1 − ppois(1, 2).
+::s
+dpois(x, lambda)
+ppois(q, lambda)
+::p lambda | λ, a taxa média de ocorrências no intervalo (média e variância da Poisson).
+::p Fórmula | P(X = x) = e^(−λ) λ^x / x!.
+::e
+dpois(4, lambda = 2)                 # exemplo do slide 28
+exp(-2) * 2^4 / factorial(4)         # pela fórmula
+round(dpois(0:6, lambda = 2), 4)
+1 - ppois(1, lambda = 2)             # P(X >= 2)
+::r
+[1] 0.09022352
+[1] 0.09022352
+[1] 0.1353 0.2707 0.2707 0.1804 0.0902 0.0361 0.0120
+[1] 0.5939942
+::a Se a taxa é dada para outro tamanho de intervalo, ajuste λ: 2 defeitos por m² viram λ = 6 para 3 m².
+::a P(X ≥ 2) = 1 − P(X ≤ 1) = 1 − ppois(1, λ). Não é 1 − ppois(2, λ).
+::v qpois() e rpois() | dbinom() | C:Distribuição de Poisson
+@@ qpois() e rpois()
+::k base (stats)
+::f Análise Estatística · Atividade 4 e 6
+::o qpois() devolve o quantil (menor x com P(X ≤ x) ≥ p) e rpois() sorteia valores da distribuição de Poisson.
+::q rpois(30, 10) simula, por exemplo, o número de pacientes atendidos em 30 dias num pronto-socorro que recebe 10 por dia em média.
+::s
+qpois(p, lambda)
+rpois(n, lambda)
+::p p | probabilidade acumulada (qpois).
+::p n | quantidade de valores sorteados (rpois).
+::e
+qpois(0.5, lambda = 2)
+qpois(0.95, lambda = 10)   # 95% dos dias têm até esse número de atendimentos
+set.seed(12345)
+rpois(10, lambda = 2)
+mean(rpois(10000, lambda = 2))   # perto de lambda = 2
+::r
+[1] 2
+[1] 15
+ [1] 3 4 3 4 2 1 1 2 3 6
+[1] 1.9995
+::v dpois() e ppois() | rbinom() | C:Distribuição de Poisson
+@@ dunif(), punif() e qunif()
+::k base (stats)
+::f Análise Estatística · Aula 2 · Atividade 4
+::o Funções da distribuição uniforme contínua no intervalo [min, max]: dunif() dá a altura da densidade, punif() a probabilidade acumulada e qunif() o quantil. (runif() sorteia valores.)
+::q A aula dura entre 50 e 52 minutos, todos os tempos igualmente prováveis. Qual a chance de durar mais de 51,5 min? 1 − punif(51.5, 50, 52) = 0,25.
+::s
+dunif(x, min, max)
+punif(q, min, max)     # P(X <= q) = (q - min) / (max - min)
+qunif(p, min, max)
+::p min, max | os limites α e β do intervalo.
+::p dunif() | a altura constante 1 / (max − min). Não é probabilidade!
+::e
+dunif(51.5, min = 50, max = 52)       # altura da densidade
+1 - punif(51.5, min = 50, max = 52)   # P(aula > 51,5 min)
+(52 - 51.5) / (52 - 50)               # pela fórmula
+qunif(0.7, min = 50, max = 52)        # 70% das aulas duram até...
+punif(51.4, min = 50, max = 52)       # conferindo
+::r
+[1] 0.5
+[1] 0.25
+[1] 0.25
+[1] 51.4
+[1] 0.7
+::a Em variáveis contínuas, P(X = um valor exato) = 0; por isso P(X > 51,5) = P(X ≥ 51,5).
+::a Média = (min + max)/2 e variância = (max − min)²/12.
+::v runif(), rnorm() e set.seed() | C:Variável contínua e densidade
+@@ dnorm()
+::k base (stats)
+::f Análise Estatística · Aula 2 · Atividade 4
+::o Calcula a ALTURA da curva normal (densidade) no ponto x. É usada principalmente para desenhar a curva; não é uma probabilidade.
+::q dnorm() diz "quão alto o sino está" naquele ponto. Probabilidade em variável contínua é ÁREA embaixo da curva, e área se calcula com pnorm().
+::s dnorm(x, mean = 0, sd = 1)
+::p mean | média μ.
+::p sd | desvio padrão σ (não a variância!).
+::e
+dnorm(0)                     # pico da normal padrão
+dnorm(0.1, mean = 0, sd = 1)
+dnorm(120, mean = 120, sd = 5)
+curve(dnorm(x, mean = 120, sd = 5), from = 100, to = 140,
+      main = "PAS ~ N(120, 25)", ylab = "densidade")
+::r
+[1] 0.3989423
+[1] 0.3969525
+[1] 0.07978846
+(e o gráfico aparece na aba Plots)
+::a dnorm() pode dar valores maiores que 1 quando o desvio padrão é pequeno: é altura, não probabilidade.
+::v pnorm() | curve() | C:Distribuição normal e escore z
+@@ pnorm()
+::k base (stats)
+::f Análise Estatística · Aula 2 a 4 · Atividades 4 e 8
+::o Calcula a área à esquerda de q na curva normal: P(X ≤ q). Substitui a tabela da normal padrão e é usada também para calcular valores-p.
+::q pnorm(-2.05) devolve 0,0202, o mesmo número da tabela A-2. Para a cauda da direita, use 1 − pnorm() (ou lower.tail = FALSE).
+::s
+pnorm(q, mean = 0, sd = 1)                       # P(X <= q)
+pnorm(q, mean, sd, lower.tail = FALSE)           # P(X > q)
+pnorm(b, mean, sd) - pnorm(a, mean, sd)          # P(a <= X <= b)
+::p mean, sd | média e DESVIO PADRÃO. Para N(3, 16), sd = 4.
+::p lower.tail = FALSE | devolve a cauda da direita.
+::e
+pnorm(-2.05)                                     # tabela: 0,0202
+pnorm(2.05)                                      # tabela: 0,9798
+pnorm(5, mean = 3, sd = 4) - pnorm(2, mean = 3, sd = 4)   # P(2 <= X <= 5), X ~ N(3, 16)
+pnorm(0.5) - pnorm(-0.25)                        # a mesma conta padronizada
+pnorm(129, mean = 120, sd = 5)                   # PAS: P(X <= 129)
+1 - pnorm(5.83)                                  # valor-p do teste da proporção
+::r
+[1] 0.02018222
+[1] 0.9798178
+[1] 0.2901688
+[1] 0.2901688
+[1] 0.9640697
+[1] 2.771369e-09
+::a O erro mais comum é passar a variância no lugar do desvio padrão: N(120, 25) significa sd = 5.
+::a Valores-p muito pequenos aparecem em notação científica (ex.: 2.8e-09 = 0,0000000028).
+::v qnorm() | dnorm() | Padronização: escore z | C:Distribuição normal e escore z | C:Valor-p
+@@ qnorm()
+::k base (stats)
+::f Análise Estatística · Aulas 3 e 4 · Atividades 4 e 8
+::o Faz o inverso do pnorm(): dada uma área (probabilidade acumulada), devolve o valor de corte. É de onde vêm os valores críticos 1,645, 1,96 e 2,575.
+::q "Que valor de z deixa 97,5% da área à esquerda?" qnorm(0.975) = 1,96. É o número usado no intervalo de 95% de confiança.
+::s qnorm(p, mean = 0, sd = 1)
+::p p | a área à esquerda desejada.
+::p 1 − α/2 | para intervalos de confiança e testes bilaterais.
+::e
+qnorm(0.5)                       # a mediana da normal padrão
+qnorm(0.95)                      # valor crítico, teste unilateral, alfa = 5%
+qnorm(0.975)                     # z para IC de 95%
+qnorm(c(0.95, 0.975, 0.995))     # confianças de 90%, 95% e 99%
+qnorm(0.9, mean = 100, sd = 15)  # QI dos 10% mais altos começa em...
+::r
+[1] 0
+[1] 1.644854
+[1] 1.959964
+[1] 1.644854 1.959964 2.575829
+[1] 119.2233
+::a Para IC de confiança 1 − α, use qnorm(1 − α/2): 95% → qnorm(0.975), não qnorm(0.95).
+::v pnorm() | qt() e pt() | IC para a proporção (fórmula de Wald) | C:Estatística de teste, região crítica e valor crítico
+@@ Padronização: escore z
+::k base
+::f Análise Estatística · Aula 2
+::o Receita para transformar um valor de X ~ N(μ, σ²) no escore z = (x − μ)/σ: quantos desvios padrão ele está acima ou abaixo da média. Assim se usa a tabela da normal padrão.
+::q z = 1,8 significa "1,8 desvio padrão acima da média". Qualquer normal vira a mesma normal padrão N(0, 1) depois dessa conta.
+::s
+z <- (x - mu) / sigma
+pnorm(z)          # = pnorm(x, mean = mu, sd = sigma)
+::p x − μ | distância até a média.
+::p ÷ σ | mede essa distância em "desvios padrão".
+::e
+mu <- 120; sigma <- 5
+z <- (129 - mu) / sigma
+z
+pnorm(z)                          # P(Z <= 1,8): tabela 0,9641
+pnorm(129, mean = 120, sd = 5)    # sem padronizar: dá igual
+round((c(85, 100, 130) - 100) / 15, 2)   # QI 85, 100 e 130 em escore z
+::r
+[1] 1.8
+[1] 0.9640697
+[1] 0.9640697
+[1] -1  0  2
+::a A função scale(x) faz essa conta para um vetor inteiro usando a média e o desvio padrão da própria amostra.
+::v pnorm() | qnorm() | C:Distribuição normal e escore z
+@@ Esperança e variância de uma v.a. discreta
+::k base
+::f Análise Estatística · Aula 2
+::o Receita para calcular E(X) = Σ x·p(x) e Var(X) = Σ (x − E(X))²·p(x) a partir da tabela de valores e probabilidades de uma variável aleatória discreta.
+::q A seguradora ganha R$ 1.000 em 97% dos carros e perde R$ 29.000 em 3%. O lucro médio por carro é a soma "valor × chance": E(X) = R$ 100.
+::s
+x <- c(...)          # valores possíveis
+p <- c(...)          # probabilidades (somam 1)
+E <- sum(x * p)
+V <- sum((x - E)^2 * p)
+::p sum(x * p) | esperança (média "teórica").
+::p sum((x − E)^2 * p) | variância; sqrt() dá o desvio padrão.
+::e
+lucro <- c(1000, -29000); p <- c(0.97, 0.03)
+sum(lucro * p)                    # seguradora: E(X)
+face <- 1:6; pf <- rep(1/6, 6)
+E <- sum(face * pf); E            # dado honesto: 3,5
+V <- sum((face - E)^2 * pf); V    # 2,9167
+sum(face^2 * pf) - E^2            # Var = E(X^2) - E(X)^2
+::r
+[1] 100
+[1] 3.5
+[1] 2.916667
+[1] 2.916667
+::a Confira sempre que sum(p) == 1 antes de calcular.
+::a Para as distribuições prontas há atalhos: binomial E = np e Var = np(1 − p); Poisson E = Var = λ.
+::v sum(), mean(), prod() e cumsum() | var() e sd() | C:Esperança e variância de uma variável aleatória
+@@ curve()
+::k base (graphics)
+::f Extra · usada para desenhar as curvas das Aulas 2 a 4
+::o Desenha o gráfico de uma função de x num intervalo: perfeito para ver a curva normal, a t de Student ou a qui-quadrado.
+::q Em vez de criar um vetor de x e calcular y, você escreve a fórmula com a letra x e diz de onde até onde desenhar.
+::s curve(expressão com x, from, to, add = FALSE, col, lwd)
+::p expressão | precisa usar a letra x (ex.: dnorm(x)).
+::p from, to | início e fim do eixo x.
+::p add = TRUE | desenha por cima do gráfico anterior (para comparar curvas).
+::e
+curve(dnorm(x), from = -4, to = 4, lwd = 2, ylab = "densidade")
+curve(dt(x, df = 3), add = TRUE, col = "red", lwd = 2, lty = 2)
+legend("topright", c("Normal", "t com 3 gl"), col = c("black", "red"), lty = 1:2)
+::r
+(e o gráfico aparece na aba Plots)
+::a Nos códigos da aula aparece a forma equivalente: seq_ <- seq(a, b, length.out = 1000) e lines(seq_, dnorm(seq_, ...)).
+::v dnorm() | lines(), points(), text() e abline() | hist(): densidade, classes e quebras | C:Distribuição t de Student
+
+@G Inferência: intervalos e testes | #9d4edd | Estimar parâmetros com intervalos de confiança e testar hipóteses sobre proporção, média e variância, à mão e com as funções prontas do R. Material: Análise Estatística, Aulas 3 e 4, Atividades 6, 8 e 9.
+@@ qt() e pt()
+::k base (stats)
+::f Análise Estatística · Aulas 3 e 4 · Atividade 8
+::o Funções da distribuição t de Student, usada quando a variância da população é desconhecida: qt() devolve o valor crítico (quantil) e pt() a área acumulada (para o valor-p).
+::q A t é parecida com a normal, mas com caudas mais "gordas" quando a amostra é pequena. Com n − 1 graus de liberdade, qt(0.975, 22) = 2,07 entra no lugar do 1,96.
+::s
+qt(p, df)       # quantil
+pt(q, df)       # P(T <= q)
+::p df | graus de liberdade = n − 1.
+::e
+qt(0.975, df = 22)          # IC 95% das idades (n = 23): 2,07
+qt(0.95, df = 12)           # valor crítico do teste das balas M&M: 1,782
+t <- (0.8635 - 0.8535) / (0.0576 / sqrt(13))
+t
+1 - pt(t, df = 12)          # valor-p (unilateral à direita): 0,272
+qt(0.975, df = c(5, 30, 1000))   # com muitos gl, a t vira a normal (1,96)
+::r
+[1] 2.073873
+[1] 1.782288
+[1] 0.6259638
+[1] 0.2715308
+[1] 2.570582 2.042272 1.962339
+::v qnorm() | t.test() | Teste de hipóteses à mão (estatística e valor-p) | C:Distribuição t de Student
+@@ qchisq() e pchisq()
+::k base (stats)
+::f Análise Estatística · Aulas 3 e 4 · Atividades 6 e 8
+::o Funções da distribuição qui-quadrado, usada para intervalos e testes da variância: qchisq() dá os valores críticos e pchisq() a área acumulada.
+::q A qui-quadrado não é simétrica; por isso o IC da variância usa dois valores diferentes: um da cauda esquerda (χ²E) e um da direita (χ²D).
+::s
+qchisq(p, df)
+pchisq(q, df)
+::p df | graus de liberdade = n − 1.
+::e
+qchisq(0.025, df = 21)          # chi2 E (IC 95%, n = 22): 10,283
+qchisq(0.975, df = 21)          # chi2 D: 35,479
+chi2 <- (24 - 1) * 0.039^2 / 0.051^2
+chi2                             # teste das latas: 13,45
+qchisq(0.05, df = 23)            # valor crítico (unilateral à esquerda)
+pchisq(chi2, df = 23)            # valor-p: 0,058
+::r
+[1] 10.2829
+[1] 35.47888
+[1] 13.44983
+[1] 13.09051
+[1] 0.05844857
+::a Teste unilateral à esquerda: valor-p = pchisq(χ², gl). À direita: 1 − pchisq(χ², gl).
+::v IC para a variância (qui-quadrado) | sigma.test() (TeachingDemos) | C:Distribuição qui-quadrado e IC da variância
+@@ prop.test()
+::k base (stats)
+::f Análise Estatística · Atividades 6, 8 e 9
+::o Faz o teste de hipóteses e o intervalo de confiança para uma proporção, a partir do número de sucessos e do tamanho da amostra.
+::q Entre 280 entrevistados, 123 satisfeitos. prop.test(123, 280) devolve a estimativa (0,439), o IC de 95% e o valor-p do teste H0: p = 0,5.
+::s prop.test(x, n, p = 0.5, alternative = "two.sided", conf.level = 0.95, correct = TRUE)
+::p x | número de sucessos (não a proporção!).
+::p n | tamanho da amostra.
+::p p | valor da hipótese nula p0.
+::p alternative | "two.sided" (≠), "less" (<) ou "greater" (>).
+::p correct = FALSE | sem a correção de continuidade de Yates, que é o cálculo dos slides.
+::e
+prop.test(x = 123, n = 280, correct = FALSE)
+prop.test(round(0.61 * 703), 703, p = 0.5, alternative = "greater", correct = FALSE)
+::r
+        1-sample proportions test without continuity correction
+ 
+data:  123 out of 280, null probability 0.5
+X-squared = 4.1286, df = 1, p-value = 0.04216
+alternative hypothesis: true p is not equal to 0.5
+95 percent confidence interval:
+ 0.3823645 0.4978503
+sample estimates:
+        p 
+0.4392857 
+ 
+ 
+        1-sample proportions test without continuity correction
+ 
+data:  round(0.61 * 703) out of 703, null probability 0.5
+X-squared = 34.175, df = 1, p-value = 2.519e-09
+alternative hypothesis: true p is greater than 0.5
+95 percent confidence interval:
+ 0.5796192 1.0000000
+sample estimates:
+        p 
+0.6102418 
+ 
+::a O R mostra X-squared, que é z²: no teste dos trabalhadores, z = 5,83 e X-squared ≈ 34.
+::a O IC do prop.test (método de Wilson) é um pouco diferente do IC de Wald dos slides (0,381 a 0,497); com amostras grandes a diferença é pequena.
+::a Com a correção de Yates (padrão), o valor-p fica um pouco maior.
+::v IC para a proporção (fórmula de Wald) | $conf.int, $p.value e $estimate | C:Intervalo de confiança | C:Valor-p
+@@ t.test()
+::k base (stats)
+::f Análise Estatística · Atividades 6, 8 e 9
+::o Faz o teste t e o intervalo de confiança para a média quando a variância da população é desconhecida (usa a distribuição t com n − 1 graus de liberdade).
+::q Passe o vetor de dados e o valor da hipótese nula: t.test(idades, mu = 27). Ele calcula média, t, gl, valor-p e o IC de uma vez.
+::s t.test(x, mu = 0, alternative = "two.sided", conf.level = 0.95)
+::p x | o vetor com os dados (não o resumo).
+::p mu | média da hipótese nula μ0.
+::p alternative | "two.sided", "less" ou "greater".
+::p conf.level | nível de confiança do IC.
+::e
+idades <- c(34, 37, 37, 38, 41, 42, 43, 44, 44, 45, 45, 45, 46, 48, 49,
+            53, 53, 54, 54, 55, 56, 57, 60)
+t.test(idades)
+t.test(idades, mu = 50, alternative = "less")
+::r
+        One Sample t-test
+ 
+data:  idades
+t = 31.189, df = 22, p-value < 2.2e-16
+alternative hypothesis: true mean is not equal to 0
+95 percent confidence interval:
+ 43.83418 50.07886
+sample estimates:
+mean of x 
+ 46.95652 
+ 
+ 
+        One Sample t-test
+ 
+data:  idades
+t = -2.0215, df = 22, p-value = 0.02778
+alternative hypothesis: true mean is less than 50
+95 percent confidence interval:
+     -Inf 49.54179
+sample estimates:
+mean of x 
+ 46.95652 
+ 
+::a Só para o IC, o mu não importa. O IC acima (43,83 a 50,08) é o do slide 50.
+::a t.test() precisa dos dados brutos. Se você só tem média, desvio e n, faça a conta à mão com qt() e pt().
+::v qt() e pt() | IC para a média (z e t) | $conf.int, $p.value e $estimate | C:Distribuição t de Student
+@@ sigma.test() (TeachingDemos)
+::k TeachingDemos
+::f Análise Estatística · Atividades 6 e 8
+::o Faz o teste e o intervalo de confiança para a VARIÂNCIA de uma população normal (teste qui-quadrado). O IC do desvio padrão é a raiz dos limites.
+::q É o "t.test da variância": sigma.test(batimentos) devolve o IC de 95% para σ² (58,24 a 200,95); com sqrt() você tem o IC de σ.
+::s
+library(TeachingDemos)
+sigma.test(x, sigma = 1, alternative = "two.sided", conf.level = 0.95)
+::p x | vetor com os dados.
+::p sigma | desvio padrão da hipótese nula σ0 (o teste é sobre σ0²).
+::p alternative | "two.sided", "less" ou "greater".
+::e
+library(TeachingDemos)
+batimentos <- c(76, 76, 86, 74, 66, 62, 78, 68, 62, 62, 74,
+                80, 54, 74, 74, 84, 60, 52, 84, 66, 56, 66)
+sigma.test(batimentos)
+sqrt(sigma.test(batimentos)$conf.int)    # IC para o desvio padrão
+::r
+        One sample Chi-squared test for variance
+ 
+data:  batimentos
+X-squared = 2066.4, df = 21, p-value < 2.2e-16
+alternative hypothesis: true variance is not equal to 1
+95 percent confidence interval:
+  58.24208 200.95149
+sample estimates:
+var of batimentos 
+         98.39827 
+ 
+[1]  7.63165 14.17574
+attr(,"conf.level")
+[1] 0.95
+::a Sem o argumento sigma, a hipótese nula é σ = 1 (por isso o valor-p minúsculo no exemplo). Para testar, informe sigma = valor.
+::a Antes de usar: install.packages("TeachingDemos").
+::v qchisq() e pchisq() | IC para a variância (qui-quadrado) | C:Distribuição qui-quadrado e IC da variância
+@@ IC para a proporção (fórmula de Wald)
+::k base
+::f Análise Estatística · Aula 3
+::o Receita para o intervalo de confiança de uma proporção como nos slides: p̂ ± z·√(p̂q̂/n).
+::q Estimativa ± margem de erro. A margem diminui quando a amostra cresce (n no denominador) e aumenta quando você pede mais confiança (z maior).
+::s
+p_hat <- x / n
+E <- qnorm(1 - alpha/2) * sqrt(p_hat * (1 - p_hat) / n)
+c(p_hat - E, p_hat + E)
+::p p_hat | proporção amostral (melhor estimativa pontual de p).
+::p qnorm(1 − α/2) | 1,96 para 95% de confiança.
+::p E | margem de erro.
+::e
+x <- 123; n <- 280
+p_hat <- x / n
+p_hat
+E <- qnorm(0.975) * sqrt(p_hat * (1 - p_hat) / n)
+round(E, 3)
+round(c(p_hat - E, p_hat + E), 3)     # slide: 0,381 a 0,497
+::r
+[1] 0.4392857
+[1] 0.058
+[1] 0.381 0.497
+::a Requisito: pelo menos 5 sucessos e 5 fracassos na amostra.
+::a O nível de confiança é sobre o MÉTODO: em 95% das amostras, o intervalo calculado assim contém o p verdadeiro.
+::v prop.test() | qnorm() | C:Intervalo de confiança | C:Margem de erro e tamanho da amostra
+@@ IC para a média (z e t)
+::k base
+::f Análise Estatística · Aula 3
+::o Receita para o intervalo de confiança da média: x̄ ± z·σ/√n (σ conhecido) ou x̄ ± t·s/√n (σ desconhecido, o caso real).
+::q Mesma ideia da proporção: estimativa ± margem. A diferença é só de onde vem o número da margem: da normal (z) ou da t de Student (t).
+::s
+E <- qnorm(1 - alpha/2) * sigma / sqrt(n)            # σ conhecido
+E <- qt(1 - alpha/2, df = n - 1) * s / sqrt(n)        # σ desconhecido
+c(xbar - E, xbar + E)
+::e
+# pulsação de mulheres: sigma conhecido
+E <- qnorm(0.975) * 12.5 / sqrt(40)
+round(c(76.3 - E, 76.3 + E), 2)        # slide: 72,43 a 80,17
+# idades: sigma desconhecido
+idades <- c(34, 37, 37, 38, 41, 42, 43, 44, 44, 45, 45, 45, 46, 48, 49,
+            53, 53, 54, 54, 55, 56, 57, 60)
+n <- length(idades)
+E <- qt(0.975, df = n - 1) * sd(idades) / sqrt(n)
+round(c(mean(idades) - E, mean(idades) + E), 2)   # slide: 43,83 a 50,08
+::r
+[1] 72.43 80.17
+[1] 43.83 50.08
+::a Requisitos: amostra aleatória e população normal ou n > 30.
+::v t.test() | qt() e pt() | qnorm() | C:Intervalo de confiança | C:Teorema do Limite Central
+@@ IC para a variância (qui-quadrado)
+::k base
+::f Análise Estatística · Aula 3 · Atividade 6
+::o Receita para o intervalo de confiança da variância: ((n−1)s²/χ²D ; (n−1)s²/χ²E). Para o desvio padrão, tire a raiz dos dois limites.
+::q Como a qui-quadrado é assimétrica, o intervalo não é "estimativa ± margem": cada limite usa um valor crítico diferente.
+::s
+chiE <- qchisq(alpha/2, df = n - 1)
+chiD <- qchisq(1 - alpha/2, df = n - 1)
+c((n - 1) * s2 / chiD, (n - 1) * s2 / chiE)
+::e
+batimentos <- c(76, 76, 86, 74, 66, 62, 78, 68, 62, 62, 74,
+                80, 54, 74, 74, 84, 60, 52, 84, 66, 56, 66)
+n <- length(batimentos); s2 <- var(batimentos)
+ic_var <- c((n - 1) * s2 / qchisq(0.975, n - 1), (n - 1) * s2 / qchisq(0.025, n - 1))
+round(ic_var, 2)            # slide: 58,24 a 200,95
+round(sqrt(ic_var), 2)      # IC do desvio padrão: 7,63 a 14,18
+::r
+[1]  58.24 200.95
+[1]  7.63 14.18
+::a O χ²D (maior) vai no limite INFERIOR e o χ²E (menor) no SUPERIOR: divide por um número maior → resultado menor.
+::a Requisito forte: a população precisa ser normal, mesmo com amostra grande.
+::v qchisq() e pchisq() | sigma.test() (TeachingDemos) | var() e sd() | C:Distribuição qui-quadrado e IC da variância
+@@ Teste de hipóteses à mão (estatística e valor-p)
+::k base
+::f Análise Estatística · Aula 4 · Atividade 8
+::o Receita dos 5 passos do teste de hipóteses: hipóteses, estatística de teste, valor crítico, valor-p e decisão, usando as funções q e p de cada distribuição.
+::q 1) Escreva H0 (com =) e H1 (<, > ou ≠). 2) Calcule z, t ou χ² supondo H0 verdadeira. 3) Compare com o valor crítico OU calcule o valor-p. 4) valor-p ≤ α → rejeita H0.
+::s
+z <- (p_hat - p0) / sqrt(p0 * (1 - p0) / n)          # proporção
+t <- (xbar - mu0) / (s / sqrt(n))                     # média
+chi2 <- (n - 1) * s^2 / sigma0^2                      # variância
+# valor-p: direita 1 - pnorm(z) | esquerda pnorm(z) | bilateral 2 * (1 - pnorm(abs(z)))
+::e
+# trabalhadores: H0: p = 0,5  vs  H1: p > 0,5
+p_hat <- 0.61; n <- 703; p0 <- 0.5
+z <- (p_hat - p0) / sqrt(p0 * (1 - p0) / n)
+round(z, 2)
+qnorm(0.95)               # valor crítico: rejeita se z > 1,645
+1 - pnorm(z)              # valor-p
+1 - pnorm(z) <= 0.05      # rejeitar H0?
+::r
+[1] 5.83
+[1] 1.644854
+[1] 2.720145e-09
+[1] TRUE
+::a Conclusão sempre em relação a H0: "rejeitamos H0" ou "não rejeitamos H0". Não rejeitar não prova que H0 é verdadeira.
+::v pnorm() | qnorm() | qt() e pt() | qchisq() e pchisq() | C:Hipóteses nula e alternativa | C:Valor-p
+@@ Simulação do Teorema do Limite Central
+::k base
+::f Análise Estatística · Atividade 6
+::o Receita da aula para "ver" o TLC: repetir mil vezes a coleta de uma amostra, guardar a média de cada uma e comparar o histograma das médias com a curva normal prevista.
+::q Mesmo que cada valor venha de uma Poisson (assimétrica), as MÉDIAS de amostras de 30 valores formam um sino centrado em λ, com desvio √λ/√n.
+::s
+media <- numeric()
+for (i in 1:1000) { amostra <- r...(n, ...); media[i] <- mean(amostra) }
+hist(media, freq = FALSE)
+lines(seq_, dnorm(seq_, mean = mu, sd = sigma / sqrt(n)), col = "red")
+::e
+set.seed(12345)
+n <- 30; lambda <- 10
+media <- numeric()
+for (i in 1:1000) {
+  amostra <- rpois(n, lambda)
+  media[i] <- mean(amostra)
+}
+round(mean(media), 3)               # perto de lambda = 10
+round(sd(media), 3)                 # perto de sqrt(10)/sqrt(30) = 0,577
+hist(media, freq = FALSE, main = "Histograma da média", xlab = "Média")
+curve(dnorm(x, mean = lambda, sd = sqrt(lambda) / sqrt(n)), add = TRUE, col = "red", lwd = 2)
+::r
+[1] 10.031
+[1] 0.558
+(e o gráfico aparece na aba Plots)
+::a Experimente trocar n por 5 e por 100: com n maior, o histograma fica mais estreito (o desvio da média é σ/√n).
+::v numeric() (vetor vazio para guardar resultados) | for | hist(): densidade, classes e quebras | curve() | C:Teorema do Limite Central
+@@ $conf.int, $p.value e $estimate
+::k base (stats)
+::f Análise Estatística · Atividades 6 e 9
+::o Extrai partes do resultado de t.test(), prop.test() ou sigma.test() para usar em contas e frases: o intervalo ($conf.int), o valor-p ($p.value), a estimativa ($estimate) e a estatística ($statistic).
+::q O teste devolve uma "lista" com várias gavetas. Com $ você abre só a gaveta que precisa, como em sqrt(sigma.test(x)$conf.int).
+::s
+teste <- t.test(x, mu = ...)
+teste$p.value
+teste$conf.int
+teste$estimate
+teste$statistic
+::e
+idades <- c(34, 37, 37, 38, 41, 42, 43, 44, 44, 45, 45, 45, 46, 48, 49,
+            53, 53, 54, 54, 55, 56, 57, 60)
+teste <- t.test(idades, mu = 50)
+round(teste$p.value, 4)
+round(teste$conf.int, 2)
+teste$estimate
+ifelse(teste$p.value <= 0.05, "Rejeita H0", "Não rejeita H0")
+::r
+[1] 0.0556
+[1] 43.83 50.08
+attr(,"conf.level")
+[1] 0.95
+mean of x 
+ 46.95652 
+[1] "Não rejeita H0"
+::a names(teste) mostra todas as gavetas disponíveis.
+::v t.test() | prop.test() | Acessar listas: [[ ]] e $ | ifelse()

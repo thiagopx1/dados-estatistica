@@ -1,0 +1,1399 @@
+@G Básico: entrada, saída e contas | #4aa3ff | Exercícios da Lista de Fixação I (Programação · Aula 8) e dos slides de vetores.
+@@ Peça o nome do usuário e mostre uma saudação.
+::f Programação · Aula 8
+::c readline, cat, <- (atribuição)
+::o Preciso (1) perguntar e guardar a resposta numa variável e (2) mostrar uma frase juntando texto fixo com a variável.
+::p readline("…") | mostra a pergunta e espera a pessoa digitar.
+::p nome <- | guarda o que foi digitado.
+::p cat(…) | junta os pedaços com espaço entre eles.
+::p "\n" | pula para a linha de baixo no final.
+::e
+nome <- readline("Digite seu nome: ")
+cat("Olá,", nome, "! Seja bem-vindo(a).\n")
+::r
+Digite seu nome: Thiago
+Olá, Thiago ! Seja bem-vindo(a).
+::a Para não sobrar o espaço antes do "!", use paste0: cat(paste0("Olá, ", nome, "! Seja bem-vindo(a).\n")).
+@@ Troque o conteúdo de a = 10 e b = 5 e mostre antes e depois.
+::f Programação · Aula 8
+::c <- (atribuição), cat
+::o Se eu fizer a <- b direto, o 10 se perde. Preciso de uma terceira "caixa" (temp) para segurar o valor de a durante a troca.
+::p temp <- a | cópia de segurança do valor de a.
+::p a <- b | agora a vale 5 (o 10 só existe em temp).
+::p b <- temp | b recebe o 10.
+::e
+a <- 10
+b <- 5
+cat("Antes: a =", a, "e b =", b, "\n")
+temp <- a     # guarda o 10
+a <- b        # a recebe 5
+b <- temp     # b recebe o 10 guardado
+cat("Depois: a =", a, "e b =", b, "\n")
+::r
+Antes: a = 10 e b = 5
+Depois: a = 5 e b = 10
+@@ Leia o peso em kg e mostre em libras (1 kg = 2,20462 lb).
+::f Programação · Aula 8
+::c readline, as.numeric, cat
+::o O readline traz texto; preciso converter para número antes de multiplicar.
+::p as.numeric(readline(…)) | lê e já converte para número numa linha só.
+::p 2.20462 | no R o decimal é ponto, não vírgula.
+::e
+peso_kg <- as.numeric(readline("Digite o seu peso em kg: "))   # digite 60
+peso_lb <- peso_kg * 2.20462
+cat(peso_kg, "kg equivalem a", peso_lb, "libras\n")
+::r
+Digite o seu peso em kg: 60
+60 kg equivalem a 132.2772 libras
+@@ Leia um saldo e mostre o novo saldo com reajuste de 1%.
+::f Programação · Aula 8
+::c readline, as.numeric, cat
+::o Aumentar 1% é multiplicar por 1,01 (100% + 1%).
+::p saldo * 1.01 | o mesmo que saldo + saldo * 0.01.
+::e
+saldo <- as.numeric(readline("Digite o saldo: "))   # digite 500
+novo <- saldo * 1.01
+cat("Novo saldo após reajuste de 1%:", novo, "\n")
+::r
+Digite o saldo: 500
+Novo saldo após reajuste de 1%: 505
+@@ Leia uma data ddmmaa (ex.: 300424), mostre dia, mês e ano separados e monte a data mmddaa.
+::f Programação · Aula 8
+::c readline, substr, paste, cat
+::o A data é um texto de 6 caracteres: posições 1-2 = dia, 3-4 = mês, 5-6 = ano. Recorto com substr() e colo de novo em outra ordem com paste().
+::p substr(data, 1, 2) | do 1º ao 2º caractere.
+::p paste(…, sep = "") | cola sem espaço (o mesmo que paste0).
+::e
+data <- readline("Digite a data (ddmmaa): ")   # digite 300424
+dia <- substr(data, 1, 2)
+mes <- substr(data, 3, 4)
+ano <- substr(data, 5, 6)
+cat("Dia:", dia, "\nMês:", mes, "\nAno:", ano, "\n")
+data_mmddaa <- paste(mes, dia, ano, sep = "")
+cat("Data no formato mmddaa:", data_mmddaa, "\n")
+::r
+Digite a data (ddmmaa): 300424
+Dia: 30
+Mês: 04
+Ano: 24
+Data no formato mmddaa: 043024
+::a Não converta para número: "04" viraria 4 e o zero à esquerda se perderia.
+@@ Calcule a expressão: raiz quinta de (ln 4 + π) dividida por (e² · sen 2,56).
+::f Programação · Aula 8
+::c log(), log10(), log2() e factorial(), sqrt(), abs() e exp(), sin(), cos(), tan() e pi, + - * / ^ (aritmética)
+::o Traduzo cada pedaço: ln → log(); π → pi; e² → exp(2); sen → sin(); raiz quinta → ^(1/5). Parênteses garantem a ordem.
+::p log(4) | logaritmo natural (ln) de 4.
+::p ^(1/5) | raiz quinta = elevar a 1/5. O 1/5 PRECISA de parênteses.
+::p exp(2) | e elevado a 2.
+::p sin(2.56) | seno de 2,56 radianos.
+::e
+resultado <- ((log(4) + pi)^(1/5)) / (exp(2) * sin(2.56))
+resultado
+::r
+[1] 0.3332243
+@@ Qual o resultado de TRUE + TRUE, FALSE + TRUE e FALSE + FALSE? O que se conclui?
+::f Programação · Aulas 8 e 15
+::c + - * / ^ (aritmética), sum
+::o Em contas, o R transforma TRUE em 1 e FALSE em 0.
+::p TRUE = 1, FALSE = 0 | por isso sum(teste) conta quantos casos passaram no teste e mean(teste) dá a proporção.
+::e
+TRUE + TRUE
+FALSE + TRUE
+FALSE + FALSE
+sum(c(TRUE, FALSE, TRUE))     # aplicação: conta os TRUE
+::r
+[1] 2
+[1] 1
+[1] 0
+[1] 2
+@@ Leia um inteiro e mostre o sucessor e o antecessor.
+::f Programação · Aula 8
+::c readline, as.integer, cat
+::e
+n <- as.integer(readline("Digite um número inteiro: "))   # digite 50
+cat("O sucessor é", n + 1, "e o antecessor é", n - 1, "\n")
+::r
+Digite um número inteiro: 50
+O sucessor é 51 e o antecessor é 49
+@@ Leia dividendo e divisor inteiros e mostre quociente e resto.
+::f Programação · Aula 8
+::c readline, as.integer, %/%, %%
+::o %/% dá a parte inteira da divisão e %% dá o que sobra.
+::p 101 %/% 10 | 10 (cabe 10 vezes).
+::p 101 %% 10 | 1 (sobra 1).
+::e
+dividendo <- as.integer(readline("Dividendo: "))   # digite 101
+divisor <- as.integer(readline("Divisor: "))       # digite 10
+cat("Dividendo:", dividendo, "- Divisor:", divisor, "\n")
+cat("Quociente:", dividendo %/% divisor, "- Resto:", dividendo %% divisor, "\n")
+::r
+Dividendo: 101
+Divisor: 10
+Dividendo: 101 - Divisor: 10
+Quociente: 10 - Resto: 1
+@@ Leia 4 números e mostre a média ponderada com pesos 1, 2, 3 e 4.
+::f Programação · Aula 8
+::c readline, as.numeric, cat
+::o Média ponderada = soma de (número × peso) dividida pela soma dos pesos.
+::p (n1*1 + …) / (1+2+3+4) | numerador: produtos; denominador: soma dos pesos (10).
+::p weighted.mean(x, w) | função pronta do R para média ponderada.
+::e
+n1 <- as.numeric(readline())   # 5
+n2 <- as.numeric(readline())   # 8
+n3 <- as.numeric(readline())   # 11
+n4 <- as.numeric(readline())   # 15
+media <- (n1*1 + n2*2 + n3*3 + n4*4) / (1 + 2 + 3 + 4)
+cat("Média ponderada:", media, "\n")
+# versão com vetores (mais curta):
+weighted.mean(c(5, 8, 11, 15), w = c(1, 2, 3, 4))
+::r
+Média ponderada: 11.4
+[1] 11.4
+@@ Crie variáveis inteira, decimal, texto e lógica e mostre o tipo de cada.
+::f Programação · Aula 7
+::c class() e typeof(), 10L, 1E4 e 6+4i (literais)
+::p 10L | o L força o tipo inteiro.
+::p ; | permite escrever vários comandos na mesma linha.
+::e
+inteiro <- 10L
+decimal <- 5.7
+texto <- "R"
+logico <- TRUE
+class(inteiro); class(decimal); class(texto); class(logico)
+::r
+[1] "integer"
+[1] "numeric"
+[1] "character"
+[1] "logical"
+@@ Converta o texto "123" em número e confira o tipo antes e depois.
+::f Programação · Aula 7
+::c as.numeric, class
+::p non-numeric argument | o erro mais comum quando um número veio como texto.
+::e
+v <- "123"
+class(v)
+v + 1                 # dá erro: texto não soma
+n <- as.numeric(v)
+class(n)
+n + 1
+::r
+[1] "character"
+Error in v + 1 : non-numeric argument to binary operator
+[1] "numeric"
+[1] 124
+@@ O que acontece com pi se você fizer pi <- 15? Como desfazer?
+::f Programação · Aula 15
+::c <- (atribuição), ls() e rm()
+::o pi é uma constante do R, mas você pode criar uma variável SUA com o mesmo nome; ela passa a "esconder" a original até ser apagada.
+::p rm(pi) | apaga a SUA variável pi; a constante original volta a aparecer.
+::e
+pi
+pi <- 15
+pi
+rm(pi)
+pi
+::r
+[1] 3.141593
+[1] 15
+[1] 3.141593
+
+@G Decisão (if, else, else if) | #6bd66b | Exercícios da Lista de Fixação II (Programação · Aula 10).
+@@ Leia 3 números e informe o maior.
+::f Programação · Aula 10
+::c if, as.numeric, max
+::o Começo supondo que o 1º é o maior; depois comparo os outros e troco sempre que achar um maior.
+::p maior <- n1 | ponto de partida.
+::p if (n2 > maior) | se o n2 for maior, ele assume o posto.
+::p max(…) | a função pronta faz o mesmo, mas o exercício treina o if.
+::e
+n1 <- as.numeric(readline())   # 7
+n2 <- as.numeric(readline())   # 12
+n3 <- as.numeric(readline())   # 4
+maior <- n1
+if (n2 > maior) maior <- n2
+if (n3 > maior) maior <- n3
+cat("O maior é", maior, "\n")
+max(n1, n2, n3)                # atalho pronto
+::r
+O maior é 12
+[1] 12
+@@ Leia um inteiro e diga se ele é divisível por 5.
+::f Programação · Aula 10
+::c %%, if e else
+::o Um número é divisível por 5 quando o resto da divisão por 5 é zero.
+::p n %% 5 == 0 | resto igual a zero. Dois iguais para comparar!
+::e
+n <- as.integer(readline("Número: "))   # 35
+if (n %% 5 == 0) {
+  cat(n, "é divisível por 5\n")
+} else {
+  cat(n, "não é divisível por 5\n")
+}
+::r
+Número: 35
+35 é divisível por 5
+@@ Leia A e B e diga se A é divisível por B (B diferente de zero).
+::f Programação · Aula 10
+::c %%, if e else, else if
+::p if (B == 0) | protege contra divisão por zero antes de tudo.
+::e
+A <- as.integer(readline("A: "))   # 20
+B <- as.integer(readline("B: "))   # 3
+if (B == 0) {
+  cat("B não pode ser zero\n")
+} else if (A %% B == 0) {
+  cat(A, "é divisível por", B, "\n")
+} else {
+  cat(A, "não é divisível por", B, "\n")
+}
+::r
+A: 20
+B: 3
+20 não é divisível por 3
+@@ O inteiro informado está entre 20 e 90 (sem incluir os extremos)?
+::f Programação · Aula 10
+::c &, if e else
+::o "Entre 20 e 90" vira duas condições ligadas por E: maior que 20 E menor que 90.
+::p n > 20 && n < 90 | as duas precisam ser verdadeiras.
+::p > e < | sinais "estritos": 20 e 90 ficam de fora. Para incluir, use >= e <=.
+::e
+n <- as.integer(readline("Número: "))   # 45
+if (n > 20 && n < 90) {
+  cat(n, "está entre 20 e 90\n")
+} else {
+  cat(n, "não está entre 20 e 90\n")
+}
+::r
+Número: 45
+45 está entre 20 e 90
+::a 20 < n < 90 (como na matemática) não funciona no R.
+@@ Leia um número: se for positivo ou zero mostre a raiz quadrada; se for negativo mostre o quadrado.
+::f Programação · Aula 10
+::c if e else, sqrt
+::e
+n <- as.numeric(readline("Digite um número: "))   # -4
+if (n >= 0) {
+  cat("Raiz quadrada:", sqrt(n), "\n")
+} else {
+  cat("Quadrado:", n^2, "\n")
+}
+::r
+Digite um número: -4
+Quadrado: 16
+@@ Leia três valores distintos e mostre-os em ordem crescente (MENOR, INTER, MAIOR).
+::f Programação · Aula 10
+::c min(), max(), which.min() e which.max(), sort, cat
+::o MENOR e MAIOR saem de min() e max(). O do meio é o que sobra: soma dos três menos o menor menos o maior.
+::p A + B + C - MENOR - MAIOR | truque: tirando os extremos da soma, sobra o valor do meio.
+::e
+A <- 5; B <- 30; C <- 10
+MENOR <- min(A, B, C)
+MAIOR <- max(A, B, C)
+INTER <- A + B + C - MENOR - MAIOR
+cat(MENOR, INTER, MAIOR, "\n")
+sort(c(A, B, C))          # atalho pronto
+::r
+5 10 30
+[1]  5 10 30
+::a O gabarito usa ifs com || para achar o INTER; o resultado é o mesmo.
+@@ Leia salário e prestação. Se a prestação passar de 20% do salário, o empréstimo não pode ser concedido.
+::f Programação · Aula 10
+::c if e else, as.numeric
+::o Percentual da prestação = prestação / salário. Comparo com 0,20.
+::e
+salario <- as.numeric(readline("Salário: "))       # 2000
+prestacao <- as.numeric(readline("Prestação: "))   # 500
+pct <- prestacao / salario
+cat("A prestação representa", pct * 100, "% do salário\n")
+if (pct > 0.2) {
+  cat("Empréstimo não pode ser concedido\n")
+} else {
+  cat("Empréstimo pode ser concedido\n")
+}
+::r
+Salário: 2000
+Prestação: 500
+A prestação representa 25 % do salário
+Empréstimo não pode ser concedido
+@@ Classe eleitoral: não eleitor (< 16), facultativo (16-17 ou > 65) e obrigatório (18 a 65).
+::f Programação · Aula 12
+::c else if, if e else
+::o Testo em ordem e paro no primeiro verdadeiro. Assim, ao chegar no "idade < 18", já sei que a pessoa tem pelo menos 16.
+::p else if (idade < 18) | só é testado se idade < 16 deu FALSE.
+::p else final | sobra 18 a 65.
+::e
+idade <- as.numeric(readline("Idade: "))   # 25
+if (idade < 16) {
+  "Não é eleitor"
+} else if (idade < 18) {
+  "Eleitor facultativo"
+} else if (idade > 65) {
+  "Eleitor facultativo"
+} else {
+  "Eleitor obrigatório"
+}
+::r
+Idade: 25
+[1] "Eleitor obrigatório"
+
+@G Repetição (for, while, repeat) | #2ec4b6 | Exercícios da Lista de Fixação II (Programação · Aula 12) e dos slides de laços.
+@@ Some os números de 0 a 100.
+::f Programação · Aula 12
+::c for, sum
+::o Crio um acumulador valendo 0 e, a cada volta do laço, somo o número da vez.
+::p soma <- 0 | o acumulador começa zerado, antes do laço.
+::p for (i in 0:100) | i vale 0, depois 1, 2… até 100.
+::p soma <- soma + i | "a soma nova é a soma antiga mais o i".
+::e
+soma <- 0
+for (i in 0:100) {
+  soma <- soma + i
+}
+soma
+sum(0:100)      # versão vetorizada
+::r
+[1] 5050
+[1] 5050
+@@ Leia o nome e três notas de um aluno e diga se foi aprovado (média ≥ 6).
+::f Programação · Aula 12
+::c readline, for, mean, if e else
+::p notas <- c() | cria um vetor vazio que vai sendo preenchido.
+::p notas[i] <- … | guarda cada nota na posição i.
+::e
+nome <- readline("Nome: ")
+notas <- c()
+for (i in 1:3) {
+  notas[i] <- as.numeric(readline(paste("Nota", i, ": ")))
+}
+media <- mean(notas)
+if (media >= 6) {
+  cat(nome, "foi APROVADO com média", round(media, 2), "\n")
+} else {
+  cat(nome, "foi REPROVADO com média", round(media, 2), "\n")
+}
+::r
+Nome: Ana
+Nota 1 : 7
+Nota 2 : 5
+Nota 3 : 9
+Ana foi APROVADO com média 7
+@@ Mostre a tabuada de um número digitado.
+::f Programação · Aula 12
+::c for, cat
+::p for (i in 1:10) | repete 10 vezes.
+::p cat(…, "\n") | uma linha por volta.
+::e
+n <- as.integer(readline("Tabuada do: "))   # 7
+for (i in 1:10) {
+  cat(n, "x", i, "=", n * i, "\n")
+}
+::r
+Tabuada do: 7
+7 x 1 = 7
+7 x 2 = 14
+7 x 3 = 21
+...
+7 x 10 = 70
+@@ Calcule a potência a^b usando laço (sem o operador ^).
+::f Programação · Aula 12
+::c for, readline
+::o Potência é multiplicação repetida: 2³ = 2 × 2 × 2. Começo com 1 (o neutro da multiplicação) e multiplico pela base b vezes.
+::p resultado <- 1 | se começasse em 0, tudo daria 0.
+::p seq_len(expoente) | 1, 2, …, expoente (e nenhuma volta se expoente for 0).
+::e
+base <- as.numeric(readline("Base: "))        # 2
+expoente <- as.integer(readline("Expoente: ")) # 5
+resultado <- 1
+for (i in seq_len(expoente)) {
+  resultado <- resultado * base
+}
+cat(base, "elevado a", expoente, "=", resultado, "\n")
+::r
+Base: 2
+Expoente: 5
+2 elevado a 5 = 32
+@@ Diga se um número inteiro é primo.
+::f Programação · Aula 12
+::c %%, sum, if e else
+::o Primo tem exatamente 2 divisores (1 e ele mesmo). Calculo os restos da divisão por todos de 1 até n e conto quantos deram zero.
+::p n %% (1:n) | resto da divisão de n por 1, 2, 3… n (um vetor).
+::p restos == 0 | TRUE onde a divisão é exata.
+::p sum(…) | conta os TRUE = quantidade de divisores.
+::e
+n <- 17
+restos <- n %% (1:n)
+divisores <- sum(restos == 0)
+if (divisores == 2) "primo" else "não é primo"
+::r
+[1] "primo"
+@@ Calcule o fatorial de um número.
+::f Programação · Aula 12
+::c for, factorial
+::p f <- 1 | o fatorial de 0 é 1 e começar em 1 não altera a multiplicação.
+::e
+n <- 5
+f <- 1
+for (i in 1:n) f <- f * i
+f
+factorial(5)     # função pronta
+::r
+[1] 120
+[1] 120
+@@ Gere a tabela de conversão de 0 a 100 °C em Fahrenheit (F = C × 1,8 + 32).
+::f Programação · Aula 12
+::c for, paste, print
+::e
+for (celsius in 0:100) {
+  print(paste(celsius, "°C equivalem a", celsius * 1.8 + 32, "°F"))
+}
+::r
+[1] "0 °C equivalem a 32 °F"
+[1] "1 °C equivalem a 33.8 °F"
+[1] "2 °C equivalem a 35.6 °F"
+...
+[1] "100 °C equivalem a 212 °F"
+::a Sem laço: tabela <- data.frame(C = 0:100, F = 0:100 * 1.8 + 32). Bem mais curto!
+@@ Leia números até digitar 30000 e mostre soma, quantidade, média, maior, menor, média dos pares e % de ímpares.
+::f Programação · Aula 12
+::c repeat, break e next, %%, max, min
+::o Não sei quantos números virão, então uso repeat (ou while(TRUE)) e saio com break quando aparecer o 30000. Vou guardando tudo num vetor e calculo no final.
+::p numeros <- c(numeros, x) | "o vetor novo é o antigo com o x no final".
+::p numeros %% 2 == 0 | TRUE para os pares.
+::p mean(teste) * 100 | a média de TRUE/FALSE é a proporção; vezes 100 vira percentual.
+::e
+numeros <- c()
+repeat {
+  x <- as.numeric(readline("Digite um valor (30000 encerra): "))
+  if (x == 30000) break
+  numeros <- c(numeros, x)          # acrescenta ao vetor
+}
+pares <- numeros[numeros %% 2 == 0]
+cat("Soma:", sum(numeros), "\n")
+cat("Quantidade:", length(numeros), "\n")
+cat("Média:", mean(numeros), "\n")
+cat("Maior:", max(numeros), "- Menor:", min(numeros), "\n")
+cat("Média dos pares:", mean(pares), "\n")
+cat("% de ímpares:", mean(numeros %% 2 != 0) * 100, "%\n")
+::r
+(digitando 2, 4, 5, 7, 9, 10 e 30000)
+Soma: 37
+Quantidade: 6
+Média: 6.166667
+Maior: 10 - Menor: 2
+Média dos pares: 5.333333
+% de ímpares: 50 %
+::a O gabarito resolve acumulando soma, contadores, maior e menor dentro do while(TRUE). Guardar num vetor deixa o código mais curto.
+@@ Some os múltiplos de 5 entre 10 e 100 usando while.
+::f Programação · Aula 11
+::c while
+::p i <- i + 5 | é o que faz a condição ficar falsa um dia; sem isso, laço infinito.
+::e
+soma <- 0
+i <- 10
+while (i <= 100) {
+  soma <- soma + i
+  i <- i + 5        # avança de 5 em 5
+}
+soma
+sum(seq(10, 100, by = 5))
+::r
+[1] 1045
+[1] 1045
+
+@G Vetores, matrizes, listas, fatores e data frames | #e056a0 | Exercícios das aulas 16 e 18 (Programação) e 5, 7 e 9 (Linguagem R).
+@@ Dado v <- c(10, 20, 30, 40, 50): mostre o 1º, o 3º, os 3 primeiros e os 2 últimos elementos.
+::f Programação · Aula 16
+::c Acessar posições: v[ ], length
+::p v[1:3] | fatia da posição 1 à 3.
+::p tail(v, 2) | funciona para vetores de qualquer tamanho.
+::e
+v <- c(10, 20, 30, 40, 50)
+v[1]
+v[3]
+v[1:3]
+v[4:5]
+tail(v, 2)                 # os 2 últimos, sem contar posições
+::r
+[1] 10
+[1] 30
+[1] 10 20 30
+[1] 40 50
+[1] 40 50
+@@ Com v <- 1:5: multiplique por 2, some 10 a cada elemento e calcule soma e média.
+::f Programação · Aula 16
+::c + - * / ^ (aritmética), sum, mean
+::o Contas com vetores valem para cada elemento de uma vez (vetorização): não precisa de laço.
+::e
+v <- 1:5
+v * 2
+v + 10
+sum(v)
+mean(v)
+::r
+[1]  2  4  6  8 10
+[1] 11 12 13 14 15
+[1] 15
+[1] 3
+@@ Crie 5 notas aleatórias (0 a 10), calcule a média, mostre as notas abaixo e acima da média e diga se foi aprovado.
+::f Programação · Aula 16
+::c runif(), rnorm() e set.seed(), mean, Filtro lógico: v[condição], if e else
+::p set.seed(123) | faz o sorteio sair igual toda vez.
+::p notas[notas < media] | filtro lógico.
+::e
+set.seed(123)
+notas <- runif(5, min = 0, max = 10)
+round(notas, 2)
+media <- mean(notas)
+cat("Média:", round(media, 2), "\n")
+round(notas[notas < media], 2)
+round(notas[notas > media], 2)
+if (media >= 6) cat("Aprovado\n") else cat("Reprovado\n")
+::r
+[1] 2.88 7.88 4.09 8.83 9.40
+Média: 6.62
+[1] 2.88 4.09
+[1] 7.88 8.83 9.40
+Aprovado
+@@ Matriz 3x3 com 1 a 9 preenchida por linha: mostre o elemento [2,3], a 1ª linha, a 2ª coluna e o bloco 2x2 do canto.
+::f Programação · Aula 18
+::c matrix, Acessar matriz: m[linha, coluna], nrow(), ncol() e dim()
+::p byrow = TRUE | preenche linha por linha.
+::p m[1, ] | linha 1, todas as colunas.
+::e
+m <- matrix(1:9, nrow = 3, byrow = TRUE)
+m
+dim(m)
+m[2, 3]
+m[1, ]
+m[, 2]
+m[1:2, 1:2]
+::r
+     [,1] [,2] [,3]
+[1,]    1    2    3
+[2,]    4    5    6
+[3,]    7    8    9
+[1] 3 3
+[1] 6
+[1] 1 2 3
+[1] 2 5 8
+     [,1] [,2]
+[1,]    1    2
+[2,]    4    5
+@@ Com A <- matrix(1:4, nrow = 2) e B <- matrix(5:8, nrow = 2): some, subtraia, multiplique A por 2 e faça A %*% B.
+::f Programação · Aula 18
+::c matrix, %*% (multiplicação de matrizes)
+::p A + B, A - B | elemento a elemento (mesma posição).
+::p A %*% B | linha de A × coluna de B: 1×5 + 3×6 = 23.
+::e
+A <- matrix(1:4, nrow = 2)
+B <- matrix(5:8, nrow = 2)
+A + B
+A - B
+A * 2
+A %*% B
+::r
+     [,1] [,2]
+[1,]    6   10
+[2,]    8   12
+     [,1] [,2]
+[1,]   -4   -4
+[2,]   -4   -4
+     [,1] [,2]
+[1,]    2    6
+[2,]    4    8
+     [,1] [,2]
+[1,]   23   31
+[2,]   34   46
+@@ Com m <- matrix(1:9, nrow = 3): soma total, soma por linha, por coluna, maior valor e transposta.
+::f Programação · Aula 18
+::c sum, colSums() e rowSums(), max, t()
+::e
+m <- matrix(1:9, nrow = 3)
+sum(m)
+rowSums(m)
+colSums(m)
+max(m)
+t(m)
+::r
+[1] 45
+[1] 12 15 18
+[1]  6 15 24
+[1] 9
+     [,1] [,2] [,3]
+[1,]    1    2    3
+[2,]    4    5    6
+[3,]    7    8    9
+::a Aqui a matriz foi preenchida por COLUNA (padrão), por isso as somas das linhas são 12, 15, 18 (1+4+7, 2+5+8, 3+6+9).
+@@ Na matriz m <- matrix(1:9, nrow = 3), adicione uma linha (10, 11, 12), uma coluna e troque os valores maiores que 5 por 0.
+::f Programação · Aula 18
+::c rbind() e cbind(), Filtro lógico: v[condição]
+::p cbind(m2, c(13,14,15,16)) | a coluna nova precisa ter 4 valores porque m2 já tem 4 linhas.
+::p m[m > 5] <- 0 | encontra todas as posições com valor > 5 e troca por 0.
+::e
+m <- matrix(1:9, nrow = 3)
+m2 <- rbind(m, c(10, 11, 12))      # nova linha
+m3 <- cbind(m2, c(13, 14, 15, 16)) # nova coluna (4 linhas agora)
+m3
+m[m > 5] <- 0                      # substituição com filtro lógico
+m
+::r
+     [,1] [,2] [,3] [,4]
+[1,]    1    4    7   13
+[2,]    2    5    8   14
+[3,]    3    6    9   15
+[4,]   10   11   12   16
+     [,1] [,2] [,3]
+[1,]    1    4    0
+[2,]    2    5    0
+[3,]    3    0    0
+@@ (Atividade avaliativa) Monte a matriz de casos de Chikungunya em Goiás (anos × faixas etárias), some por ano e por faixa e descubra a faixa e o ano com mais casos.
+::f Atividade avaliativa (RMD)
+::c matrix, Acessar matriz: m[linha, coluna], colSums() e rowSums(), rbind() e cbind(), colnames() e rownames(), min(), max(), which.min() e which.max()
+::o O vetor tem, para cada ano, 13 valores: o ano, uma coluna de ignorados e as 11 faixas. Dobro o vetor numa matriz de 13 colunas (byrow = TRUE) e fico só com as colunas 3 a 13. Depois uso rowSums/colSums e which.max para responder.
+::p matrix(…, ncol = 13, byrow = TRUE) | cada linha da matriz é um ano (13 valores por ano).
+::p completa[, 3:13] | descarta a coluna do ano (1) e a de ignorados (2).
+::p rownames(goias) <- completa[, 1] | usa os anos como nomes das linhas.
+::p which.max(total_faixa) | a posição (e o nome) do maior total.
+::p cbind(…, "Total Ano" = …) | coluna de totais à direita.
+::p rbind(…, "Total Idade" = …) | linha de totais embaixo (com o total geral no canto).
+::e
+dados_goias <- c(2017,NA,23,15,27,35,55,269,238,29,17,18,5,
+                 2018,NA,8,6,24,30,46,221,165,19,12,12,3,
+                 2019,NA,4,11,14,30,29,148,106,13,7,17,3,
+                 2020,NA,18,6,16,11,16,115,71,13,6,5,3,
+                 2021,3,22,15,32,38,51,367,372,50,34,37,14,
+                 2022,NA,60,107,180,258,289,1929,2476,389,332,342,101,
+                 2023,1,35,80,130,187,269,1445,1369,222,170,181,61,
+                 2024,1,43,125,240,328,491,2477,2799,508,429,535,244)
+completa <- matrix(dados_goias, ncol = 13, byrow = TRUE)
+goias <- completa[, 3:13]                       # só as faixas etárias
+rownames(goias) <- completa[, 1]                # anos como nomes das linhas
+colnames(goias) <- c("<1 Ano","1-4","5-9","10-14","15-19","20-39",
+                     "40-59","60-64","65-69","70-79","80 e +")
+total_ano <- rowSums(goias)
+total_faixa <- colSums(goias)
+total_ano
+names(which.max(total_faixa))     # faixa com mais casos
+names(which.max(total_ano))       # ano com mais casos
+goias_final <- rbind(cbind(goias, "Total Ano" = total_ano),
+                     "Total Idade" = c(total_faixa, sum(total_faixa)))
+goias_final["Total Idade", "Total Ano"]
+::r
+2017 2018 2019 2020 2021 2022 2023 2024
+ 731  546  382  280 1032 6463 4149 8219
+[1] "40-59"
+[1] "2024"
+[1] 21802
+@@ Data frame de funcionários: selecione Nome e Salario, filtre salário > 4000, crie Bonus (10%), remova Cidade e ordene por salário.
+::f Linguagem R · Aula 5
+::c data.frame, Acessar partes: df[linha, coluna], Criar e remover colunas, sort() e order()
+::p dados[, c(…)] | todas as linhas, só as colunas listadas.
+::p dados[condição, ] | linhas que passam no teste, todas as colunas.
+::p dados$Bonus <- … | cria coluna calculada.
+::p dados$Cidade <- NULL | remove a coluna.
+::p order(…, decreasing = TRUE) | posições do maior para o menor salário.
+::e
+dados <- data.frame(
+  Nome    = c("Ana", "Bruno", "Carlos", "Daniela", "Eduardo"),
+  Idade   = c(25, 32, 28, 41, 36),
+  Cidade  = c("Goiânia", "Brasília", "São Paulo", "Belo Horizonte", "Curitiba"),
+  Salario = c(3200, 4500, 3800, 5200, 4700)
+)
+dados[, c("Nome", "Salario")]
+dados[dados$Salario > 4000, ]
+dados$Bonus <- dados$Salario * 0.10
+dados$Cidade <- NULL
+dados[order(dados$Salario, decreasing = TRUE), ]
+::r
+     Nome Salario
+1     Ana    3200
+2   Bruno    4500
+3  Carlos    3800
+4 Daniela    5200
+5 Eduardo    4700
+     Nome Idade         Cidade Salario
+2   Bruno    32       Brasília    4500
+4 Daniela    41 Belo Horizonte    5200
+5 Eduardo    36       Curitiba    4700
+     Nome Idade Salario Bonus
+4 Daniela    41    5200   520
+5 Eduardo    36    4700   470
+2   Bruno    32    4500   450
+3  Carlos    28    3800   380
+1     Ana    25    3200   320
+::a Repare que os números das linhas (4, 5, 2, 3, 1) acompanham cada pessoa depois de ordenar.
+@@ Calcule a média de salário por departamento.
+::f Linguagem R · Aula 5
+::c aggregate, data.frame
+::p Salario ~ Departamento | "Salário agrupado por Departamento".
+::p FUN = mean | a média de cada grupo. Os grupos saem em ordem alfabética.
+::e
+func <- data.frame(
+  Departamento = c("TI", "TI", "RH", "RH", "Financeiro", "Financeiro"),
+  Funcionario  = c("Ana", "Bruno", "Carlos", "Daniela", "Eduardo", "Fernanda"),
+  Salario      = c(5000, 6200, 3500, 4000, 4800, 5300)
+)
+aggregate(Salario ~ Departamento, data = func, FUN = mean)
+::r
+  Departamento Salario
+1   Financeiro    5050
+2           RH    3750
+3           TI    5600
+@@ Lista: crie com vetor numérico, vetor de nomes e um data frame; acesse cada item, adicione um vetor lógico, remova os nomes e aplique length a cada item.
+::f Linguagem R · Aula 7
+::c list, Acessar listas: [[ ]] e $, lapply(), sapply(), tapply() e mapply()
+::p lista$Logico <- … | cria um item novo.
+::p lista$Nomes <- NULL | remove o item.
+::p sapply(lista, length) | length de cada item (num data frame, length = nº de colunas).
+::e
+dados <- data.frame(Nome = c("Ana", "Bruno"), Idade = c(25, 32))
+lista <- list(Numeros = c(10, 20, 30), Nomes = c("Ana", "Bruno"), Dados = dados)
+lista$Numeros
+lista[["Dados"]]
+lista$Logico <- c(TRUE, FALSE)
+lista$Nomes <- NULL
+names(lista)
+sapply(lista, length)
+::r
+[1] 10 20 30
+   Nome Idade
+1   Ana    25
+2 Bruno    32
+[1] "Numeros" "Dados"   "Logico"
+Numeros   Dados  Logico
+      3       2       2
+@@ Fatores: cores com níveis e frequência; renomear níveis; tamanhos ordenados e quais são maiores que "Pequeno".
+::f Linguagem R · Aula 9
+::c factor, levels() e nlevels(), table
+::p levels(cores) <- c(…) | renomeia na ORDEM em que os níveis estão (alfabética: azul, verde, vermelho).
+::p ordered = TRUE | permite comparar com > e <.
+::e
+cores <- factor(c("vermelho", "azul", "verde", "vermelho", "azul"))
+levels(cores)
+table(cores)
+levels(cores) <- c("Blue", "Green", "Red")   # mesma ordem alfabética dos originais
+cores
+tam <- factor(c("Médio", "Pequeno", "Grande", "Médio", "Pequeno"),
+              levels = c("Pequeno", "Médio", "Grande"), ordered = TRUE)
+tam > "Pequeno"
+::r
+[1] "azul"     "verde"    "vermelho"
+cores
+    azul    verde vermelho
+       2        1        2
+[1] Red   Blue  Green Red   Blue
+Levels: Blue Green Red
+[1]  TRUE FALSE  TRUE  TRUE FALSE
+
+@G Arquivos, bases prontas, gráficos e pacotes | #ff9f43 | Exercícios das aulas 3, 11, 13 e 15 (Linguagem R).
+@@ Importe um CSV e um Excel e crie a coluna Total = Quantidade × Preço.
+::f Linguagem R · Aula 11
+::c read.csv() e read.csv2(), read_excel() e excel_sheets(), Criar e remover colunas
+::e
+dados <- read.csv("dados.csv")
+head(dados)
+mean(dados$Idade)
+library(readxl)
+excel_sheets("dados.xlsx")
+plan <- read_excel("dados.xlsx", sheet = "Planilha1")
+plan$Total <- plan$Quantidade * plan$Preco
+head(plan)
+::a Os arquivos precisam estar na pasta de trabalho (veja getwd() e file.exists()).
+@@ Bases prontas: resumo do mtcars, só as flores versicolor do iris e NA por coluna do airquality.
+::f Linguagem R · Aula 13
+::c data() e datasets::, head, summary, Acessar partes: df[linha, coluna], colSums() e rowSums(), is.na
+::e
+data(mtcars)
+summary(mtcars$mpg)
+versicolor <- iris[iris$Species == "versicolor", ]
+nrow(versicolor)
+colSums(is.na(airquality))
+::r
+   Min. 1st Qu.  Median    Mean 3rd Qu.    Max.
+  10.40   15.43   19.20   20.09   22.80   33.90
+[1] 50
+  Ozone Solar.R    Wind    Temp   Month     Day
+     37       7       0       0       0       0
+@@ Faça um gráfico de linha (AirPassengers), um de barras (cilindros do mtcars) e um de pizza com % (espécies do iris).
+::f Linguagem R · Aula 15
+::c plot, barplot, pie, table, prop.table, paste() e paste0()
+::p grid() | desenha uma grade de fundo no gráfico atual.
+::p table(mtcars$cyl) | conta carros com 4, 6 e 8 cilindros (11, 7 e 14).
+::p prop.table(cont) * 100 | percentual de cada espécie.
+::e
+plot(AirPassengers, type = "l", lwd = 2,
+     main = "Passageiros aéreos internacionais", xlab = "Ano", ylab = "Passageiros")
+grid()
+barplot(table(mtcars$cyl), main = "Carros por nº de cilindros",
+        xlab = "Cilindros", ylab = "Quantidade")
+cont <- table(iris$Species)
+rotulos <- paste(names(cont), round(prop.table(cont) * 100, 1), "%", sep = " - ")
+pie(cont, labels = rotulos, main = "Proporção de cada espécie")
+::r
+(três gráficos na aba Plots)
+@@ Instale, carregue e veja a versão de um pacote; instale um pacote do GitHub.
+::f Linguagem R · Aula 3
+::c install.packages() e library(), devtools::install_github(), search() e installed.packages()
+::e
+install.packages("dplyr")
+library(dplyr)
+packageVersion("dplyr")
+ls("package:dplyr")[1:5]          # algumas funções do pacote
+install.packages("devtools")
+devtools::install_github("hrbrmstr/hrbrthemes")
+::a install.packages() só uma vez; library() em toda sessão nova.
+
+@G Limpeza, estatística básica, texto e datas | #ffd166 | Exercícios das aulas 18, 20, 22 e 24 (Linguagem R).
+@@ No airquality: quais colunas têm NA e quantos? Remova as linhas com NA e compare o número de linhas.
+::f Linguagem R · Aula 18
+::c is.na, colSums() e rowSums(), na.omit, nrow
+::p is.na(airquality) | uma tabela de TRUE/FALSE do mesmo tamanho.
+::p colSums(…) | soma os TRUE de cada coluna = quantidade de NA.
+::p > 0 | mostra só se há algum NA.
+::e
+data(airquality)
+colSums(is.na(airquality)) > 0
+colSums(is.na(airquality))
+antes <- nrow(airquality)
+depois <- nrow(na.omit(airquality))
+cat("Antes:", antes, "- Depois:", depois, "\n")
+::r
+  Ozone Solar.R    Wind    Temp   Month     Day
+   TRUE    TRUE   FALSE   FALSE   FALSE   FALSE
+  Ozone Solar.R    Wind    Temp   Month     Day
+     37       7       0       0       0       0
+Antes: 153 - Depois: 111
+@@ Substitua os NA da coluna Ozone pela mediana.
+::f Linguagem R · Aula 18
+::c median, is.na, Acessar colunas: df$coluna
+::o Calculo a mediana ignorando os NA e coloco esse valor só nas posições vazias. Trabalho numa cópia para não estragar o original.
+::p na.rm = TRUE | sem isso, a mediana daria NA.
+::p aq$Ozone[is.na(aq$Ozone)] <- med | "nas posições em que Ozone é NA, coloque a mediana".
+::e
+aq <- airquality
+med <- median(aq$Ozone, na.rm = TRUE)
+med
+aq$Ozone[is.na(aq$Ozone)] <- med
+sum(is.na(aq$Ozone))
+::r
+[1] 31.5
+[1] 0
+@@ Vendas: some tudo, some só o produto A, some por produto e ordene; depois resuma com summary e table.
+::f Linguagem R · Aula 20
+::c sum, aggregate, sort() e order(), summary, table
+::p vendas$vendas[vendas$produto == "A"] | filtra antes de somar.
+::p order(-tot$vendas) | o sinal de menos inverte para decrescente.
+::e
+vendas <- data.frame(produto = c("A","B","A","C","B","A"),
+                     vendas  = c(100, 150, 200, 250, 120, 180))
+sum(vendas$vendas)
+sum(vendas$vendas[vendas$produto == "A"])
+tot <- aggregate(vendas ~ produto, data = vendas, FUN = sum)
+tot[order(-tot$vendas), ]
+table(vendas$produto)
+::r
+[1] 1000
+[1] 480
+  produto vendas
+1       A    480
+2       B    270
+3       C    250
+
+A B C
+3 2 1
+@@ Frutas: maiúsculas, troque banana por kiwi, junte com vírgula e separe de novo.
+::f Linguagem R · Aula 22
+::c toupper() e tolower(), paste() e paste0(), strsplit()
+::p collapse = ", " | junta o vetor inteiro num texto só.
+::p [[1]] | strsplit devolve lista; [[1]] tira o vetor de dentro.
+::e
+frutas <- c("maçã", "banana", "laranja", "uva", "manga")
+toupper(frutas)
+f2 <- frutas
+f2[f2 == "banana"] <- "kiwi"
+s <- paste(f2, collapse = ", ")
+s
+strsplit(s, split = ", ")[[1]]
+::r
+[1] "MAÇÃ"    "BANANA"  "LARANJA" "UVA"     "MANGA"
+[1] "maçã, kiwi, laranja, uva, manga"
+[1] "maçã"    "kiwi"    "laranja" "uva"     "manga"
+@@ Filmes com stringr: ache o que tem "Harry", encurte o título de Star Wars, coloque em maiúsculas, apare espaços e conte caracteres e palavras.
+::f Linguagem R · Aula 22
+::c str_subset(), str_replace() e str_replace_all(), str_to_upper(), str_to_lower() e str_to_title(), str_dup(), str_pad() e str_trim(), str_length() e str_sub(), str_detect(), str_locate() e str_count()
+::p "\\S+" | expressão regular: "sequência de caracteres sem espaço" = uma palavra.
+::e
+library(stringr)
+filmes <- c("O Senhor dos Anéis", "Harry Potter e a Pedra Filosofal",
+            "Star Wars: Episódio IV - Uma Nova Esperança", "Matrix", "O Poderoso Chefão")
+str_subset(filmes, "Harry")
+filmes <- str_replace(filmes, "Star Wars: Episódio IV - Uma Nova Esperança",
+                      "Star Wars: Episódio IV")
+str_to_upper(filmes)[3]
+filmes <- str_trim(filmes)
+str_length(filmes)
+str_count(filmes, "\\S+")
+::r
+[1] "Harry Potter e a Pedra Filosofal"
+[1] "STAR WARS: EPISÓDIO IV"
+[1] 18 32 22  6 17
+[1] 4 6 4 1 3
+@@ Datas de 2023: extraia mês e ano, formate como DD/MM/AAAA e calcule os dias entre 1/jan e 31/dez.
+::f Linguagem R · Aula 24
+::c as.Date(), format()
+::p format(datas, "%m") | o resultado é texto ("01"), não número.
+::e
+datas <- as.Date(c("2023-01-01", "2023-02-01", "2023-03-01"))
+format(datas, "%m")
+format(datas, "%Y")
+format(datas, "%d/%m/%Y")
+as.Date("2023-12-31") - as.Date("2023-01-01")
+::r
+[1] "01" "02" "03"
+[1] "2023" "2023" "2023"
+[1] "01/01/2023" "01/02/2023" "01/03/2023"
+Time difference of 364 days
+@@ Com lubridate: extraia mês e ano, some 10 dias, subtraia 2 meses, calcule dias até hoje e verifique se 2024 é bissexto.
+::f Linguagem R · Aula 24
+::c ymd(), dmy() e mdy(), year(), month() e day(), days(), months() e years(), today() e leap_year()
+::e
+library(lubridate)
+d <- ymd(c("2024-01-01", "2024-02-01", "2024-03-01"))
+month(d)
+year(d)
+d + days(10)
+d - months(2)
+leap_year(2024)        # então 29/02/2024 existe
+ymd("2024-12-01") - today()
+::r
+[1] 1 2 3
+[1] 2024 2024 2024
+[1] "2024-01-11" "2024-02-11" "2024-03-11"
+[1] "2023-11-01" "2023-12-01" "2024-01-01"
+[1] TRUE
+Time difference of -686 days
+::a O último resultado é negativo porque dezembro de 2024 já passou; ele muda conforme o dia em que você roda.
+
+@G dplyr e limpeza de bases reais | #ff6b6b | Exercícios da Aula 28 (starwars) e os casos práticos das aulas 17 e 18 de Banco de Dados.
+@@ starwars: personagens com mass acima de 100; e só name, species e mass, sem NA em mass.
+::f Linguagem R · Aula 28
+::c filter(), select(), %>% e |> (pipe), is.na
+::p filter(mass > 100) | linhas em que a massa passa de 100.
+::p filter(!is.na(mass)) | só personagens com massa preenchida.
+::e
+library(dplyr)
+starwars %>% filter(mass > 100) %>% select(name, mass)
+starwars %>% select(name, species, mass) %>% filter(!is.na(mass)) %>% nrow()
+::r
+# A tibble: 10 × 2
+   name                   mass
+   <chr>                 <dbl>
+ 1 Darth Vader             136
+ 2 Owen Lars               120
+ 3 Chewbacca               112
+ 4 Jabba Desilijic Tiure  1358
+ 5 Jek Tono Porkins        110
+ 6 IG-88                   140
+ 7 Bossk                   113
+ 8 Dexter Jettster         102
+ 9 Grievous                159
+10 Tarfful                 136
+[1] 59
+@@ starwars: altura média por espécie, os 5 mais pesados e contagem por planeta (homeworld).
+::f Linguagem R · Aula 28
+::c group_by() e summarise(), arrange() e desc(), slice(), slice_head() e slice_sample(), count()
+::p group_by + summarise | uma média para cada espécie.
+::p arrange(desc(mass)) + slice_head(n = 5) | ordena do mais pesado e pega os 5 primeiros.
+::p count(…, sort = TRUE) | conta e já ordena.
+::e
+library(dplyr)
+starwars %>% group_by(species) %>% summarise(media_altura = mean(height, na.rm = TRUE))
+starwars %>% arrange(desc(mass)) %>% select(name, species, mass) %>% slice_head(n = 5)
+starwars %>% count(homeworld, sort = TRUE) %>% head(3)
+::r
+# A tibble: 38 × 2
+   species  media_altura
+   <chr>           <dbl>
+ 1 Aleena            79
+ 2 Besalisk         198
+ 3 Cerean           198
+...
+# A tibble: 5 × 3
+  name                  species  mass
+  <chr>                 <chr>   <dbl>
+1 Jabba Desilijic Tiure Hutt     1358
+2 Grievous              Kaleesh   159
+3 IG-88                 Droid     140
+4 Darth Vader           Human     136
+5 Tarfful               Wookiee   136
+# A tibble: 3 × 2
+  homeworld     n
+  <chr>     <int>
+1 Naboo        11
+2 Tatooine     10
+3 <NA>         10
+@@ (Aula 17) A coluna SEXO deveria ter só 1 e 2. Encontre os códigos inválidos, exclua-os e só então crie o rótulo.
+::f Banco de Dados · Aula 17
+::c count(), filter(), %in%, if_else(), mutate()
+::o Sempre olhar os valores ANTES de rotular: se eu fizer if_else(SEXO == 1, "Masculino", "Feminino") direto, os códigos 0, 3 e 9 virariam "Feminino" sem aviso.
+::p count(SEXO) | revela os códigos 0, 3 e 9.
+::p filter(SEXO %in% c(1, 2)) | mantém só os válidos (4 linhas saem).
+::p count(SEXO, SEXO_LABEL) | validação: cada código com um único rótulo.
+::e
+library(dplyr)
+dados <- read.csv("cancer_pulmao_modificado.csv", stringsAsFactors = FALSE)
+dados |> count(SEXO)                       # diagnóstico
+dados <- dados |> filter(SEXO %in% c(1, 2))  # exclusão documentada
+dados <- dados |> mutate(SEXO_LABEL = if_else(SEXO == 1, "Masculino", "Feminino"))
+dados |> count(SEXO, SEXO_LABEL)             # confere: só 2 linhas
+::r
+  SEXO     n
+1    0     1
+2    1 18483
+3    2 10178
+4    3     2
+5    9     1
+  SEXO SEXO_LABEL     n
+1    1  Masculino 18483
+2    2   Feminino 10178
+::a Documente a decisão num comentário: "excluir SEXO inválido: imputar seria arbitrário".
+@@ (Aula 17) Converta IDADE e TEMPO para número e exclua idades impossíveis, tempos negativos e NA.
+::f Banco de Dados · Aula 17
+::c mutate(), suppressWarnings(), filter(), is.na
+::p suppressWarnings(as.numeric(…)) | texto e branco viram NA, sem o aviso.
+::p filter(!is.na(IDADE), IDADE >= 10, IDADE <= 100) | três condições (vírgula = E).
+::e
+library(dplyr)
+dados <- dados |>
+  mutate(IDADE = suppressWarnings(as.numeric(IDADE)),
+         TEMPO = suppressWarnings(as.numeric(TEMPO)))
+cat("IDADE NA:", sum(is.na(dados$IDADE)), "\n")
+dados <- dados |>
+  filter(!is.na(IDADE), IDADE >= 10, IDADE <= 100) |>
+  filter(!is.na(TEMPO), TEMPO >= 0)
+nrow(dados)
+::r
+IDADE NA: 15
+[1] 28627
+::a Compare nrow() antes e depois de cada filtro para registrar quantas linhas saíram.
+@@ (Aula 17) Crie a faixa etária (< 50, 50-64, 65+) e o tempo em meses, e resuma a sobrevida por sexo.
+::f Banco de Dados · Aula 17
+::c case_when(), mutate(), group_by() e summarise(), n() e ungroup()
+::p TEMPO / 30.4 | converte dias em meses.
+::p mean(CENSURA) * 100 | CENSURA é 0/1: a média vezes 100 é o % de óbitos.
+::e
+library(dplyr)
+dados_tratados <- dados |>
+  mutate(
+    SEXO_LABEL = if_else(SEXO == 1, "Masculino", "Feminino"),
+    TEMPO_MESES = round(TEMPO / 30.4, 1),
+    FAIXA_ETARIA = case_when(
+      IDADE < 50 ~ "Menos de 50",
+      IDADE >= 50 & IDADE < 65 ~ "50 a 64",
+      IDADE >= 65 ~ "65 ou mais"
+    )
+  )
+dados_tratados |>
+  group_by(SEXO_LABEL) |>
+  summarise(n = n(),
+            idade_media = round(mean(IDADE), 1),
+            sobrevida_mediana = median(TEMPO_MESES),
+            pct_obito = round(mean(CENSURA) * 100, 1),
+            .groups = "drop")
+::r
+# A tibble: 2 × 5
+  SEXO_LABEL     n idade_media sobrevida_mediana pct_obito
+  <chr>      <int>       <dbl>             <dbl>     <dbl>
+1 Feminino   10161        61.6               9.3      81.7
+2 Masculino  18466        64.1               7.4      83.9
+@@ (Aula 18) Padronize a coluna TABAGISMO, escrita de 20 jeitos diferentes, em "Sim", "Nao" e "Ex-fumante".
+::f Banco de Dados · Aula 18
+::c case_when(), %in%, count()
+::p %in% c(…) | junta todas as variações de cada categoria.
+::p TRUE ~ NA_character_ | o lixo (" ", "9", "-") vira NA.
+::e
+library(dplyr)
+internacoes |> count(TABAGISMO)      # mostra as grafias bagunçadas
+internacoes <- internacoes |>
+  mutate(TABAGISMO = case_when(
+    TABAGISMO %in% c("Sim", "sim", "SIM", "S", "fumante", "Fumante") ~ "Sim",
+    TABAGISMO %in% c("Nao", "nao", "NAO", "N", "nunca fumou", "Nunca fumou") ~ "Nao",
+    TABAGISMO %in% c("Ex-fumante", "ex-fumante", "EX", "ex fumante", "Ex fumante") ~ "Ex-fumante",
+    TRUE ~ NA_character_
+  ))
+internacoes |> count(TABAGISMO)
+::r
+   TABAGISMO     n
+1 Ex-fumante  9833
+2        Nao 24489
+3        Sim 14982
+4       <NA>   295
+@@ (Aula 18) Remova linhas duplicadas e confira quantas saíram.
+::f Banco de Dados · Aula 18
+::c duplicated() e anyDuplicated(), distinct(), nrow
+::e
+library(dplyr)
+sum(duplicated(internacoes))
+internacoes <- internacoes |> distinct()
+nrow(internacoes)
+::r
+[1] 191
+[1] 47645
+@@ (Aula 15) Una dados clínicos (CSV), laboratoriais (Excel) e internações (SQLite) e audite quem ficou sem par.
+::f Banco de Dados · Aula 15
+::c left_join(), inner_join(), right_join(), full_join(), semi_join() e anti_join(), dbGetQuery(), anyDuplicated()
+::o Antes de juntar: (1) a chave é única? (2) tem o mesmo tipo nas duas bases? (3) quem não tem par? Depois: conferir nrow() e NA.
+::p anyDuplicated(…) | se não for 0, as linhas vão se multiplicar no join.
+::p anti_join(A, B) | quem está em A e não está em B.
+::p left_join encadeado | parte das internações e vai acrescentando informações.
+::e
+library(dplyr)
+anyDuplicated(dados_lab$id_paciente)                 # 0 = ok
+class(dados_clinicos$id_paciente) == class(dados_lab$id_paciente)
+anti_join(dados_clinicos, dados_lab, by = "id_paciente")   # clínicos sem exame
+internacoes <- dbGetQuery(con, "SELECT id_internacao, id_paciente, cid10_principal FROM INTERNACAO")
+analise <- internacoes |>
+  left_join(dados_clinicos, by = "id_paciente") |>
+  left_join(dados_lab, by = "id_paciente")
+nrow(internacoes) == nrow(analise)                   # o join não multiplicou linhas?
+dbDisconnect(con)
+
+@G Estatística descritiva (Aulas 3 a 12) | #4cc9f0 | Exercícios no estilo das aulas de Estatística Descritiva, com conjuntos de dados pequenos para você conferir a conta à mão. Os dados reais das aulas (SINASC 2025) têm milhões de linhas e não cabem aqui.
+@@ (Aula 4) Faça a tabela de frequências de uma variável qualitativa: contagem, percentual e ordem decrescente.
+::f Estatística Descritiva · Aula 4
+::c table(), prop.table(), sort() e order(), round(), ceiling() e floor()
+::o Variável qualitativa (categorias): conte com table(), transforme em proporção com prop.table(), multiplique por 100 e arredonde. Para ordenar do mais frequente ao menos frequente, use sort(decreasing = TRUE).
+::p table(escolaridade) | conta quantas vezes cada categoria aparece.
+::p prop.table(f) * 100 | cada contagem ÷ total (10), em porcentagem.
+::p sort(f, decreasing = TRUE) | ordena do maior para o menor.
+::e
+escolaridade <- c("Médio", "Superior", "Médio", "Fundamental", "Médio",
+                  "Superior", "Médio", "Fundamental", "Médio", "Superior")
+f <- table(escolaridade)
+f
+round(prop.table(f) * 100, 1)
+sort(f, decreasing = TRUE)
+::r
+escolaridade
+Fundamental       Médio    Superior
+          2           5           3
+escolaridade
+Fundamental       Médio    Superior
+       20.0        50.0        30.0
+escolaridade
+      Médio    Superior Fundamental
+          5           3           2
+::a Para um gráfico de barras ordenado: barplot(sort(f, decreasing = TRUE)).
+@@ (Aula 4) Agrupe idades em faixas etárias com nomes e conte quantas pessoas há em cada faixa.
+::f Estatística Descritiva · Aula 4
+::c cut(), table(), prop.table()
+::o Idade é numérica; para agrupá-la, use cut() com os pontos de corte e labels com os nomes das faixas. Depois table().
+::p breaks | 5 cortes = 4 faixas, fechadas à direita: (0,18], (18,40]...
+::p labels | 4 nomes, na mesma ordem das faixas.
+::e
+idade <- c(5, 12, 17, 23, 34, 41, 58, 66)
+faixa <- cut(idade, breaks = c(0, 18, 40, 60, 100),
+             labels = c("até 18", "19 a 40", "41 a 60", "mais de 60"))
+table(faixa)
+::r
+faixa
+    até 18    19 a 40    41 a 60 mais de 60
+         3          2          2          1
+::a Se esquecer um valor fora dos cortes (idade 105, por exemplo), ele vira NA e some da tabela.
+@@ (Aula 4) Construa a tabela de frequências com classes de salários (critério da raiz) e confira com o fdt().
+::f Estatística Descritiva · Aula 4
+::c length(), sqrt(), ceiling(), cut(), table(), fdt()
+::o Passo 1: n = 10, k = ceiling(sqrt(10)) = 4 classes. Passo 2: amplitude total 6700 ÷ 4 ≈ 1675. Passo 3: escolha limites redondos de 2000 em 2000 (1000 a 9000) e conte com cut(..., right = FALSE) (classes [a, b)). Passo 4: confira com fdt().
+::p seq(1000, 9000, 2000) | gera 1000, 3000, 5000, 7000, 9000 (4 classes).
+::p right = FALSE | o limite inferior ENTRA na classe e o superior não: 3000 fica em [3000,5000).
+::e
+salarios <- c(1200, 1500, 1800, 2100, 2500, 3000, 3200, 4100, 5200, 7900)
+k <- ceiling(sqrt(length(salarios)))
+k
+classes <- cut(salarios, breaks = seq(1000, 9000, 2000), right = FALSE)
+table(classes)
+
+library(fdth)
+fdt(salarios, start = 1000, end = 9000, h = 2000)
+::r
+[1] 4
+classes
+[1000,3000) [3000,5000) [5000,7000) [7000,9000)
+          5           3           1           1
+(e a tabela do fdt(), com as colunas f, rf, rf(%), cf e cf(%))
+::a Confira à mão: 5 + 3 + 1 + 1 = 10 = n.
+@@ (Aula 8) Calcule média, mediana, moda, amplitude, variância, desvio padrão e CV de um conjunto de dados.
+::f Estatística Descritiva · Aula 8
+::c mean(), median(), mfv(), diff(), range(), var(), sd(), table()
+::o Cada medida tem sua função. A moda vem do pacote modeest (mfv). Amplitude = diff(range(x)). O CV é sd/média × 100.
+::p mean(x) | (2+4+4+4+5+5+7+9) ÷ 8 = 40 ÷ 8 = 5.
+::p median(x) | com 8 valores, é a média do 4º e do 5º ordenados: (4 + 5) ÷ 2 = 4,5.
+::p mfv(x) | o 4 aparece 3 vezes: a moda.
+::p var(x) | soma dos quadrados dos desvios = 32; 32 ÷ (8 − 1) = 4,571429.
+::p CV | 2,13809 ÷ 5 × 100 = 42,76%: dispersão alta.
+::e
+x <- c(2, 4, 4, 4, 5, 5, 7, 9)
+mean(x)
+median(x)
+library(modeest)
+mfv(x)
+diff(range(x))
+var(x)
+sd(x)
+sd(x) / mean(x) * 100
+::r
+[1] 5
+[1] 4.5
+[1] 4
+[1] 7
+[1] 4.571429
+[1] 2.13809
+[1] 42.7618
+::a Média 5, mediana 4,5 e moda 4: média > mediana > moda indica assimetria à direita (cauda para valores altos).
+@@ (Aula 8) Mostre o efeito de um outlier na média, na mediana e no desvio padrão.
+::f Estatística Descritiva · Aula 8
+::c mean(), median(), sd(), which.max()
+::o Calcule as medidas com e sem o valor extremo e compare: quais mudam muito e quais quase não mudam?
+::p mean | foi de 9,4 para 6: mudou 3,4 por causa de um único valor.
+::p median | foi de 6,5 para 6: quase não mudou (medida resistente).
+::p sd | caiu de 11,06 para 2,74: o outlier estica muito o desvio padrão.
+::e
+d <- c(2, 3, 4, 5, 6, 7, 8, 9, 10, 40)
+mean(d)
+median(d)
+sd(d)
+sem <- d[d < 40]
+mean(sem)
+median(sem)
+sd(sem)
+::r
+[1] 9.4
+[1] 6.5
+[1] 11.05743
+[1] 6
+[1] 6
+[1] 2.738613
+::a Por isso, com outliers, prefira mediana e distância interquartílica à média e ao desvio padrão.
+@@ (Aula 9) Calcule os quartis, a DI e os limites; identifique os outliers e faça o box-plot.
+::f Estatística Descritiva · Aula 9
+::c quantile(), IQR(), boxplot()
+::o Use quantile(..., type = 2) para bater com o método dos slides. DI = Q3 − Q1. Limites: Q1 − 1,5·DI e Q3 + 1,5·DI.
+::e
+d <- c(2, 3, 4, 5, 6, 7, 8, 9, 10, 40)
+q <- quantile(d, probs = c(0.25, 0.5, 0.75), type = 2)
+q
+di <- IQR(d, type = 2)
+di
+c(q[1] - 1.5 * di, q[3] + 1.5 * di)
+d[d < q[1] - 1.5 * di | d > q[3] + 1.5 * di]
+boxplot(d, horizontal = TRUE, col = "lightblue", main = "Box-plot com outlier")
+::r
+25% 50% 75%
+4.0 6.5 9.0
+[1] 5
+ 25%  75%
+-3.5 16.5
+[1] 40
+(box-plot deitado, com um ponto isolado à direita, no 40)
+::a Os nomes "25%" e "75%" no resultado do c(...) aparecem porque os números vieram de q (que tem nomes). Use unname() para tirá-los.
+@@ (Aula 12) Calcule a média, o desvio padrão e o n do peso por sexo e compare com box-plot.
+::f Estatística Descritiva · Aula 12
+::c tapply(), mean(), sd(), length(), boxplot()
+::o Variável quantitativa (peso) × qualitativa (sexo): calcule as medidas por grupo com tapply() e desenhe um box-plot comparativo.
+::p tapply(peso, sexo, mean) | média dentro de cada grupo.
+::p peso ~ sexo | lê-se "peso em função do sexo": uma caixa por categoria.
+::e
+dados <- data.frame(sexo = c("F", "M", "F", "M", "F", "M"),
+                    peso = c(3.1, 3.4, 2.9, 3.6, 3.3, 3.2))
+tapply(dados$peso, dados$sexo, mean)
+tapply(dados$peso, dados$sexo, sd)
+tapply(dados$peso, dados$sexo, length)
+boxplot(peso ~ sexo, data = dados, col = c(6, 4),
+        main = "Peso por sexo", xlab = "Sexo", ylab = "Peso (kg)")
+::r
+  F   M
+3.1 3.4
+  F   M
+0.2 0.2
+F M
+3 3
+(gráfico com duas caixas: M um pouco mais alta que F)
+@@ (Aula 11) Monte a tabela cruzada sexo × fuma, com totais e com percentuais por linha.
+::f Estatística Descritiva · Aulas 11 e 12
+::c table(), addmargins(), prop.table(), round()
+::o table(x, y) cruza as duas variáveis. addmargins() soma totais. prop.table(tab, 1) calcula percentuais por LINHA (cada linha soma 100%).
+::p prop.table(tab, 1) | 1 = divide pelo total de cada linha. Com 2, divide pelo total de cada coluna; sem número, pelo total geral.
+::p F: 3 de 5 fumam | 60%. M: 1 de 3 | 33,3%.
+::e
+sexo <- c("F", "M", "F", "M", "F", "M", "F", "F")
+fuma <- c("sim", "não", "não", "não", "sim", "sim", "sim", "não")
+tab <- table(sexo, fuma)
+addmargins(tab)
+round(prop.table(tab, 1) * 100, 1)
+::r
+     fuma
+sexo  não sim Sum
+  F     2   3   5
+  M     2   1   3
+  Sum   4   4   8
+    fuma
+sexo  não  sim
+   F 40.0 60.0
+   M 66.7 33.3
+::a Leia sempre a pergunta: "entre as mulheres, quantas fumam?" é percentual por LINHA; "entre os fumantes, quantos são mulheres?" é por COLUNA.
+::a O alinhamento dos espaços no seu Console pode variar um pouco.
+@@ (Aula 12) Faça o gráfico de dispersão entre duas variáveis e calcule a correlação (extra).
+::f Estatística Descritiva · Aula 12 (correlação é um extra)
+::c plot(), cor()
+::o O gráfico de dispersão mostra a relação; a correlação resume a força dela em um número de −1 a 1.
+::p cor = 0,77 | relação positiva e forte, mas não perfeita (os pontos não estão em linha reta).
+::e
+x <- c(1, 2, 3, 4, 5)
+y <- c(2, 4, 5, 4, 5)
+plot(x, y, pch = 19, main = "Dispersão de y por x", xlab = "x", ylab = "y")
+cor(x, y)
+::r
+(nuvem de 5 pontos, subindo da esquerda para a direita)
+[1] 0.7745967
+::a Correlação não prova causa e só mede relação em linha reta.
+@@ (Aula 4) Transforme códigos numéricos em categorias com nome e trate o código 99 como NA.
+::f Estatística Descritiva · Aula 4
+::c factor(), table(), is.na() e !is.na(), mean()
+::o Bases como o SINASC trazem categorias codificadas (1, 2...) e "ignorado" como 99. Converta com factor(levels, labels) e troque 99 por NA antes de calcular medidas.
+::p levels = c(1, 2) | códigos existentes na base.
+::p labels | nomes, na mesma ordem.
+::p idade[idade == 99] <- NA | substitui o código de "ignorado" por NA.
+::e
+sexo <- c(1, 2, 2, 1, 1)
+sexo_f <- factor(sexo, levels = c(1, 2), labels = c("Masculino", "Feminino"))
+sexo_f
+table(sexo_f)
+
+idade <- c(25, 31, 99, 28, 99)
+idade[idade == 99] <- NA
+mean(idade, na.rm = TRUE)
+::r
+[1] Masculino Feminino  Feminino  Masculino Masculino
+Levels: Masculino Feminino
+sexo_f
+Masculino  Feminino
+        3         2
+[1] 28
+::a Esquecer o 99: a média seria (25+31+99+28+99) ÷ 5 = 56,4, um valor absurdo.
+@@ (Aula 6) Gere a ogiva e o histograma de densidade do mesmo conjunto de dados.
+::f Estatística Descritiva · Aula 6
+::c fdt(), plot(), hist()
+::o O histograma (hist com freq = FALSE) e a ogiva (plot de fdt com type = "cfp") contam a mesma história: um mostra onde os dados se concentram, a outra quanto já foi acumulado.
+::p freq = FALSE | eixo em densidade.
+::p type = "cfp" | cumulative frequency polygon: ogiva.
+::e
+library(fdth)
+salarios <- c(1200, 1500, 1800, 2100, 2500, 3000, 3200, 4100, 5200, 7900)
+hist(salarios, freq = FALSE, breaks = seq(1000, 9000, 2000), right = FALSE,
+     col = "lightblue", main = "Histograma", xlab = "Salário", ylab = "Densidade")
+tab <- fdt(salarios, start = 1000, end = 9000, h = 2000)
+plot(tab, type = "cfp", col = 4, lwd = 2, main = "Ogiva",
+     xlab = "Salário", ylab = "Frequência acumulada")
+::r
+(histograma com a barra mais alta na primeira classe e cauda longa à direita; ogiva subindo de 0 a 10)
+::a Barra mais alta à esquerda e cauda comprida à direita = assimetria positiva (média > mediana).

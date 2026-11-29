@@ -1,0 +1,103 @@
+@G Palavras do R que aparecem o tempo todo | #ffd166 | Se alguma palavra das aulas parecer "grego", procure aqui.
+@@ Console
+::o O painel do RStudio onde os comandos são executados e as respostas aparecem. O sinal > significa "pode digitar"; o sinal + significa "o comando anterior não terminou" (falta fechar parêntese ou aspas). Para cancelar, aperte Esc.
+@@ Script (.R)
+::o Arquivo de texto onde você escreve e guarda os comandos. Nada roda sozinho: coloque o cursor na linha e aperte Ctrl + Enter (roda a linha ou a seleção) ou Ctrl + Shift + Enter (roda tudo).
+@@ Variável (objeto)
+::o Um nome que guarda um valor. Tudo o que você guarda no R (número, vetor, tabela, função) é um "objeto" e aparece no painel Environment.
+::e
+idade <- 30
+@@ Função
+::o Um comando pronto que recebe algo entre parênteses e devolve um resultado. Sempre tem a forma nome(…).
+::e
+round(3.14159, 2)
+::r
+[1] 3.14
+@@ Argumento (parâmetro)
+::o Cada informação que você passa para a função, separadas por vírgula. Podem ir na ordem certa ou com o nome: round(x = 3.14159, digits = 2). Os que têm valor padrão podem ser omitidos.
+@@ Vetor
+::o Uma fila de valores do mesmo tipo, acessados pela posição (começando em 1). É a estrutura básica do R.
+::e
+notas <- c(7, 8.5, 9)
+@@ Matriz
+::o Tabela de valores do mesmo tipo, com linhas e colunas. Acesso: m[linha, coluna].
+@@ Data frame
+::o A "planilha" do R: tabela em que cada coluna pode ter um tipo diferente. Linhas = observações; colunas = variáveis.
+@@ Tibble
+::o Um data frame "moderno" (do tidyverse). Imprime de forma mais compacta e mostra o tipo embaixo do nome de cada coluna (<chr>, <dbl>, <int>).
+@@ Lista
+::o Uma "caixa de caixas": guarda elementos de tipos diferentes, até tabelas e outras listas.
+@@ Fator
+::o Variável de categorias com níveis definidos (ex.: sexo, tamanho P/M/G). Pode ser ordenado.
+@@ Tipos: numeric, integer, character, logical
+::o numeric (num/dbl) = número com ou sem decimal; integer (int) = inteiro, escrito com L (10L); character (chr) = texto entre aspas; logical (logi) = TRUE ou FALSE.
+@@ NA, NULL e NaN
+::o NA = dado ausente (célula vazia); NULL = "nada", objeto vazio (usado para apagar colunas ou itens); NaN = resultado matemático indefinido (0/0). No SQL, o equivalente do NA chama-se NULL.
+@@ TRUE e FALSE
+::o Os valores lógicos (verdadeiro e falso). Em contas valem 1 e 0. Podem ser abreviados T e F, mas evite: T e F podem ser sobrescritos.
+@@ Índice / posição
+::o O número da "gaveta" de um vetor. No R começa em 1.
+@@ Vetorização
+::o O R aplica contas a todos os elementos de um vetor de uma vez: c(1, 2, 3) * 2 dá 2 4 6, sem precisar de laço.
+@@ Pacote (biblioteca)
+::o Um conjunto de funções extras feito pela comunidade (dplyr, readxl, lubridate…). Instala uma vez com install.packages("nome") e carrega a cada sessão com library(nome).
+@@ CRAN
+::o O repositório oficial de pacotes do R, de onde o install.packages() baixa.
+@@ tidyverse
+::o Família de pacotes que trabalham juntos para ciência de dados: dplyr, tidyr, tibble, stringr, lubridate, ggplot2…
+@@ Pipe (%>% ou |>)
+::o Operador que passa o resultado da esquerda para a função da direita. Leia como "e então".
+@@ Diretório de trabalho (working directory)
+::o A pasta onde o R procura e salva arquivos. getwd() mostra; setwd() muda.
+@@ Caminho absoluto e relativo
+::o Absoluto: o endereço completo (C:/Users/thiago/dados.csv). Relativo: a partir da pasta de trabalho (só dados.csv). No R use barras normais /.
+@@ Aviso (warning) x Erro (error)
+::o Warning: o R executou, mas está avisando de algo (ex.: NAs introduzidos por coerção). Error: o R parou e não executou. Leia sempre a mensagem: ela diz a linha e o motivo.
+@@ Coerção
+::o Conversão de um tipo para outro, feita por você (as.numeric) ou automaticamente pelo R (c(1, "a") vira tudo texto).
+@@ Expressão regular (regex)
+::o Uma "linguagem de padrões" para buscar texto: "^A" = começa com A; "\\S+" = uma palavra; "." = qualquer caractere.
+
+@G Palavras de banco de dados e análise | #c792ea | Termos das aulas de Banco de Dados e de limpeza/diagnóstico.
+@@ Banco de dados e SGBD
+::o Banco de dados é o conjunto organizado de dados; SGBD (Sistema Gerenciador de Banco de Dados) é o programa que o administra (SQLite, MySQL, PostgreSQL).
+@@ SQL
+::o Structured Query Language: a linguagem para criar tabelas e consultar dados em bancos relacionais.
+@@ SQLite
+::o Banco relacional que fica todo num único arquivo .sqlite, sem servidor. É o usado no curso, via pacotes DBI e RSQLite.
+@@ Relacional x não relacional (NoSQL)
+::o Relacional: dados em tabelas ligadas por chaves (bom para dados estruturados, como prontuários). Não relacional: documentos, chave-valor, grafos… (flexível para dados sem estrutura fixa).
+@@ Chave primária (PK)
+::o Coluna que identifica cada linha de forma única e nunca fica vazia.
+@@ Chave estrangeira (FK)
+::o Coluna que aponta para a PK de outra tabela, criando o relacionamento.
+@@ Chave candidata
+::o Coluna que também poderia ser PK por ser única e não nula (ex.: CPF), mas não foi a escolhida.
+@@ Cardinalidade e grau
+::o Cardinalidade = número de linhas de uma tabela; grau = número de colunas. (Em relacionamentos, "cardinalidade" também indica 1:1, 1:N ou N:M.)
+@@ Restrição de domínio
+::o Regra sobre os valores aceitos numa coluna, como CHECK (sexo IN ('M','F')).
+@@ Integridade referencial
+::o Garantia de que toda FK aponta para algo que existe (não dá para cadastrar paciente com médico 999 inexistente).
+@@ Consulta (query)
+::o Uma pergunta feita ao banco com SELECT. No R, enviada com dbGetQuery().
+@@ JOIN
+::o Operação que junta tabelas pela coluna em comum (chave).
+@@ Agregação
+::o Resumir várias linhas num valor: contagem, soma, média, mínimo, máximo.
+@@ Dado, informação e metadado
+::o Dado = registro bruto (38); informação = dado com contexto e significado (paciente tem 38 anos); metadado = dado sobre o dado (a coluna IDADE é inteira, em anos).
+@@ Ciclo de vida dos dados
+::o As etapas pelas quais o dado passa: coleta → armazenamento → processamento/limpeza → análise → compartilhamento → arquivamento ou descarte.
+@@ Limpeza de dados
+::o Corrigir ou remover problemas antes de analisar: NA, duplicatas, tipos errados, códigos inválidos, valores impossíveis, grafias diferentes para a mesma coisa.
+@@ Outlier
+::o Valor muito diferente dos outros. Pode ser erro (idade 999) ou real e plausível (idade 99). A decisão de manter ou excluir deve ser documentada.
+@@ Imputação
+::o Preencher um NA com um valor estimado (ex.: a mediana da coluna).
+@@ Formato largo x longo
+::o Largo: uma coluna para cada categoria (vendas_norte, vendas_sul). Longo: uma coluna com a categoria e outra com o valor. pivot_longer() e pivot_wider() convertem.
+@@ Reprodutibilidade
+::o Qualquer pessoa rodando seu script (ou Knit do .Rmd) chega ao mesmo resultado. Por isso tudo deve estar no código, inclusive as decisões de limpeza, comentadas.
+@@ Mediana, quartis e média
+::o Média = soma ÷ quantidade (sensível a extremos). Mediana = valor do meio. 1º e 3º quartis = valores abaixo dos quais estão 25% e 75% dos dados.

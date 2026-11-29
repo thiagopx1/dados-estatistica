@@ -1,0 +1,31 @@
+@G Probabilidade e inferência (Módulo II) | #9d4edd | Palavras e símbolos de Análise Estatística para Data Science.
+@@ Ω (ômega)
+::o Espaço amostral: o conjunto de todos os resultados possíveis de um experimento aleatório. Ex.: Ω = {1, 2, 3, 4, 5, 6} para um dado.
+@@ P(A | B)
+::o Probabilidade condicional: probabilidade de A sabendo que B aconteceu. Lê-se "A dado B". P(A | B) = P(A ∩ B) / P(B).
+@@ ∪, ∩ e Ā
+::o União (A ou B), interseção (A e B) e complementar (não A) de eventos.
+@@ v.a.
+::o Abreviação de variável aleatória: regra que transforma cada resultado de um experimento num número (X = nº de caras, X = peso do bebê).
+@@ f.d.p. e f.p.
+::o Função densidade de probabilidade (variáveis contínuas: a área sob ela é a probabilidade) e função de probabilidade (discretas: P(X = x)).
+@@ X ~ b(n, p)
+::o O símbolo ~ lê-se "tem distribuição". X ~ b(n, p) = binomial; X ~ P(λ) = Poisson; X ~ U(α, β) = uniforme; X ~ N(μ, σ²) = normal (com a VARIÂNCIA no segundo lugar).
+@@ μ, σ, p (parâmetros) × x̄, s, p̂ (estatísticas)
+::o Letras gregas (ou p) descrevem a população e quase nunca são conhecidas; letras com barra ou chapéu são calculadas na amostra e servem para estimar os parâmetros.
+@@ Graus de liberdade (gl, df)
+::o Número que define o formato das distribuições t e qui-quadrado. Nos testes e intervalos da disciplina, gl = n − 1. No R aparece como df.
+@@ Erro padrão
+::o Desvio padrão de uma estatística: o quanto ela varia de amostra para amostra. Para a média: σ/√n (ou s/√n).
+@@ IC (intervalo de confiança)
+::o Faixa de valores que estima um parâmetro com um nível de confiança (ex.: 95%). Formato: estimativa ± margem de erro.
+@@ α (nível de significância)
+::o Probabilidade de cometer o erro tipo I (rejeitar H0 verdadeira). Valores comuns: 0,01; 0,05; 0,10. Nível de confiança = 1 − α.
+@@ H0 e H1
+::o Hipótese nula (sempre com igualdade: parâmetro = valor) e hipótese alternativa (com <, > ou ≠). O teste decide se os dados permitem rejeitar H0.
+@@ Valor-p (p-value)
+::o Probabilidade de um resultado tão ou mais extremo que o observado, supondo H0 verdadeira. Rejeita-se H0 quando valor-p ≤ α. No R: "p-value".
+@@ alternative = "two.sided" / "less" / "greater"
+::o Argumento de t.test(), prop.test() e sigma.test() que diz o tipo do teste: bilateral (≠), unilateral à esquerda (<) ou à direita (>).
+@@ Correção de continuidade (Yates)
+::o Ajuste que o prop.test() faz por padrão ao aproximar a binomial (discreta) pela normal (contínua). Para reproduzir as contas dos slides, use correct = FALSE.

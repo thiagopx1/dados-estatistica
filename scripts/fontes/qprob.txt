@@ -1,0 +1,414 @@
+@G Modelo relacional e criação de tabelas | #ff9f43 | Exercícios das Listas de Fixação I e II de Banco de Dados (Aulas 9 e 13).
+@@ Explique a diferença entre PK e FK e identifique-as na tabela CONSULTA (id_consulta, data_consulta, cid10, id_paciente, id_medico).
+::f Banco de Dados · Aula 9
+::c PRIMARY KEY (chave primária), FOREIGN KEY (chave estrangeira)
+::o A PK identifica cada linha da própria tabela; a FK aponta para a PK de outra tabela. Em CONSULTA, id_consulta é única (PK); id_paciente e id_medico repetem e apontam para PACIENTE e MEDICO (FKs).
+::p id_consulta PRIMARY KEY | não se repete nem fica vazia: cada consulta tem a sua.
+::p id_medico (FK) | o mesmo médico (501) pode aparecer em várias consultas: é o lado "muitos" de um 1:N.
+::e
+CREATE TABLE CONSULTA (
+  id_consulta   INTEGER PRIMARY KEY,
+  data_consulta DATE,
+  cid10         TEXT,
+  id_paciente   INTEGER NOT NULL,
+  id_medico     INTEGER NOT NULL,
+  FOREIGN KEY (id_paciente) REFERENCES PACIENTE(id_paciente),
+  FOREIGN KEY (id_medico)   REFERENCES MEDICO(id_medico)
+)
+::r
+[1] 0
+@@ "A FK precisa ter o mesmo nome da PK que ela referencia." A afirmação está correta?
+::f Banco de Dados · Aula 9
+::c FOREIGN KEY (chave estrangeira)
+::o Não. O que cria a ligação é o REFERENCES, não o nome. Nomes iguais só facilitam a leitura.
+::p codigo_pac | nome diferente de id_paciente, mas funciona como FK.
+::p REFERENCES PACIENTE(id_paciente) | é isso que liga as duas tabelas.
+::e
+CREATE TABLE CONSULTA2 (
+  id_cons    INTEGER PRIMARY KEY,
+  data       TEXT,
+  codigo_pac INTEGER NOT NULL,
+  FOREIGN KEY (codigo_pac) REFERENCES PACIENTE(id_paciente)
+)
+::r
+[1] 0
+@@ Represente o relacionamento N:M entre PACIENTE e MEDICAMENTO.
+::f Banco de Dados · Aula 8
+::c Relacionamentos 1:1, 1:N e N:M, PRIMARY KEY (chave primária), FOREIGN KEY (chave estrangeira)
+::o N:M sempre precisa de uma tabela intermediária com as duas chaves; ela também guarda os dados próprios da relação (dose, data).
+::p PRIMARY KEY (id_paciente, id_medicamento) | chave composta: o PAR não pode se repetir.
+::p dose, data | atributos que pertencem à prescrição, não ao paciente nem ao remédio.
+::e
+CREATE TABLE PRESCRICAO (
+  id_paciente    INTEGER,
+  id_medicamento TEXT,
+  dose           TEXT,
+  data           TEXT,
+  PRIMARY KEY (id_paciente, id_medicamento),
+  FOREIGN KEY (id_paciente)    REFERENCES PACIENTE(id_paciente),
+  FOREIGN KEY (id_medicamento) REFERENCES MEDICAMENTO(id_medicamento)
+)
+@@ Crie a tabela LEITO (codigo, tipo, disponivel só 'S' ou 'N') e insira 3 leitos.
+::f Banco de Dados · Aula 13
+::c CREATE TABLE, CHECK, INSERT INTO, dbExecute(), dbGetQuery()
+::o CREATE define a estrutura e as regras; INSERT coloca os dados. Não informo id_leito: a PK INTEGER é numerada automaticamente.
+::p CHECK (disponivel IN ('S','N')) | o banco recusa qualquer outro valor.
+::p [1] 1 | cada INSERT afetou 1 linha.
+::e
+dbExecute(con, "
+  CREATE TABLE IF NOT EXISTS LEITO (
+    id_leito   INTEGER PRIMARY KEY,
+    codigo     TEXT NOT NULL,
+    tipo       TEXT NOT NULL,
+    disponivel TEXT NOT NULL CHECK (disponivel IN ('S', 'N'))
+  )")
+dbExecute(con, "INSERT INTO LEITO (codigo, tipo, disponivel) VALUES ('L-101', 'UTI', 'S')")
+dbExecute(con, "INSERT INTO LEITO (codigo, tipo, disponivel) VALUES ('L-102', 'Enfermaria', 'N')")
+dbExecute(con, "INSERT INTO LEITO (codigo, tipo, disponivel) VALUES ('L-103', 'UTI', 'N')")
+dbGetQuery(con, "SELECT * FROM LEITO")
+::r
+[1] 0
+[1] 1
+[1] 1
+[1] 1
+  id_leito codigo       tipo disponivel
+1        1  L-101        UTI          S
+2        2  L-102 Enfermaria          N
+3        3  L-103        UTI          N
+::a Tente inserir disponivel = 'X' para ver o erro "CHECK constraint failed".
+@@ Fluxo completo: conecte, ative as FKs, liste as tabelas, consulte e feche.
+::f Banco de Dados · Aulas 10 e 11
+::c dbConnect(), PRAGMA foreign_keys = ON, dbListTables() e dbListFields(), dbGetQuery(), dbDisconnect() e dbIsValid()
+::p 1-conectar, 2-operar, 3-fechar | o ciclo de toda sessão com banco.
+::e
+library(DBI)
+library(RSQLite)
+con <- dbConnect(SQLite(), dbname = "hospital_curso.sqlite")
+dbExecute(con, "PRAGMA foreign_keys = ON")
+dbListTables(con)
+dbGetQuery(con, "SELECT COUNT(*) AS n FROM PACIENTE")
+dbDisconnect(con)
+dbIsValid(con)
+::r
+[1] 0
+[1] "INTERNACAO" "MEDICO"     "PACIENTE"
+  n
+1 5
+[1] FALSE
+
+@G Consultas simples (WHERE, ORDER BY, LIMIT) | #6bd66b | Exercícios da Lista II (Aula 13) e exemplos da Aula 11. Os resultados abaixo usam os 5 pacientes, 3 médicos e 5 internações do banco do curso.
+@@ Pacientes que NÃO são de Brasília, em ordem alfabética.
+::f Banco de Dados · Aula 13
+::c SELECT e FROM, WHERE, = <> != > < >= <=, ORDER BY ASC / DESC
+::p WHERE cidade <> 'Brasília' | mantém as cidades diferentes.
+::p ORDER BY nome ASC | A → Z.
+::e
+SELECT nome, cidade
+FROM PACIENTE
+WHERE cidade <> 'Brasília'
+ORDER BY nome ASC
+::r
+           nome   cidade
+1 Carlos Mendes  Goiânia
+2  José Almeida Anápolis
+3  Márcia Rocha  Goiânia
+::a O gabarito escreve 'Brasilia' sem acento: só funciona se os dados também estiverem sem acento. Confira com SELECT DISTINCT cidade.
+@@ Pacientes do sexo feminino de Brasília OU Goiânia.
+::f Banco de Dados · Aula 11
+::c AND, OR e parênteses
+::p ( … OR … ) | sem os parênteses, o AND seria avaliado primeiro e os homens de Goiânia também apareceriam.
+::e
+SELECT nome, sexo, cidade
+FROM PACIENTE
+WHERE sexo = 'F'
+  AND (cidade = 'Brasília' OR cidade = 'Goiânia')
+::r
+           nome sexo   cidade
+1     Ana Silva    F Brasília
+2 Beatriz Costa    F Brasília
+3  Márcia Rocha    F  Goiânia
+@@ Internações com CID começando por J (doenças respiratórias).
+::f Banco de Dados · Aula 13
+::c LIKE
+::p 'J%' | começa com J; o % aceita qualquer continuação.
+::e
+SELECT id_internacao, data_entrada, cid10_principal
+FROM INTERNACAO
+WHERE cid10_principal LIKE 'J%'
+::r
+  id_internacao data_entrada cid10_principal
+1             1   2024-01-10           J18.1
+2             4   2024-03-01             J45
+@@ Os 2 pacientes cadastrados mais recentemente.
+::f Banco de Dados · Aula 13
+::c ORDER BY ASC / DESC, LIMIT e OFFSET
+::p ORDER BY id_paciente DESC | ids maiores (mais recentes) primeiro.
+::p LIMIT 2 | só as 2 primeiras linhas do resultado ordenado.
+::e
+SELECT id_paciente, nome, cidade
+FROM PACIENTE
+ORDER BY id_paciente DESC
+LIMIT 2
+::r
+  id_paciente         nome   cidade
+1           5 Márcia Rocha  Goiânia
+2           4 José Almeida Anápolis
+@@ Internações em aberto (sem data de saída), da mais antiga para a mais recente.
+::f Banco de Dados · Aula 13
+::c IS NULL e IS NOT NULL, ORDER BY ASC / DESC
+::p IS NULL | data_saida vazia = paciente ainda internado.
+::e
+SELECT *
+FROM INTERNACAO
+WHERE data_saida IS NULL
+ORDER BY data_entrada ASC
+::r
+  id_internacao data_entrada data_saida cid10_principal id_paciente
+1             4   2024-03-01         NA             J45           1
+::a WHERE data_saida = NULL devolveria 0 linhas.
+@@ A internação mais recente.
+::f Banco de Dados · Aula 11
+::c ORDER BY ASC / DESC, LIMIT e OFFSET
+::e
+SELECT id_internacao, data_entrada, cid10_principal, id_paciente
+FROM INTERNACAO
+ORDER BY data_entrada DESC
+LIMIT 1
+::r
+  id_internacao data_entrada cid10_principal id_paciente
+1             5   2024-03-15             I21           5
+@@ Internações com entrada entre 01/01/2024 e 28/02/2024.
+::f Banco de Dados · Aula 11
+::c BETWEEN
+::p BETWEEN | inclui as duas datas dos extremos.
+::e
+SELECT id_internacao, data_entrada, cid10_principal
+FROM INTERNACAO
+WHERE data_entrada BETWEEN '2024-01-01' AND '2024-02-28'
+::r
+  id_internacao data_entrada cid10_principal
+1             1   2024-01-10           J18.1
+2             2   2024-01-12             E11
+3             3   2024-02-03             I10
+@@ Pacientes por cidade (A → Z) e, dentro da cidade, por nome.
+::f Banco de Dados · Aula 11
+::c ORDER BY ASC / DESC
+::p cidade ASC, nome ASC | o nome só decide quando há empate na cidade.
+::e
+SELECT nome, sexo, cidade
+FROM PACIENTE
+ORDER BY cidade ASC, nome ASC
+::r
+           nome sexo   cidade
+1  José Almeida    M Anápolis
+2     Ana Silva    F Brasília
+3 Beatriz Costa    F Brasília
+4 Carlos Mendes    M  Goiânia
+5  Márcia Rocha    F  Goiânia
+@@ Use um resultado do R dentro da consulta: as internações de pacientes de Brasília.
+::f Banco de Dados · Aula 11
+::c dbGetQuery(), paste() e paste0(), IN e NOT IN
+::o 1º busco os ids de Brasília; 2º colo esses ids no texto do SQL com paste0() e uso IN. (Com JOIN dá para fazer numa consulta só.)
+::p paste(…, collapse = ", ") | transforma o vetor c(1, 3) no texto "1, 3".
+::p paste0("… IN (", ids_txt, ")") | monta o SQL final com os ids.
+::e
+ids <- dbGetQuery(con, "SELECT id_paciente FROM PACIENTE WHERE cidade = 'Brasília'")
+ids_txt <- paste(ids$id_paciente, collapse = ", ")
+ids_txt
+dbGetQuery(con, paste0("
+  SELECT id_internacao, data_entrada, cid10_principal, id_paciente
+  FROM INTERNACAO
+  WHERE id_paciente IN (", ids_txt, ")
+  ORDER BY data_entrada DESC"))
+::r
+[1] "1, 3"
+  id_internacao data_entrada cid10_principal id_paciente
+1             4   2024-03-01             J45           1
+2             3   2024-02-03             I10           3
+3             1   2024-01-10           J18.1           1
+
+@G Junções, agregações e consulta completa | #e056a0 | Exercícios da Lista II (Aula 13), exemplos das Aulas 12 e 18.
+@@ Liste cada paciente com sua cidade, seu médico e a especialidade.
+::f Banco de Dados · Aula 13
+::c INNER JOIN, AS (apelido)
+::p p e m | apelidos das tabelas, para escrever menos.
+::p ON p.id_medico = m.id_medico | a FK de PACIENTE encontra a PK de MEDICO.
+::p p.nome AS paciente | as duas tabelas têm "nome"; o prefixo e o apelido evitam confusão.
+::e
+SELECT p.nome AS paciente, p.cidade, m.nome AS medico, m.especialidade
+FROM PACIENTE AS p
+INNER JOIN MEDICO AS m ON p.id_medico = m.id_medico
+::r
+       paciente   cidade              medico especialidade
+1     Ana Silva Brasília     Dra. Carla Lima     Oncologia
+2 Carlos Mendes  Goiânia    Dr. Rafael Sousa   Pneumologia
+3 Beatriz Costa Brasília     Dra. Carla Lima     Oncologia
+4  José Almeida Anápolis Dra. Fernanda Neves   Cardiologia
+5  Márcia Rocha  Goiânia    Dr. Rafael Sousa   Pneumologia
+@@ Liste TODOS os pacientes com suas internações, inclusive quem nunca foi internado.
+::f Banco de Dados · Aula 13
+::c LEFT JOIN
+::p LEFT JOIN | mantém todos os pacientes da esquerda.
+::p NA em id_internacao | José Almeida não tem internação.
+::e
+SELECT p.nome AS paciente, p.cidade, i.id_internacao
+FROM PACIENTE AS p
+LEFT JOIN INTERNACAO AS i ON p.id_paciente = i.id_paciente
+::r
+       paciente   cidade id_internacao
+1     Ana Silva Brasília             1
+2     Ana Silva Brasília             4
+3 Carlos Mendes  Goiânia             2
+4 Beatriz Costa Brasília             3
+5  José Almeida Anápolis            NA
+6  Márcia Rocha  Goiânia             5
+@@ Quais pacientes NUNCA foram internados?
+::f Banco de Dados · Aula 12
+::c LEFT JOIN, IS NULL e IS NOT NULL
+::o O LEFT JOIN deixa NULL nas colunas da direita para quem não tem par; basta filtrar esse NULL.
+::e
+SELECT p.nome AS paciente, p.cidade
+FROM PACIENTE AS p
+LEFT JOIN INTERNACAO AS i ON p.id_paciente = i.id_paciente
+WHERE i.id_internacao IS NULL
+::r
+      paciente   cidade
+1 José Almeida Anápolis
+::a No dplyr, o mesmo resultado sai de anti_join(pacientes, internacoes, by = "id_paciente").
+@@ Total de pacientes por especialidade, do maior para o menor.
+::f Banco de Dados · Aula 13
+::c INNER JOIN, COUNT, SUM, AVG, MIN e MAX, GROUP BY, ORDER BY ASC / DESC
+::p GROUP BY m.especialidade | um grupo por especialidade.
+::p COUNT(p.id_paciente) | quantos pacientes em cada grupo.
+::p ORDER BY total_pacientes | pode usar o apelido criado no SELECT.
+::e
+SELECT m.especialidade, COUNT(p.id_paciente) AS total_pacientes
+FROM MEDICO AS m
+INNER JOIN PACIENTE AS p ON m.id_medico = p.id_medico
+GROUP BY m.especialidade
+ORDER BY total_pacientes DESC, m.especialidade
+::r
+  especialidade total_pacientes
+1     Oncologia               2
+2   Pneumologia               2
+3   Cardiologia               1
+@@ Cidades com mais de um paciente, com a contagem.
+::f Banco de Dados · Aula 13
+::c GROUP BY, HAVING
+::p HAVING COUNT(*) > 1 | filtra os GRUPOS depois de contar. Anápolis (1 paciente) sai.
+::e
+SELECT cidade, COUNT(*) AS qtd_pacientes
+FROM PACIENTE
+GROUP BY cidade
+HAVING COUNT(*) > 1
+ORDER BY qtd_pacientes DESC, cidade
+::r
+    cidade qtd_pacientes
+1 Brasília             2
+2  Goiânia             2
+::a WHERE COUNT(*) > 1 daria erro: o WHERE não enxerga agregações.
+@@ Resumo das internações: total, encerradas, em aberto, mais antiga e mais recente.
+::f Banco de Dados · Aula 12
+::c COUNT, SUM, AVG, MIN e MAX, AS (apelido)
+::p COUNT(*) vs COUNT(data_saida) | o primeiro conta todas as linhas; o segundo ignora as que têm NULL.
+::e
+SELECT COUNT(*)                     AS total,
+       COUNT(data_saida)            AS encerradas,
+       COUNT(*) - COUNT(data_saida) AS em_aberto,
+       MIN(data_entrada)            AS mais_antiga,
+       MAX(data_entrada)            AS mais_recente
+FROM INTERNACAO
+::r
+  total encerradas em_aberto mais_antiga mais_recente
+1     5          4         1  2024-01-10   2024-03-15
+@@ Histórico por paciente: número de internações, primeira e última (incluindo quem tem zero).
+::f Banco de Dados · Aula 12
+::c LEFT JOIN, GROUP BY, COUNT, SUM, AVG, MIN e MAX
+::p LEFT JOIN | garante que José apareça com 0.
+::p COUNT(i.id_internacao) | conta só as internações existentes (NULL não conta).
+::p GROUP BY p.id_paciente, p.nome | toda coluna do SELECT que não é agregação vai no GROUP BY.
+::e
+SELECT p.nome AS paciente,
+       COUNT(i.id_internacao) AS total_internacoes,
+       MIN(i.data_entrada)    AS primeira,
+       MAX(i.data_entrada)    AS ultima
+FROM PACIENTE AS p
+LEFT JOIN INTERNACAO AS i ON p.id_paciente = i.id_paciente
+GROUP BY p.id_paciente, p.nome
+ORDER BY total_internacoes DESC, paciente
+::r
+       paciente total_internacoes   primeira     ultima
+1     Ana Silva                 2 2024-01-10 2024-03-01
+2 Beatriz Costa                 1 2024-02-03 2024-02-03
+3 Carlos Mendes                 1 2024-01-12 2024-01-12
+4  Márcia Rocha                 1 2024-03-15 2024-03-15
+5  José Almeida                 0       <NA>       <NA>
+@@ Por médico, quantas internações ENCERRADAS seus pacientes tiveram (mínimo 1), do maior para o menor.
+::f Banco de Dados · Aula 13
+::c JOIN com 3 tabelas, WHERE, GROUP BY, HAVING, ORDER BY ASC / DESC
+::o Preciso de 3 tabelas: INTERNACAO (para saber se encerrou), PACIENTE (ponte) e MEDICO (nome). Filtro as linhas com WHERE, agrupo por médico, filtro os grupos com HAVING e ordeno.
+::p JOINs | INTERNACAO → PACIENTE → MEDICO.
+::p WHERE … IS NOT NULL | só internações com data de saída (antes de agrupar).
+::p GROUP BY m.id_medico, m.nome | um grupo por médico.
+::p HAVING … >= 1 | descarta médicos com 0 (depois de agrupar).
+::p ORDER BY | ranking do maior para o menor.
+::e
+SELECT m.nome AS medico, COUNT(i.id_internacao) AS total_encerradas
+FROM INTERNACAO AS i
+INNER JOIN PACIENTE AS p ON i.id_paciente = p.id_paciente
+INNER JOIN MEDICO   AS m ON p.id_medico   = m.id_medico
+WHERE i.data_saida IS NOT NULL
+GROUP BY m.id_medico, m.nome
+HAVING COUNT(i.id_internacao) >= 1
+ORDER BY total_encerradas DESC, medico
+::r
+            medico total_encerradas
+1 Dr. Rafael Sousa                2
+2  Dra. Carla Lima                2
+@@ Entre as internações ENCERRADAS, quais CIDs aparecem? (WHERE e HAVING juntos)
+::f Banco de Dados · Aula 12
+::c WHERE, GROUP BY, HAVING
+::p WHERE | o porteiro: só internações encerradas entram.
+::p HAVING | o segurança: só ficam os grupos com pelo menos 1 ocorrência.
+::e
+SELECT cid10_principal, COUNT(*) AS ocorrencias
+FROM INTERNACAO
+WHERE data_saida IS NOT NULL
+GROUP BY cid10_principal
+HAVING COUNT(*) >= 1
+ORDER BY ocorrencias DESC, cid10_principal
+::r
+  cid10_principal ocorrencias
+1             E11           1
+2             I10           1
+3             I21           1
+4           J18.1           1
+@@ (Aula 18) Grave uma tabela tratada no SQLite e responda com SQL e com dplyr: % de óbito por grupo de CID com mais de 3000 internações.
+::f Banco de Dados · Aula 18
+::c dbWriteTable(), GROUP BY, HAVING, ROUND(), group_by() e summarise(), dplyr ↔ SQL (equivalências)
+::o É o "pipeline SQL → R": limpo no R, gravo no banco e consulto em SQL. Depois confiro que o dplyr dá o mesmo resultado.
+::p AVG(DESFECHO) * 100 | DESFECHO é 0/1: a média é a proporção de óbitos.
+::p HAVING COUNT(*) > 3000 | equivale ao filter(n > 3000) depois do summarise().
+::p overwrite = TRUE | recria a tabela se ela já existir.
+::e
+con <- dbConnect(RSQLite::SQLite(), "internacoes.sqlite")
+dbWriteTable(con, "internacoes", internacoes_tratadas, overwrite = TRUE)
+dbGetQuery(con, "
+  SELECT GRUPO_CID, COUNT(*) AS n,
+         ROUND(AVG(DESFECHO) * 100, 1) AS pct_obito
+  FROM internacoes
+  GROUP BY GRUPO_CID
+  HAVING COUNT(*) > 3000
+  ORDER BY pct_obito DESC")
+# mesmo resultado em dplyr
+internacoes_tratadas |>
+  group_by(GRUPO_CID) |>
+  summarise(n = n(), pct_obito = round(mean(DESFECHO) * 100, 1)) |>
+  filter(n > 3000) |>
+  arrange(desc(pct_obito))
+dbDisconnect(con)
+::r
+             GRUPO_CID     n pct_obito
+1    Cerebrovasculares 12587      17.3
+2           Coronarias 16513      11.4
+3 Outras circulatorias 15743      11.1

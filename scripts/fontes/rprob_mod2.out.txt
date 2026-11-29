@@ -1,0 +1,331 @@
+@G Análise Estatística: probabilidade e inferência | #9d4edd | Exemplos e exercícios dos slides do Prof. Eder (Módulo II), resolvidos passo a passo no R.
+@@ (Aula 1) No lançamento de um dado honesto, calcule P(nº par), P(nº ≥ 2) e P(nº < 2), e confira a regra do complementar.
+::f Análise Estatística · Aula 1
+::c sum(), mean(), prod() e cumsum()
+::o Definição clássica: P(A) = casos favoráveis ÷ casos possíveis. Monte o espaço amostral 1:6 e conte os favoráveis com uma condição lógica.
+::e
+omega <- 1:6
+mean(omega %% 2 == 0)        # P(par) = 3/6
+mean(omega >= 2)             # P(B) = 5/6
+1 - mean(omega >= 2)         # complementar: P(nº < 2) = 1/6
+mean(omega < 2)              # conferindo
+::r
+[1] 0.5
+[1] 0.8333333
+[1] 0.1666667
+[1] 0.1666667
+::p mean(condição) | proporção de TRUE = casos favoráveis ÷ casos possíveis.
+::a A regra do complementar (1 − P(B)) é útil quando é mais fácil contar o que NÃO interessa.
+@@ (Aula 1) Um jogador acertou 5.915 de 6.679 lances livres. Estime a probabilidade de acerto e simule 10.000 lances para ver a Lei dos Grandes Números.
+::f Análise Estatística · Aula 1
+::c sample(), Simulação: frequência relativa com mean(), Lei dos Grandes Números (simulação)
+::o Definição frequentista: P(C) ≈ acertos ÷ tentativas. Depois uso esse valor para simular lances e ver a frequência se aproximar dele.
+::e
+p <- 5915 / 6679
+round(p, 3)
+set.seed(7)
+lances <- sample(c(1, 0), 10000, replace = TRUE, prob = c(p, 1 - p))
+freq <- cumsum(lances) / (1:10000)
+round(freq[c(10, 100, 1000, 10000)], 3)
+::r
+[1] 0.886
+[1] 0.800 0.870 0.887 0.885
+::a Com 10 lances a frequência ainda pode estar longe de 0,886; com 10.000 fica bem perto.
+@@ (Aula 1) Dado honesto, A = {2, 4, 6} e C = {5, 6}. Calcule P(A ∪ C) pela regra da união e confira contando.
+::f Análise Estatística · Aula 1
+::c union(), intersect() e setdiff()
+::o Regra: P(A ∪ C) = P(A) + P(C) − P(A ∩ C). No R, union() e intersect() montam os conjuntos.
+::e
+omega <- 1:6
+A <- c(2, 4, 6); C <- c(5, 6)
+pA <- length(A) / 6; pC <- length(C) / 6
+pAC <- length(intersect(A, C)) / 6
+pA + pC - pAC                     # pela regra
+length(union(A, C)) / 6           # contando: {2, 4, 5, 6}
+::r
+[1] 0.6666667
+[1] 0.6666667
+::a Se os eventos fossem disjuntos (sem elementos em comum), P(A ∩ C) = 0 e bastaria somar.
+@@ (Aula 1) Dado honesto, A = {3, 4} e B = {1, 3, 5}. Calcule P(A|B) e P(B|A).
+::f Análise Estatística · Aula 1
+::c union(), intersect() e setdiff(), length()
+::o P(A|B) = P(A ∩ B) ÷ P(B): restrinjo o espaço amostral a B e vejo a fração que também é A.
+::e
+A <- c(3, 4); B <- c(1, 3, 5)
+pAB <- length(intersect(A, B)) / 6
+pAB / (length(B) / 6)      # P(A | B) = 1/3
+pAB / (length(A) / 6)      # P(B | A) = 1/2
+::r
+[1] 0.3333333
+[1] 0.5
+::a P(A|B) e P(B|A) geralmente são diferentes: o denominador muda.
+@@ (Aula 1) Verifique se A = {1, 2, 3} e B = {3, 4} são independentes. E C = {1, 3, 5} e D = {2, 4, 6}?
+::f Análise Estatística · Aula 1
+::c union(), intersect() e setdiff(), function()
+::o Independentes ⟺ P(A ∩ B) = P(A)·P(B). Calculo os dois lados e comparo.
+::e
+P <- function(ev) length(ev) / 6
+A <- c(1, 2, 3); B <- c(3, 4)
+c(P(intersect(A, B)), P(A) * P(B))     # iguais: independentes
+C <- c(1, 3, 5); D <- c(2, 4, 6)
+c(P(intersect(C, D)), P(C) * P(D))     # 0 e 0,25: dependentes
+::r
+[1] 0.1666667 0.1666667
+[1] 0.00 0.25
+::a Disjuntos (que não podem ocorrer juntos) NÃO são independentes: saber que C ocorreu garante que D não ocorreu.
+@@ (Aula 1) Empresa: 25% bons, 50% médios e 25% fracos; aprovação no teste de 80%, 50% e 20%. Qual a probabilidade de um aprovado ser fraco?
+::f Análise Estatística · Aula 1
+::c Teorema de Bayes com vetores
+::o Bayes: P(F|A) = P(A|F)P(F) ÷ Σ P(A|grupo)P(grupo). Vetores fazem a conta para os três grupos de uma vez.
+::e
+prior <- c(bom = 0.25, medio = 0.50, fraco = 0.25)
+aprov <- c(bom = 0.80, medio = 0.50, fraco = 0.20)
+pA <- sum(prior * aprov)
+pA                                  # probabilidade total de aprovação
+prior * aprov / pA                  # P(grupo | aprovado)
+::r
+[1] 0.5
+  bom medio fraco 
+  0.4   0.5   0.1 
+::a Só 10% dos aprovados seriam fracos: o teste parece bom para substituir o curso.
+@@ (Aula 1) Contagem: códigos de 4 dígitos distintos, códigos de 4 dígitos quaisquer, apostas da Mega-Sena e peças de dominó.
+::f Análise Estatística · Aula 1
+::c Arranjo e permutação com factorial(), choose()
+::o Para cada caso pergunto: a ordem importa? Pode repetir? Isso escolhe a fórmula.
+::e
+factorial(10) / factorial(6)    # ordenada sem reposição: 5040
+10^4                            # ordenada com reposição: 10000
+choose(60, 6)                   # não ordenada sem reposição: 50.063.860
+choose(7 + 2 - 1, 2)            # não ordenada com reposição: 28 peças
+::r
+[1] 5040
+[1] 10000
+[1] 50063860
+[1] 28
+::a Errar se a ordem importa é o erro mais comum: na Mega-Sena 1-2-3-4-5-6 é a mesma aposta que 6-5-4-3-2-1.
+@@ (Aula 1) Problema de Monty Hall: simule 10.000 jogos e compare a chance de ganhar trocando e sem trocar de porta.
+::f Análise Estatística · Aula 1
+::c sample(), Simulação: frequência relativa com mean()
+::o Sorteio onde está o carro e qual porta eu escolho. Sem trocar, ganho se acertei de primeira. Trocando, ganho exatamente quando ERREI de primeira (o apresentador abre a outra porta com bode).
+::e
+set.seed(42)
+carro <- sample(1:3, 10000, replace = TRUE)
+escolha <- sample(1:3, 10000, replace = TRUE)
+mean(escolha == carro)      # sem trocar: perto de 1/3
+mean(escolha != carro)      # trocando: perto de 2/3
+::r
+[1] 0.3454
+[1] 0.6546
+::a Trocar dobra a chance de ganhar: 2/3 contra 1/3.
+@@ (Aula 2) Monte a distribuição de X = nº de peças defeituosas em 3 retiradas, com P(D) = 1/3, e calcule E(X), Var(X) e F(1).
+::f Análise Estatística · Aula 2
+::c dbinom(), Esperança e variância de uma v.a. discreta, cumsum()
+::o X conta sucessos (defeituosas) em 3 tentativas independentes: X ~ b(3, 1/3). A tabela dos slides (8/27, 12/27, 6/27, 1/27) sai do dbinom().
+::e
+x <- 0:3
+p <- dbinom(x, size = 3, prob = 1/3)
+round(p * 27)                 # numeradores: 8, 12, 6, 1 (sobre 27)
+E <- sum(x * p); E            # = n p = 1
+sum((x - E)^2 * p)            # = n p (1 - p) = 0,667
+cumsum(p)[2]                  # F(1) = P(X <= 1) = 20/27
+20/27
+::r
+[1]  8 12  6  1
+[1] 1
+[1] 0.6666667
+[1] 0.7407407
+[1] 0.7407407
+::a A função acumulada F(x) "dá degraus": F(0,5) = F(0) = 8/27 porque X não assume valores entre 0 e 1.
+@@ (Aula 2) Comprimidos: X ~ b(5; 0,8). Calcule P(X = 3), P(X ≤ 2), P(X ≥ 4), E(X) e Var(X).
+::f Análise Estatística · Aula 2 · Atividade 4
+::c dbinom(), pbinom()
+::o "Exatamente" → dbinom. "No máximo" → pbinom. "Pelo menos 4" → 1 − P(X ≤ 3).
+::e
+dbinom(3, 5, 0.8)            # P(X = 3) = 0,2048
+pbinom(2, 5, 0.8)            # P(X <= 2)
+1 - pbinom(3, 5, 0.8)        # P(X >= 4)
+5 * 0.8                      # E(X) = n p
+5 * 0.8 * 0.2                # Var(X) = n p (1 - p)
+::r
+[1] 0.2048
+[1] 0.05792
+[1] 0.73728
+[1] 4
+[1] 0.8
+::a P(X ≥ 4) = P(X = 4) + P(X = 5): confira com sum(dbinom(4:5, 5, 0.8)).
+@@ (Aula 2) Tecido com média de 2 defeitos por m²: P(4 defeitos), P(2 ou mais) e P(nenhum defeito em 3 m²).
+::f Análise Estatística · Aula 2 · Atividade 4
+::c dpois() e ppois()
+::o X ~ Poisson(λ = 2) por m². Para 3 m², a taxa vira λ = 6.
+::e
+dpois(4, lambda = 2)          # slide: 0,09
+1 - ppois(1, lambda = 2)      # slide: 0,594
+dpois(0, lambda = 6)          # em 3 m²
+::r
+[1] 0.09022352
+[1] 0.5939942
+[1] 0.002478752
+::a A taxa λ precisa estar na mesma unidade da pergunta.
+@@ (Aula 2) Duração da aula ~ U(50, 52). Qual a probabilidade de durar mais de 51,5 min? E entre 50,5 e 51 min? Qual a média?
+::f Análise Estatística · Aula 2 · Atividade 4
+::c dunif(), punif() e qunif()
+::o Na uniforme, probabilidade = largura do intervalo ÷ largura total. punif() faz a conta.
+::e
+1 - punif(51.5, 50, 52)                    # slide: 0,25
+punif(51, 50, 52) - punif(50.5, 50, 52)    # 0,5 ÷ 2 = 0,25
+(50 + 52) / 2                              # média
+(52 - 50)^2 / 12                           # variância
+::r
+[1] 0.25
+[1] 0.25
+[1] 51
+[1] 0.3333333
+::a Intervalos de mesmo tamanho têm a mesma probabilidade na uniforme, onde quer que estejam.
+@@ (Aula 2) X ~ N(3, 16): calcule P(2 ≤ X ≤ 5). Pressão sistólica ~ N(120, 25): calcule P(X ≤ 129) e a pressão que só 5% superam.
+::f Análise Estatística · Aula 2 · Atividade 4
+::c pnorm(), qnorm(), Padronização: escore z
+::o Probabilidade = área: pnorm(b) − pnorm(a). Lembre que o R pede o DESVIO PADRÃO: √16 = 4 e √25 = 5.
+::e
+pnorm(5, 3, 4) - pnorm(2, 3, 4)     # slide: 0,2902 (pela tabela)
+pnorm(129, 120, 5)                  # slide: 0,9641
+qnorm(0.95, 120, 5)                 # só 5% têm PAS acima disso
+::r
+[1] 0.2901688
+[1] 0.9640697
+[1] 128.2243
+::a A pequena diferença para 0,2902 é arredondamento da tabela.
+@@ (Aula 3) Idades de 10 alunos: 20, 18, 21, 18, 19, 27, 25, 18, 19, 23. Calcule média, variância, desvio padrão, mínimo, máximo e amplitude.
+::f Análise Estatística · Aula 3 · Atividade 6
+::c sum(), mean(), var() e sd(), min(), max(), which.min() e which.max(), sort()
+::o São as estatísticas da aula: média, variância (÷ n − 1), desvio padrão e as estatísticas de ordem.
+::e
+idades <- c(20, 18, 21, 18, 19, 27, 25, 18, 19, 23)
+mean(idades)
+var(idades)
+sd(idades)
+sort(idades)               # estatísticas de ordem x(1), ..., x(10)
+max(idades) - min(idades)  # amplitude w = 9
+::r
+[1] 20.8
+[1] 10.17778
+[1] 3.190263
+ [1] 18 18 18 19 19 20 21 23 25 27
+[1] 9
+::a Estatística é calculada na amostra (x̄, s); parâmetro é o valor da população (μ, σ), em geral desconhecido.
+@@ (Aula 3) Pesquisa de satisfação: 123 satisfeitos entre 280. Calcule o IC de 95% para a proporção (Wald) e compare com o prop.test().
+::f Análise Estatística · Aula 3 · Atividade 6
+::c IC para a proporção (fórmula de Wald), prop.test(), qnorm()
+::o p̂ ± 1,96·√(p̂q̂/n). Depois confiro com a função pronta, sem a correção de continuidade.
+::e
+x <- 123; n <- 280
+p_hat <- x / n
+E <- qnorm(0.975) * sqrt(p_hat * (1 - p_hat) / n)
+round(c(p_hat - E, p_hat + E), 3)
+round(prop.test(x, n, correct = FALSE)$conf.int, 3)
+::r
+[1] 0.381 0.497
+[1] 0.382 0.498
+attr(,"conf.level")
+[1] 0.95
+::a Os dois intervalos são parecidos mas não idênticos: o prop.test() usa outro método (Wilson), que costuma ser melhor em amostras pequenas.
+@@ (Aula 3) Idades de 23 candidatos: encontre o IC de 95% para a média populacional (σ desconhecido).
+::f Análise Estatística · Aula 3 · Atividade 6
+::c t.test(), qt() e pt(), IC para a média (z e t)
+::o σ desconhecido → distribuição t com 22 gl. Faço à mão e confiro com o t.test().
+::e
+idades <- c(34, 37, 37, 38, 41, 42, 43, 44, 44, 45, 45, 45, 46, 48, 49,
+            53, 53, 54, 54, 55, 56, 57, 60)
+n <- length(idades)
+E <- qt(0.975, n - 1) * sd(idades) / sqrt(n)
+round(c(mean(idades) - E, mean(idades) + E), 2)
+round(t.test(idades)$conf.int, 2)
+::r
+[1] 43.83 50.08
+[1] 43.83 50.08
+attr(,"conf.level")
+[1] 0.95
+::a Mesmo resultado: o t.test() usa exatamente essa fórmula.
+@@ (Aula 3) Pulsação de 22 mulheres: encontre o IC de 95% para a variância e para o desvio padrão.
+::f Análise Estatística · Aula 3 · Atividade 6
+::c IC para a variância (qui-quadrado), qchisq() e pchisq(), sigma.test() (TeachingDemos)
+::o ((n−1)s²/χ²D ; (n−1)s²/χ²E) com χ²E = qchisq(0,025; 21) e χ²D = qchisq(0,975; 21). Para σ, raiz dos limites.
+::e
+batimentos <- c(76, 76, 86, 74, 66, 62, 78, 68, 62, 62, 74,
+                80, 54, 74, 74, 84, 60, 52, 84, 66, 56, 66)
+n <- length(batimentos); s2 <- var(batimentos)
+round(s2, 3)
+ic <- (n - 1) * s2 / qchisq(c(0.975, 0.025), n - 1)
+round(ic, 2)
+round(sqrt(ic), 2)
+::r
+[1] 98.398
+[1]  58.24 200.95
+[1]  7.63 14.18
+::a qchisq(c(0.975, 0.025), ...) já devolve os dois valores na ordem certa para o limite inferior e o superior.
+@@ (Aula 4) 61% de 703 trabalhadores conseguiram emprego por amigos. Teste, com α = 0,05, se a maioria (p > 0,5) consegue emprego assim.
+::f Análise Estatística · Aula 4 · Atividade 8
+::c Teste de hipóteses à mão (estatística e valor-p), prop.test(), qnorm(), pnorm()
+::o H0: p = 0,5 vs H1: p > 0,5 (unilateral à direita). Confiro os requisitos np ≥ 5 e nq ≥ 5, calculo z e o valor-p.
+::e
+p_hat <- 0.61; n <- 703; p0 <- 0.5
+c(n * p0 >= 5, n * (1 - p0) >= 5)          # requisitos
+z <- (p_hat - p0) / sqrt(p0 * (1 - p0) / n)
+round(z, 2)                                # slide: 5,83
+z > qnorm(0.95)                            # cai na região crítica?
+1 - pnorm(z)                               # valor-p
+prop.test(round(p_hat * n), n, p = 0.5, alternative = "greater", correct = FALSE)$p.value
+::r
+[1] TRUE TRUE
+[1] 5.83
+[1] TRUE
+[1] 2.720145e-09
+[1] 2.518643e-09
+::a Conclusão: rejeitamos H0; há evidência de que a maioria consegue emprego por meio de amigos.
+@@ (Aula 4) Balas M&M: n = 13, x̄ = 0,8635 g, s = 0,0576 g. Teste se a média é maior que 0,8535 g (α = 0,05).
+::f Análise Estatística · Aula 4 · Atividade 8
+::c qt() e pt(), Teste de hipóteses à mão (estatística e valor-p)
+::o H0: μ = 0,8535 vs H1: μ > 0,8535. Só tenho o resumo, então faço à mão com a t de 12 gl.
+::e
+n <- 13; xbar <- 0.8635; s <- 0.0576; mu0 <- 0.8535
+t <- (xbar - mu0) / (s / sqrt(n))
+round(t, 3)                  # slide: 0,626
+qt(0.95, df = n - 1)         # valor crítico: 1,782
+1 - pt(t, df = n - 1)        # valor-p: 0,272
+::r
+[1] 0.626
+[1] 1.782288
+[1] 0.2715308
+::a Não rejeitamos H0: não há evidência de que o peso médio seja maior que 0,8535 g.
+@@ (Aula 4) Latas: n = 24, s = 0,039 oz. Teste se o desvio padrão da nova máquina é menor que 0,051 oz (α = 0,05).
+::f Análise Estatística · Aula 4 · Atividade 8
+::c qchisq() e pchisq(), Teste de hipóteses à mão (estatística e valor-p)
+::o H0: σ = 0,051 vs H1: σ < 0,051 (unilateral à esquerda). χ² = (n−1)s²/σ0² com 23 gl.
+::e
+n <- 24; s <- 0.039; sigma0 <- 0.051
+chi2 <- (n - 1) * s^2 / sigma0^2
+round(chi2, 3)                   # slide: 13,450
+qchisq(0.05, df = n - 1)         # valor crítico: 13,091
+pchisq(chi2, df = n - 1)         # valor-p: 0,058
+::r
+[1] 13.45
+[1] 13.09051
+[1] 0.05844857
+::a 13,45 > 13,091 (fora da região crítica) e valor-p > 0,05: não rejeitamos H0.
+@@ (Atividade 9) Com uma amostra de 200 nascimentos, teste se a idade média das mães é 27 anos e se metade dos bebês são meninas. (Dados simulados no formato do SINASC.)
+::f Análise Estatística · Atividade 9
+::c sample(), t.test(), prop.test(), ifelse()
+::o É o roteiro da Atividade 9: sortear 200 linhas da base, testar a média com t.test(mu = 27) e a proporção com prop.test(p = 0.5). Como a base real não cabe aqui, simulo uma base parecida.
+::e
+set.seed(123)
+df <- data.frame(IDADEMAE = round(rnorm(5000, 28, 6.5)),
+                 SEXO = sample(1:2, 5000, replace = TRUE))
+df_sample <- df[sample(nrow(df), size = 200), ]
+t.test(df_sample$IDADEMAE, mu = 27)$p.value
+n_fem <- sum(df_sample$SEXO == 2)
+n_fem
+prop.test(n_fem, 200, p = 0.5)$p.value
+::r
+[1] 0.01260263
+[1] 94
+[1] 0.4366766
+::a Com a base real (Dataframe_Aula4_2_Eder.csv), a aula obteve valor-p 0,0092 para a idade (rejeita 27 anos) e 0,0403 para a proporção de meninas.

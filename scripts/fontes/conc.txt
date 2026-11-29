@@ -1,0 +1,633 @@
+@G Fundamentos: dados e tabelas | #4cc9f0 | Os "tijolos" da estatística: de onde vêm os dados, de que tipo eles são e como resumi-los em tabelas. (Estatística Descritiva, Aulas 3 e 4)
+@@ População e amostra
+::f Aula 3 · Introdução à estatística
+::o População é o conjunto de TODOS os elementos que você quer estudar; amostra é uma parte dela, escolhida para estudar. Número que descreve a população = parâmetro; número calculado na amostra = estatística.
+::q Para saber se a sopa está boa você não bebe a panela inteira: prova uma colherada (amostra) e conclui algo sobre a panela (população). Mas a sopa precisa estar bem mexida: a colherada tem que representar a panela.
+::w amostra
+::i Uma boa amostra é representativa: sorteada de forma aleatória, para cada elemento ter chance de entrar. Amostras maiores costumam dar resultados mais próximos do valor verdadeiro.
+::p População | todos os elementos de interesse (todos os nascimentos do Brasil em 2025, por exemplo).
+::p Amostra | subconjunto da população, usado para estudá-la.
+::p Parâmetro (μ, σ) | número que descreve a população inteira. Em geral é desconhecido. Usa letras gregas.
+::p Estatística (x̄, s) | número calculado na amostra. É o que a gente realmente consegue obter. Usa letras latinas.
+::x
+Exemplo: a base SINASC 2025 reúne (praticamente) todos os nascimentos registrados no ano: aqui ela funciona como POPULAÇÃO de nascimentos de 2025. Se você pegasse só 1.000 linhas dela, teria uma AMOSTRA.
+Estatística descritiva = resumir e descrever os dados que você TEM (tabelas, gráficos, médias). Inferência = usar a amostra para tirar conclusões sobre a população (é assunto de outras disciplinas).
+::a Amostra "de conveniência" (só quem está por perto) costuma ser enviesada.
+::a Resultados de duas amostras diferentes quase nunca são iguais: isso é normal (variação amostral).
+::v C:Tipos de variável | C:Média
+@@ Tipos de variável
+::f Aula 3 · Introdução à estatística
+::o O tipo da variável decide quais tabelas, gráficos e medidas fazem sentido. Qualitativa = categorias (nominal ou ordinal). Quantitativa = números (discreta ou contínua).
+::q Antes de cozinhar, veja o ingrediente: não se bate gelatina como se bate um bolo. Antes de calcular, veja o tipo da variável: não se calcula média de "cor dos olhos".
+::w tipos
+::s
+Pergunta 1: faz sentido somar e tirar média?  Sim → quantitativa. Não → qualitativa.
+Pergunta 2 (qualitativa): as categorias têm ordem?  Sim → ordinal. Não → nominal.
+Pergunta 3 (quantitativa): é contagem (inteiros) ou medida?  Contagem → discreta. Medida → contínua.
+::p Qualitativa nominal | categorias sem ordem: sexo, cor dos olhos, estado civil.
+::p Qualitativa ordinal | categorias com ordem natural: escolaridade, grau de satisfação, faixa etária.
+::p Quantitativa discreta | resulta de CONTAR: número de filhos, de consultas, Apgar. Valores inteiros.
+::p Quantitativa contínua | resulta de MEDIR: peso, altura, tempo. Qualquer valor num intervalo.
+::x
+"Número de consultas pré-natal" (0, 1, 2, ... 12): faz sentido média? Sim → quantitativa. Foi contado → discreta.
+"Escolaridade da mãe" (fundamental, médio, superior): média? Não → qualitativa. Tem ordem → ordinal.
+::e
+class(dados$PESO)        # numeric: quantitativa
+class(dados$SEXO)        # factor ou character: qualitativa
+str(dados)               # mostra o tipo de todas as colunas
+::r
+[1] "numeric"
+[1] "factor"
+(str() lista cada coluna com seu tipo)
+::a Códigos numéricos podem enganar: SEXO = 1 ou 2 é QUALITATIVA (o 1 e o 2 são rótulos), mesmo escrita com números. Converta com factor().
+::a Idade em anos inteiros costuma ser tratada como quantitativa mesmo sendo arredondada.
+::v C:Frequências: absoluta, relativa e acumulada | C:Escolha do gráfico | factor() | str()
+@@ Notação de somatório (Σ)
+::f Aula 7 · Medidas descritivas
+::o Σ (sigma maiúsculo) significa "some tudo o que vem depois". Aparece em quase toda fórmula da estatística.
+::q É a instrução "some todos os x, do primeiro ao último". Σx lê-se "soma dos x".
+::w sigma
+::s
+Σx    = x₁ + x₂ + ... + xₙ
+x̄     = Σx ÷ n
+Σx²   = x₁² + x₂² + ... + xₙ²      (eleva cada um ao quadrado e depois soma)
+(Σx)² = (x₁ + ... + xₙ)²           (soma e depois eleva ao quadrado)
+::p Σ | some.
+::p xᵢ | o i-ésimo valor (x₁ é o primeiro, x₂ o segundo...).
+::p n | quantos valores há.
+::p x̄ (x barra) | a média: Σx ÷ n.
+::x
+x = 3, 6, 5, 7, 9
+Σx = 3 + 6 + 5 + 7 + 9 = 30    n = 5    x̄ = 30 ÷ 5 = 6
+Σx² = 9 + 36 + 25 + 49 + 81 = 200     (Σx)² = 30² = 900
+::e
+x <- c(3, 6, 5, 7, 9)
+sum(x)       # Σx
+sum(x^2)     # Σx²
+sum(x)^2     # (Σx)²
+::r
+[1] 30
+[1] 200
+[1] 900
+::a Σx² e (Σx)² NÃO são iguais. Preste atenção em onde está o quadrado.
+::v C:Média | C:Variância e desvio padrão | sum(), mean(), prod() e cumsum()
+@@ Valores ignorados (NA e o código 99)
+::f Aulas 4 e 8 · Rmd
+::o Em bases reais, "não informado" costuma vir como um código (99, 9, 999). O R não sabe disso: você precisa trocar o código por NA antes de calcular.
+::q Se na caixa de "idade" alguém escrever 99 para dizer "não sei", o computador acredita que a pessoa tem 99 anos e estraga a média.
+::w na99
+::s
+1) Descubra o código de "ignorado" no dicionário de dados da base.
+2) Troque por NA:  x[x == 99] <- NA
+3) Calcule com na.rm = TRUE (para o R ignorar os NA).
+::x
+Idades: 25, 31, 99, 28, 22, 99, 34, 27
+Com 99: soma 365 ÷ 8 = 45,6 anos (absurdo).
+Sem os 99: soma 167 ÷ 6 = 27,8 anos.
+::e
+idade <- c(25, 31, 99, 28, 22, 99, 34, 27)
+mean(idade)
+idade[idade == 99] <- NA
+mean(idade, na.rm = TRUE)
+::r
+[1] 45.625
+[1] 27.83333
+::a Alguns "ignorados" fazem parte do intervalo válido (Apgar vai até 10, então 99 é código; mas 99 anos de idade da mãe também seria suspeito). Sempre confira o dicionário de dados.
+::a Sem na.rm = TRUE, um único NA faz mean() devolver NA.
+::v is.na() e !is.na() | sum(), mean(), prod() e cumsum() | C:Média
+@@ Frequências: absoluta, relativa e acumulada
+::f Aulas 3 e 4 · Tabelas
+::o Frequência absoluta (f) = contagem; relativa (fr) = f ÷ n (ou em %); acumulada (F) = soma corrida: "quantos até aqui".
+::q Numa sala de 40 alunos: 10 de óculos (f = 10), um quarto da turma (fr = 0,25 = 25%). Se você conta "quantos têm até 1,60 m", está fazendo a frequência acumulada.
+::w freq
+::s
+f      = contagem
+fr     = f ÷ n
+fr %   = fr × 100
+F      = f₁, f₁+f₂, f₁+f₂+f₃, ...
+Fr %   = F ÷ n × 100      (a última linha é sempre 100%)
+::p f | frequência absoluta: quantas vezes cada valor ou categoria aparece.
+::p fr | frequência relativa: f ÷ n (de 0 a 1).
+::p fr % | frequência relativa percentual: fr × 100.
+::p F | frequência acumulada: soma das f até a linha atual.
+::p Fr % | acumulada em percentual.
+::x
+Nº de filhos de 10 mulheres: 0, 1, 1, 2, 2, 2, 3, 3, 4, 0
+Valor  f   fr    F   Fr%
+0      2   0,2   2   20%
+1      2   0,2   4   40%
+2      3   0,3   7   70%
+3      2   0,2   9   90%
+4      1   0,1  10  100%
+"70% das mulheres têm até 2 filhos" lê-se na linha do 2, coluna Fr%.
+::e
+f <- table(filhos)
+fr <- prop.table(f)
+cumsum(f)
+::r
+ 0  1  2  3  4
+ 2  4  7  9 10
+::a Frequência acumulada só faz sentido se os valores têm ordem (ordinal ou quantitativa).
+::a Confira: soma das f = n; soma das fr = 1; última F = n.
+::v table() | prop.table() | Tabela de frequências feita à mão | C:Classes (intervalos de classe)
+@@ Classes (intervalos de classe)
+::f Aulas 3 e 4 · Tabelas
+::o Para variável quantitativa contínua (ou com muitos valores), agrupa-se em faixas chamadas classes e conta-se quantos valores caem em cada uma.
+::q Em vez de uma fila de 2 milhões de pesos diferentes, você cria "gavetas" (2000 a 2500 g, 2500 a 3000 g...) e conta quantos bebês há em cada gaveta.
+::w classes
+::s
+1) n = quantidade de dados.
+2) k = √n, arredondando para cima.
+3) amplitude total = máximo − mínimo.
+4) h = amplitude total ÷ k (arredonde para um número "redondo").
+5) comece do mínimo (ou de um valor redondo abaixo dele) e some h para achar cada limite.
+6) conte quantos valores caem em cada classe.
+::p k | número de classes. Critério da raiz: k ≈ √n (arredondado para cima).
+::p h | amplitude da classe (tamanho da faixa) = (máx − mín) ÷ k.
+::p [a, b) | fechada à esquerda: inclui a, não inclui b.
+::p (a, b] | fechada à direita: inclui b, não inclui a.
+::x
+n = 10 salários (de 1200 a 7900). k = √10 = 3,16 → 4 classes.
+Amplitude = 7900 − 1200 = 6700. h = 6700 ÷ 4 = 1675 → usamos 2000 (redondo).
+Classes: [1000, 3000) [3000, 5000) [5000, 7000) [7000, 9000). Contagens: 5, 3, 1, 1.
+::e
+cut(salarios, breaks = seq(1000, 9000, 2000), right = FALSE)
+library(fdth)
+fdt(salarios, start = 1000, end = 9000, h = 2000)
+::a Cada valor tem que cair em UMA classe só: use sempre o mesmo tipo de intervalo ([a, b) ou (a, b]).
+::a Poucas classes escondem a forma dos dados; muitas deixam o gráfico "serrilhado".
+::v cut() | fdt() (pacote fdth) | Número de classes e amplitude (h) | C:Histograma
+@@ Escolha do gráfico
+::f Aula 5 · Visualização de dados
+::o O tipo da variável (e quantas variáveis você quer mostrar) decide o gráfico certo.
+::q É como escolher a ferramenta: martelo para prego, chave para parafuso. Pizza para dados contínuos é chave de fenda para pregar prego.
+::w grafico
+::s
+Qualitativa                   → barras, colunas, pizza
+Quantitativa discreta         → dispersão unidimensional, colunas
+Quantitativa contínua         → histograma, polígono, ogiva, box-plot
+Duas qualitativas             → colunas agrupadas/empilhadas (tabela cruzada)
+Qualitativa × quantitativa    → box-plots ou histogramas comparativos
+Duas quantitativas            → gráfico de dispersão
+::a Pizza só com poucas categorias (até 5) e quando as partes somam um todo.
+::a Todo gráfico precisa de título, rótulos nos eixos e unidade.
+::v barplot() | pie() | hist() | boxplot() | Gráficos de dispersão (plot)
+@@ Histograma
+::f Aulas 5 e 6 · Gráficos
+::o Gráfico de barras COLADAS para variável quantitativa: cada barra é uma classe, e a altura mostra a frequência (ou a densidade).
+::q Se a tabela de classes é uma lista de gavetas, o histograma é o desenho das gavetas, lado a lado, com altura proporcional ao que tem dentro.
+::w histograma
+::i Veja o formato: simétrico (sino)? cauda para um lado (assimétrico)? dois montes (bimodal)? Onde está o centro? Há valores isolados?
+::s
+densidade da classe = (f ÷ n) ÷ largura da classe
+área da barra = densidade × largura = f ÷ n
+::p Eixo x | os valores da variável, divididos em classes.
+::p Altura (frequência) | quantos valores há na classe.
+::p Altura (densidade) | proporção ÷ largura da classe. Assim a ÁREA da barra = proporção dos dados.
+::e
+hist(peso, freq = FALSE, breaks = seq(1000, 5000, 500),
+     right = FALSE, col = "lightblue",
+     main = "Peso ao nascer", xlab = "Peso (g)", ylab = "Densidade")
+::a Barras SEPARADAS (barplot) são para categorias; COLADAS (hist) são para números contínuos.
+::a Com classes de larguras diferentes, o gráfico de frequência engana: use densidade.
+::v hist(): densidade, classes e quebras | hist() | C:Classes (intervalos de classe) | C:Assimetria
+@@ Ogiva (frequência acumulada)
+::f Aulas 5 e 6 · Gráficos
+::o Gráfico de linha da frequência acumulada. Só sobe, e termina no total (n ou 100%). Responde "quantos (ou qual %) ficam abaixo de X?".
+::q É o "contador de pessoas que já passaram pela porta": nunca diminui. Quanto mais inclinado um trecho, mais gente passou naquela faixa.
+::w ogiva
+::s
+1) Monte a tabela de frequências por classe.
+2) Calcule a frequência acumulada (F).
+3) Marque os pontos (limite SUPERIOR da classe, F).
+4) Ligue os pontos com retas, começando em 0 no limite inferior da primeira classe.
+::x
+Salários em classes: [1000,3000) 5 · [3000,5000) 3 · [5000,7000) 1 · [7000,9000) 1. Acumuladas: 5, 8, 9, 10.
+A ogiva começa em 0 no limite 1000, passa por 5 em 3000, 8 em 5000, 9 em 7000 e chega a 10 (100%) em 9000.
+Leitura: "80% dos salários são menores que 5000" (8 ÷ 10).
+::e
+library(fdth)
+tab <- fdt(salarios, start = 1000, end = 9000, h = 2000)
+plot(tab, type = "cfp", col = 4, lwd = 2)       # em frequência
+plot(tab, type = "cfpp", col = 4, lwd = 2)      # em porcentagem
+::a A ogiva usa o limite SUPERIOR de cada classe (é onde o acumulado "fecha").
+::v Ogiva e polígono de frequências | C:Percentil | C:Frequências: absoluta, relativa e acumulada
+
+@G Medidas de posição (onde está o "centro") | #f72585 | Números que dizem em torno de que valor os dados se concentram. (Estatística Descritiva, Aulas 7 e 8)
+@@ Média
+::f Aulas 7 e 8 · Medidas descritivas
+::o Soma de todos os valores dividida pela quantidade deles. É o ponto de equilíbrio dos dados.
+::q Imagine uma gangorra com os valores como pesos sobre uma régua: a média é o ponto onde ela fica em equilíbrio. Se você aumenta um valor, o ponto de equilíbrio se desloca para o lado dele.
+::w media
+::i "Se todos tivessem o mesmo valor, qual seria?" A média usa TODOS os valores, por isso é sensível a valores extremos.
+::s
+x̄ = Σx ÷ n = (x₁ + x₂ + ... + xₙ) ÷ n
+::p Σx | soma de todos os valores.
+::p n | quantos valores há.
+::p x̄ | símbolo da média amostral (lê-se "x barra").
+::x
+Idades: 3, 6, 5, 7, 9
+Soma = 3 + 6 + 5 + 7 + 9 = 30     n = 5
+Média = 30 ÷ 5 = 6
+::e
+x <- c(3, 6, 5, 7, 9)
+mean(x)
+mean(c(4, NA, 8), na.rm = TRUE)
+::r
+[1] 6
+[1] 6
+::a Média de uma variável com outlier pode enganar: use C:Média × Mediana para escolher.
+::a Média de variável qualitativa não existe. E códigos (1 = masculino, 2 = feminino) não podem entrar em média.
+::a Com NA, use na.rm = TRUE.
+::v sum(), mean(), prod() e cumsum() | C:Mediana | C:Média × Mediana: qual usar? | C:Notação de somatório (Σ)
+@@ Mediana
+::f Aulas 7 e 8 · Medidas descritivas
+::o Valor que fica no meio dos dados ordenados: metade dos valores está abaixo dela e metade acima.
+::q Alinhe todo mundo por ordem de altura; a pessoa do meio da fila é a mediana. Não importa se a última pessoa é um gigante de 2,30 m: o meio continua o mesmo.
+::w mediana
+::i Metade dos casos é menor ou igual à mediana, metade é maior ou igual. É uma medida RESISTENTE: valores extremos mexem pouco nela.
+::s
+1) Ordene do menor para o maior.
+2) Conte n.
+3) n ímpar: pegue o valor do meio.   n par: faça a média dos dois do meio.
+::p n ímpar | mediana = valor na posição (n + 1) ÷ 2.
+::p n par | mediana = média dos dois valores centrais (posições n/2 e n/2 + 1).
+::x
+Ímpar: 7, 2, 9, 4, 5 → ordenado: 2, 4, 5, 7, 9 → n = 5 → posição 3 → mediana = 5.
+Par: 2, 4, 5, 7, 9, 12 → n = 6 → dois do meio: 5 e 7 → (5 + 7) ÷ 2 = 6.
+::e
+median(c(7, 2, 9, 4, 5))
+median(c(2, 4, 5, 7, 9, 12))
+::r
+[1] 5
+[1] 6
+::a Esquecer de ORDENAR antes de pegar o do meio.
+::a A mediana nem sempre é um valor que existe nos dados (com n par, pode ser a média de dois).
+::v median() | C:Média × Mediana: qual usar? | C:Quartis | C:Percentil
+@@ Moda
+::f Aulas 7 e 8 · Medidas descritivas
+::o Valor (ou categoria) que mais se repete. Única medida de posição que serve para variáveis qualitativas.
+::q O "campeão de votos". Se duas opções empatam em primeiro, há duas modas (bimodal). Se ninguém se repete, não há moda (amodal).
+::w moda
+::s
+1) Conte quantas vezes cada valor aparece (table()).
+2) A moda é o valor com a maior contagem.
+::x
+2, 3, 3, 3, 5, 5, 7 → o 3 aparece 3 vezes → moda = 3 (unimodal).
+1, 1, 2, 2, 3 → o 1 e o 2 aparecem 2 vezes → bimodal (modas 1 e 2).
+"solteira", "casada", "casada", "viúva" → moda = "casada".
+::e
+library(modeest)
+mfv(c(2, 3, 3, 3, 5, 5, 7))
+mfv(c("A", "B", "B", "C"))
+table(c(2, 3, 3, 3, 5, 5, 7))
+::r
+[1] 3
+[1] "B"
+
+2 3 5 7
+1 3 2 1
+::a A moda é o VALOR (3), não a frequência (3 vezes).
+::a Em variável contínua com valores todos diferentes, a moda perde sentido: use a classe modal do histograma.
+::v mfv() (moda) | table() | C:Média | C:Mediana
+@@ Média × Mediana: qual usar?
+::f Aula 7 · Medidas descritivas
+::o A média é puxada por valores extremos; a mediana, não. Com outliers ou distribuição assimétrica, prefira a mediana.
+::q Numa sala de 10 pessoas com renda de 2 a 10 mil, entra um bilionário: a renda MÉDIA da sala vira "milionária", mas a pessoa do meio da fila continua ganhando o mesmo.
+::w mediaMediana
+::i Renda, preço de imóveis, tempo de internação: costumam ter cauda longa à direita. Nesses casos, relatar a mediana é mais honesto.
+::s
+Simétrica, sem outliers      → média ≈ mediana: pode usar a média.
+Assimétrica ou com outliers  → mediana descreve melhor o "típico".
+::x
+Dados: 2, 3, 4, 5, 6, 7, 8, 9, 10 → média = 6 e mediana = 6.
+Entra o 40: média = 94 ÷ 10 = 9,4; mediana = (6 + 7) ÷ 2 = 6,5.
+Um único valor mudou a média em 3,4 e a mediana em só 0,5.
+::e
+d <- c(2, 3, 4, 5, 6, 7, 8, 9, 10, 40)
+mean(d)
+median(d)
+::r
+[1] 9.4
+[1] 6.5
+::a Dizer "o salário médio é X" quando a distribuição é muito assimétrica passa uma imagem irreal.
+::v C:Assimetria | C:Outliers (valores atípicos) | median() | sum(), mean(), prod() e cumsum()
+@@ Assimetria
+::f Aulas 7 e 8 · Medidas descritivas
+::o Descreve o formato da distribuição: simétrica (os dois lados iguais) ou assimétrica (uma cauda mais longa). A relação entre média e mediana mostra o lado.
+::q Pense numa praia: simétrica = nivelada; assimétrica à direita = uma "rampa" longa subindo para a direita (poucos valores muito altos).
+::w assimetria
+::i Olhe o histograma: onde está a cauda longa? A média vai para o lado da cauda.
+::s
+média > mediana  →  cauda à direita (assimetria positiva)
+média ≈ mediana  →  simétrica
+média < mediana  →  cauda à esquerda (assimetria negativa)
+::p Simétrica | média ≈ mediana ≈ moda.
+::p Assimétrica à direita (positiva) | cauda à direita; média > mediana.
+::p Assimétrica à esquerda (negativa) | cauda à esquerda; média < mediana.
+::x
+Salários: 1200, 1500, 1800, 2100, 2500, 3000, 3200, 4100, 5200, 7900.
+Média = 32 500 ÷ 10 = 3 250. Mediana = (2500 + 3000) ÷ 2 = 2 750.
+Média > mediana → cauda à direita: poucos salários muito altos puxam a média.
+::a A cauda aponta para o lado da assimetria (não para onde estão os dados mais comuns).
+::v C:Média × Mediana: qual usar? | C:Histograma | hist()
+@@ Quartis
+::f Aula 7 · Separatrizes
+::o Dividem os dados ordenados em 4 partes de igual quantidade: Q1 (25%), Q2 = mediana (50%) e Q3 (75%).
+::q Se a mediana corta a fila no meio, os quartis cortam cada metade de novo: ficam 4 grupos com o mesmo número de pessoas.
+::w quartis
+::i 25% dos valores são ≤ Q1; 75% são ≤ Q3. A caixa do box-plot vai de Q1 a Q3.
+::s
+Método do curso (à mão), para o quartil p (p = 0,25; 0,5; 0,75):
+1) Ordene e calcule n · p.
+2) Se n · p NÃO é inteiro: arredonde para cima e pegue o valor dessa posição.
+3) Se n · p É inteiro: faça a média do valor nessa posição e do seguinte.
+::p Q1 | 25% dos dados estão abaixo (e 75% acima).
+::p Q2 | 50%: a mediana.
+::p Q3 | 75% dos dados estão abaixo.
+::p DI = Q3 − Q1 | distância interquartílica: onde estão os 50% do meio.
+::x
+n = 10: 2, 3, 4, 5, 6, 7, 8, 9, 10, 40
+Q1: 10 · 0,25 = 2,5 (não inteiro) → posição 3 → Q1 = 4
+Q2: 10 · 0,5 = 5 (inteiro) → média das posições 5 e 6 = (6 + 7) ÷ 2 = 6,5
+Q3: 10 · 0,75 = 7,5 → posição 8 → Q3 = 9
+::e
+d <- c(2, 3, 4, 5, 6, 7, 8, 9, 10, 40)
+quantile(d, type = 2)     # método do curso
+quantile(d)               # padrão do R (type = 7)
+::r
+  0%  25%  50%  75% 100%
+ 2.0  4.0  6.5  9.0 40.0
+   0%   25%   50%   75%  100%
+ 2.00  4.25  6.50  8.75 40.00
+::a O R tem 9 métodos de calcular quartis. O padrão (type = 7) pode dar valores diferentes dos slides: use type = 2 para conferir contas à mão. summary() usa o padrão.
+::a Não confunda "quartil" (um ponto: Q1, Q2, Q3) com "quarto" (cada pedaço entre dois pontos).
+::v quantile() | summary() | C:Percentil | C:Box-plot | IQR() e limites dos outliers
+@@ Percentil
+::f Aula 7 · Separatrizes
+::o O percentil Pk é o valor abaixo do qual ficam k% dos dados. Quartis são percentis especiais: Q1 = P25, mediana = P50, Q3 = P75.
+::q Quando o pediatra diz "seu bebê está no percentil 90 de peso", significa que 90% dos bebês da mesma idade pesam menos ou o mesmo que ele.
+::w percentil
+::s
+Para Pk: use o mesmo método dos quartis com p = k ÷ 100.
+n · p inteiro → média do valor nessa posição e do seguinte.
+n · p quebrado → arredonde para cima.
+::x
+n = 60 pesos ordenados; P90: 60 · 0,9 = 54 (inteiro) → média do 54º e do 55º valores.
+P10: 60 · 0,1 = 6 → média do 6º e do 7º.
+::e
+quantile(peso, probs = c(0.10, 0.90), type = 2)
+::a "Estar no percentil 90" NÃO é "ter 90 pontos": é estar acima de 90% dos outros.
+::v quantile() | C:Quartis | C:Ogiva (frequência acumulada)
+
+@G Medidas de dispersão (o quanto os dados "espalham") | #ffd166 | Duas turmas podem ter a mesma média e serem completamente diferentes: uma toda parecida, outra muito heterogênea. A dispersão mede isso. (Estatística Descritiva, Aulas 7 a 9)
+@@ Amplitude total
+::f Aula 7 · Medidas de dispersão
+::o Maior valor menos menor valor. A medida de dispersão mais simples.
+::q A "largura" do conjunto: da ponta esquerda à ponta direita.
+::w amplitude
+::i Quanto maior, mais espalhados os extremos. Mas só dois valores contam.
+::s
+A = máximo − mínimo
+::x
+Dados: 3, 6, 5, 7, 9 → máximo 9, mínimo 3 → A = 9 − 3 = 6.
+::e
+range(x)
+diff(range(x))
+::r
+[1] 3 9
+[1] 6
+::a Muito sensível a outliers: um valor extremo estoura a amplitude.
+::a range() devolve os dois extremos; para a amplitude (um número) use diff(range(x)).
+::v range() | diff() (amplitude total) | C:Variância e desvio padrão
+@@ Variância e desvio padrão
+::f Aulas 7 e 8 · Medidas de dispersão
+::o Medem, em média, o quanto os valores se afastam da média. A variância é a média dos desvios ao quadrado; o desvio padrão (dp) é a raiz da variância e tem a mesma unidade dos dados.
+::q O desvio padrão é a "distância típica" entre cada valor e a média. Dp pequeno: dados colados na média. Dp grande: dados bem espalhados.
+::w variancia
+::i "Em média, os valores ficam a cerca de 2,2 unidades da média." Compare sempre com o tamanho da média (veja o CV).
+::s
+s² = Σ(xᵢ − x̄)² ÷ (n − 1)
+s  = √s²
+::p xᵢ − x̄ | desvio: o quanto o valor i se afasta da média (positivo se acima, negativo se abaixo).
+::p (xᵢ − x̄)² | desvio ao quadrado: tira o sinal (senão a soma dos desvios daria sempre 0).
+::p n − 1 | divisor da variância AMOSTRAL (o R usa este).
+::p s | desvio padrão = √(variância).
+::x
+x = 3, 6, 5, 7, 9      x̄ = 6
+Desvios:           −3, 0, −1, 1, 3     (soma = 0)
+Desvios ao quadrado: 9, 0, 1, 1, 9     (soma = 20)
+Variância = 20 ÷ (5 − 1) = 5
+Desvio padrão = √5 = 2,236
+::e
+x <- c(3, 6, 5, 7, 9)
+var(x)
+sd(x)
+::r
+[1] 5
+[1] 2.236068
+::a Variância está em unidade ao QUADRADO (kg², anos²): por isso se usa o desvio padrão para interpretar.
+::a O R divide por n − 1. Dividir por n daria outro valor (população).
+::v var() e sd() | C:Coeficiente de variação (CV) | C:Regra empírica (68-95-99,7) | C:Média
+@@ Coeficiente de variação (CV)
+::f Aula 7 · Medidas de dispersão
+::o Desvio padrão dividido pela média, em %. É uma dispersão RELATIVA: permite comparar variáveis de unidades ou tamanhos diferentes.
+::q Errar 10 minutos numa viagem de 20 minutos é muito; errar 10 minutos numa viagem de 10 horas é pouco. O CV diz o tamanho do erro em relação ao tamanho do que se mede.
+::w cv
+::i Regra prática (varia conforme a área): CV < 15% baixa dispersão; 15 a 30% média; > 30% alta.
+::s
+CV = (s ÷ x̄) × 100
+::x
+Peso do bebê: média 3200 g, dp 450 g → CV = 450 ÷ 3200 × 100 = 14,1%.
+Idade da mãe: média 27 anos, dp 6,5 anos → CV = 6,5 ÷ 27 × 100 = 24,1%.
+Apesar de 450 ser muito maior que 6,5, a idade varia MAIS em termos relativos.
+::e
+CV <- sd(x) / mean(x) * 100
+::a Só vale para variáveis com zero verdadeiro e valores positivos (peso, idade, salário), não para temperatura em °C.
+::a Se a média é perto de 0, o CV explode e perde sentido.
+::v Coeficiente de variação (CV) | var() e sd() | C:Variância e desvio padrão
+@@ Regra empírica (68-95-99,7)
+::f Aula 7 · Medidas de dispersão
+::o Para dados em forma de sino (simétricos), cerca de 68% ficam em x̄ ± 1 dp, 95% em x̄ ± 2 dp e 99,7% em x̄ ± 3 dp.
+::q É um "mapa de onde estão as pessoas": a grande maioria perto da média; muito poucos a mais de 3 dp. Quem está a mais de 3 dp é raro.
+::w empirica
+::i Serve para ter uma noção rápida e para detectar valores muito incomuns.
+::s
+x̄ ± 1·dp  → ~68% dos dados
+x̄ ± 2·dp  → ~95% dos dados
+x̄ ± 3·dp  → ~99,7% dos dados
+::x
+Peso ao nascer: média 3200 g, dp 450 g (distribuição em sino).
+x̄ ± 1 dp: 2750 a 3650 g → ~68% dos bebês.
+x̄ ± 2 dp: 2300 a 4100 g → ~95%.
+x̄ ± 3 dp: 1850 a 4550 g → ~99,7%.
+Um bebê de 1500 g está a mais de 3 dp abaixo: é raro.
+::e
+m <- mean(peso); s <- sd(peso)
+mean(peso >= m - 2*s & peso <= m + 2*s)   # proporção real dentro de ±2 dp
+::a Só vale se o histograma tiver forma de sino. Distribuições assimétricas não seguem a regra.
+::v C:Variância e desvio padrão | C:Outliers (valores atípicos) | C:Assimetria
+@@ Distância interquartílica (DI)
+::f Aula 7 · Medidas de dispersão
+::o DI = Q3 − Q1. Mede a dispersão dos 50% do meio dos dados e quase não é afetada por outliers.
+::q Ignore os 25% menores e os 25% maiores. A DI é a largura do "miolo".
+::w boxplot
+::i É a medida de dispersão que acompanha a mediana (as duas resistem a outliers), assim como o desvio padrão acompanha a média.
+::s
+DI = Q3 − Q1
+::x
+d = 2, 3, 4, 5, 6, 7, 8, 9, 10, 40 → Q1 = 4, Q3 = 9 → DI = 9 − 4 = 5.
+(A amplitude seria 38 por causa do 40; a DI continua 5.)
+::e
+IQR(d, type = 2)
+::r
+[1] 5
+::v IQR() e limites dos outliers | C:Quartis | C:Box-plot | C:Outliers (valores atípicos)
+@@ Box-plot
+::f Aulas 7 e 9 · Medidas descritivas
+::o Desenho que resume a variável em 5 números: mínimo, Q1, mediana, Q3 e máximo, e destaca os outliers.
+::q A caixa guarda os 50% do meio; o traço dentro é a mediana; os "bigodes" mostram até onde vão os valores normais; pontinhos são os atípicos.
+::w boxplot
+::i Caixa longa = muita dispersão. Mediana descentralizada na caixa = assimetria. Pontos = valores a investigar.
+::s
+Limite inferior = Q1 − 1,5 · DI
+Limite superior = Q3 + 1,5 · DI
+Bigodes: do menor ao maior valor dentro dos limites.
+::p Caixa | de Q1 a Q3 (comprimento = DI).
+::p Traço dentro | mediana.
+::p Bigodes | vão até o menor e o maior valor que NÃO são outliers.
+::p Pontos | outliers.
+::x
+d = 2, 3, 4, 5, 6, 7, 8, 9, 10, 40 → Q1 = 4, Q3 = 9, DI = 5.
+Limites: 4 − 7,5 = −3,5 e 9 + 7,5 = 16,5. O 40 está fora → outlier (ponto).
+Bigode inferior até 2; bigode superior até 10.
+::e
+boxplot(d, horizontal = TRUE)
+boxplot(peso ~ sexo, data = dados)
+::a O R desenha o box-plot com seu próprio método de quartis (dobradiças de Tukey), que pode diferir um pouco do cálculo à mão em amostras pequenas.
+::v boxplot() | C:Quartis | C:Outliers (valores atípicos) | C:Comparar grupos com box-plots
+@@ Outliers (valores atípicos)
+::f Aula 9 · Medidas descritivas
+::o Valores muito distantes do restante. Regra prática: fora do intervalo [Q1 − 1,5·DI ; Q3 + 1,5·DI].
+::q O gigante numa fila de pessoas comuns. Pode ser um erro de digitação (altura 17 m) ou um caso real e raro; descobrir qual é o seu trabalho.
+::w boxplot
+::i Primeiro investigue: erro de digitação? código de "ignorado" (99)? Ou valor real? Só remova se for erro comprovado.
+::s
+1) Calcule Q1, Q3 e DI = Q3 − Q1.
+2) Limite inferior = Q1 − 1,5 · DI; limite superior = Q3 + 1,5 · DI.
+3) Tudo que está fora dos limites é outlier.
+::x
+Q1 = 4, Q3 = 9, DI = 5 → limites −3,5 e 16,5 → o valor 40 é outlier.
+Se incluir o 40: média 9,4 e dp 11,06. Sem ele: média 6 e dp 2,74. Veja como um único valor distorce.
+::e
+q <- quantile(d, c(0.25, 0.75), type = 2)
+di <- q[2] - q[1]
+d[d < q[1] - 1.5*di | d > q[2] + 1.5*di]
+::r
+[1] 40
+::a Remover outlier só porque "atrapalha" é manipular os dados.
+::v IQR() e limites dos outliers | C:Box-plot | C:Média × Mediana: qual usar? | C:Valores ignorados (NA e o código 99)
+
+@G Duas variáveis (análise bidimensional) | #7ee07e | Como duas variáveis se relacionam? A técnica depende dos tipos: duas qualitativas (tabela cruzada), uma de cada (comparar grupos) ou duas quantitativas (dispersão). (Estatística Descritiva, Aulas 10 a 12)
+@@ Tabela cruzada
+::f Aulas 10, 11 e 12 · Análise bidimensional
+::o Tabela de dupla entrada: as categorias de uma variável nas linhas, as da outra nas colunas, e em cada célula a contagem de casos que têm aquela combinação.
+::q É o quadro de presença de uma festa com duas perguntas: quantas mulheres fumantes, quantos homens não fumantes... cada casinha responde a uma combinação.
+::w cruzada
+::i Primeiro leia as margens (quantos de cada categoria), depois compare as células. Para comparar grupos de tamanhos diferentes, use percentuais.
+::p Célula | combinação (ex.: mulher e fuma).
+::p Total da linha / da coluna | margens: contagem de cada categoria sozinha.
+::p Total geral | n.
+::x
+Sexo × fuma, 8 pessoas:
+          Fuma   Não fuma   Total
+Feminino    3        2        5
+Masculino   1        2        3
+Total       4        4        8
+::e
+tab <- table(sexo, fuma)
+addmargins(tab)
+::a Comparar contagens entre grupos de tamanhos diferentes engana: use percentuais.
+::v table() | addmargins() | tabyl() e adorn_*() (janitor) | C:Percentual por linha, coluna ou total
+@@ Percentual por linha, coluna ou total
+::f Aulas 11 e 12 · Análise bidimensional
+::o Em tabela cruzada você pode calcular percentuais de 3 formas, e cada uma responde uma pergunta diferente.
+::q Muda o "denominador": dividir pelo total da linha, da coluna ou da tabela inteira. Antes de calcular, escreva a pergunta.
+::w cruzada2
+::s
+% linha  = célula ÷ total da linha × 100
+% coluna = célula ÷ total da coluna × 100
+% total  = célula ÷ total geral × 100
+::p % da linha | cada linha soma 100%: "ENTRE os de cada linha, qual parte...?" (ex.: entre as mulheres, quantas fumam?)
+::p % da coluna | cada coluna soma 100%: "ENTRE os de cada coluna, qual parte...?" (ex.: entre os fumantes, quantos são mulheres?)
+::p % do total | tudo soma 100%: "do conjunto todo, qual parte...?"
+::x
+Mulheres que fumam: 3.  Total de mulheres: 5.  Fumantes: 4.  Total geral: 8.
+% linha:  3 ÷ 5 = 60%    (entre as mulheres, 60% fumam)
+% coluna: 3 ÷ 4 = 75%    (entre os fumantes, 75% são mulheres)
+% total:  3 ÷ 8 = 37,5%  (37,5% de TODOS são mulheres fumantes)
+::e
+round(prop.table(tab, 1) * 100, 1)   # por linha
+round(prop.table(tab, 2) * 100, 1)   # por coluna
+round(prop.table(tab) * 100, 1)      # do total
+::a Trocar linha por coluna muda completamente a conclusão. Escolha o percentual pela pergunta.
+::a Em prop.table(): 1 = linha, 2 = coluna, sem número = total.
+::v prop.table() | addmargins() | tabyl() e adorn_*() (janitor) | C:Tabela cruzada
+@@ Comparar grupos com box-plots
+::f Aulas 11 e 12 · Qualitativa × quantitativa
+::o Para ver se uma variável numérica difere entre categorias (peso por sexo), desenhe um box-plot para cada categoria na mesma escala, ou calcule medidas por grupo.
+::q Colocar os grupos lado a lado, na mesma régua, para dar para ver quem é maior, quem varia mais e quem tem valores estranhos.
+::w comparativo
+::i Se as caixas quase não se sobrepõem, os grupos tendem a ser realmente diferentes. Se se sobrepõem muito, a diferença é pequena perto da variação.
+::s
+1) Calcule média/mediana/dp por grupo (tapply).
+2) Desenhe boxplot(numerica ~ categorica).
+3) Compare: posição (mediana), dispersão (largura da caixa), forma e outliers.
+::x
+Peso por sexo: mediana F = 3,1 kg e M = 3,4 kg: M tem pesos um pouco maiores. Caixas de largura parecida: dispersão parecida.
+::e
+tapply(dados$peso, dados$sexo, median)
+boxplot(peso ~ sexo, data = dados, col = c(6, 4))
+::a Compare na MESMA escala vertical, senão o gráfico engana.
+::v boxplot() | tapply() | C:Box-plot
+@@ Gráfico de dispersão
+::f Aulas 10 e 12 · Quantitativa × quantitativa
+::o Cada observação vira um ponto (x, y). A nuvem mostra se as variáveis andam juntas (subindo ou descendo) ou se não têm relação.
+::q Cada ponto é uma pessoa no mapa "altura × peso". Se os pontos formam uma faixa subindo, quem é mais alto tende a ser mais pesado.
+::w dispersao
+::i Procure: direção (sobe/desce), força (faixa estreita ou larga), forma (reta ou curva) e pontos isolados.
+::s
+plot(x, y)   # x no eixo horizontal, y no vertical
+::x
+Salário (x) e idade (y) de 8 funcionários: pontos subindo da esquerda para a direita → relação positiva: mais idade, salário maior.
+::e
+plot(x, y, pch = 19, xlab = "x", ylab = "y")
+::a Com milhões de pontos, vira borrão: use amostra ou transparência.
+::a Associação não significa que uma causa a outra.
+::v Gráficos de dispersão (plot) | C:Correlação | cor()
+@@ Correlação
+::f Extra · complementa a Aula 10 (não aparece nos slides)
+::o Número de −1 a +1 que mede a força e a direção da relação em LINHA RETA entre duas variáveis quantitativas.
+::q +1: sobem juntas em linha reta. −1: uma sobe quando a outra desce. 0: nenhuma relação em linha reta.
+::w correlacao
+::i Regra prática: |r| ≥ 0,7 forte; entre 0,4 e 0,7 moderada; < 0,4 fraca.
+::s
+r = Σ(x − x̄)(y − ȳ) ÷ √[ Σ(x − x̄)² · Σ(y − ȳ)² ]
+::p r = +1 | reta ascendente perfeita.
+::p r = −1 | reta descendente perfeita.
+::p r ≈ 0 | sem relação linear.
+::x
+x = 1, 2, 3, 4, 5 → x̄ = 3      y = 2, 4, 5, 4, 5 → ȳ = 4
+(x − x̄) = −2, −1, 0, 1, 2      (y − ȳ) = −2, 0, 1, 0, 1
+Produtos: 4, 0, 0, 0, 2 → soma = 6
+Σ(x − x̄)² = 10      Σ(y − ȳ)² = 6
+r = 6 ÷ √(10 · 6) = 6 ÷ 7,746 = 0,775
+::e
+cor(x, y)
+::r
+[1] 0.7745967
+::a Correlação NÃO é causalidade.
+::a Só mede relação em linha reta: relação em "U" pode dar r perto de 0 mesmo sendo forte.
+::a Muito sensível a outliers.
+::a Este tema não está nos slides: é um complemento natural do gráfico de dispersão.
+::v cor() | C:Gráfico de dispersão | C:Outliers (valores atípicos)

@@ -1,0 +1,258 @@
+# Letras gregas e símbolos.
+#   @G grupo | introdução
+#   @@ LaTeX | nome | como se lê
+#   ::s o que significa   ::x exemplo do dia a dia   ::r como aparece no R   ::c conceitos relacionados (nomes exatos, separados por |)
+
+@G Letras gregas | Em geral indicam números da POPULAÇÃO (parâmetros), que quase nunca conhecemos e que tentamos estimar com a amostra.
+@@ \mu | Mi (μ) | mi
+::s A média da população inteira. É o "valor verdadeiro" que a média da amostra (x̄) tenta adivinhar. Também aparece como μ₀ ("mi zero"): o valor de referência afirmado numa hipótese.
+::x O tempo médio de entrega de TODOS os pedidos de um aplicativo no ano é μ. A média dos 200 pedidos que você analisou é x̄.
+::r mean(x) calcula x̄, a estimativa de μ
+::c Média | Parâmetro, estatística e inferência | Distribuição normal e escore z | Hipóteses nula e alternativa
+@@ \sigma | Sigma minúsculo (σ) | sigma
+::s O desvio padrão da população: o quanto os valores de todos se espalham em torno de μ. Na amostra, a letra correspondente é s.
+::x Se a altura dos adultos tem σ = 7 cm, a maioria das pessoas está a uns 7 cm (para mais ou para menos) da média.
+::r sd(x) calcula s, a estimativa de σ
+::c Variância e desvio padrão | Distribuição normal e escore z | Regra empírica (68-95-99,7)
+@@ \sigma^2 | Sigma ao quadrado (σ²) | sigma ao quadrado
+::s A variância da população. É o desvio padrão elevado ao quadrado (por isso fica em unidade "ao quadrado"). Atenção: em N(μ, σ²) o segundo número é a VARIÂNCIA, não o desvio.
+::x N(120, 25) tem variância 25 e desvio padrão √25 = 5.
+::r var(x) calcula s², a estimativa de σ²
+::c Variância e desvio padrão | Distribuição qui-quadrado e IC da variância
+@@ \Sigma | Sigma maiúsculo (Σ) | sigma maiúsculo / somatório
+::s O sinal de somatório: "some todos os termos que vêm depois". Não confunda com σ (minúsculo), que é o desvio padrão.
+::x Σx de 12, 8 e 15 é 35: o total da conta do bar.
+::r sum(x)
+::c Notação de somatório (Σ) | Média
+@@ \alpha | Alfa (α) | alfa
+::s O nível de significância de um teste: a chance que aceitamos de cometer o erro tipo I (rejeitar H0 quando ela é verdadeira). Também define a confiança do intervalo: confiança = 1 − α. Na distribuição uniforme U(α, β), α é o início do intervalo.
+::x Com α = 5%, de cada 100 testes em que H0 é verdadeira, cerca de 5 vão "dar alarme" à toa.
+::r qnorm(1 - alfa/2) dá o valor crítico bilateral
+::c Erros tipo I e II | Valor-p | Intervalo de confiança | Estatística de teste, região crítica e valor crítico
+@@ \beta | Beta (β) | beta
+::s A chance do erro tipo II: não rejeitar H0 quando ela é falsa (deixar passar um efeito que existe). 1 − β é o poder do teste. Na uniforme U(α, β), β é o fim do intervalo.
+::x Um exame que deixa de detectar 10% dos doentes tem β = 0,10 (poder de 90%).
+::c Erros tipo I e II | Variável contínua e densidade
+@@ \gamma | Gama (γ) | gama
+::s Em alguns livros, o nível de confiança de um intervalo: γ = 1 − α (por exemplo, γ = 95%).
+::x "IC de 95%" = γ = 0,95, ou seja, α = 0,05.
+::c Intervalo de confiança
+@@ \delta \;\; \Delta | Delta (δ e Δ) | delta
+::s Δ (maiúsculo) indica variação ou diferença: Δx = "quanto x mudou". δ (minúsculo) costuma indicar uma diferença ou um efeito, como a distância entre a média verdadeira e a afirmada por H0.
+::x A gasolina foi de R$ 5,80 para R$ 6,10: Δ = R$ 0,30. Um remédio que baixa a pressão em 8 mmHg tem efeito δ = 8.
+::c Erros tipo I e II | Margem de erro e tamanho da amostra
+@@ \varepsilon | Épsilon (ε) | épsilon
+::s Um erro aleatório ou uma quantidade bem pequena. Em modelos, ε é a parte que o modelo não explica ("o acaso"). Alguns livros usam ε para a margem de erro (no curso usamos E).
+::x Seu tempo de deslocamento = tempo típico do trajeto + ε (um trânsito imprevisível naquele dia).
+::c Margem de erro e tamanho da amostra
+@@ \theta \;\; \hat{\theta} | Teta (θ) | teta
+::s Um parâmetro "genérico": serve para falar de qualquer parâmetro (μ, σ, p…) de uma vez. Com chapéu, θ̂ é a estimativa dele calculada na amostra.
+::x "θ̂ estima θ" vale para "x̄ estima μ", "s estima σ" e "p̂ estima p".
+::c Parâmetro, estatística e inferência
+@@ \lambda | Lambda (λ) | lambda
+::s A taxa média de ocorrências num intervalo, na distribuição de Poisson. Na Poisson, média = variância = λ.
+::x Uma pizzaria que recebe em média 6 pedidos por hora: λ = 6.
+::r dpois(x, lambda = 6)
+::c Distribuição de Poisson
+@@ \nu | Ni (ν) | ni
+::s Usada em muitos livros para os graus de liberdade das distribuições t e qui-quadrado (no curso aparece como "gl" ou df). Cuidado: parece um "v", mas é a letra grega ni.
+::x Com n = 23 observações, ν = n − 1 = 22.
+::r qt(0.975, df = 22)
+::c Distribuição t de Student | Distribuição qui-quadrado e IC da variância
+@@ \pi | Pi (π) | pi
+::s O número 3,14159… que aparece na fórmula da curva normal. Alguns livros também usam π para a proporção da população (no curso usamos p).
+::x A densidade da normal tem um √(2π) no denominador: é ele que faz a área total dar 1.
+::r pi
+::c Distribuição normal e escore z
+@@ \rho | Rô (ρ) | rô
+::s A correlação da POPULAÇÃO. Na amostra, a correlação calculada é r, que estima ρ.
+::x Se ρ = 0,8 entre horas de estudo e nota em todos os alunos, numa turma sorteada o r deve dar algo perto de 0,8.
+::r cor(x, y) calcula r, a estimativa de ρ
+::c Correlação
+@@ \phi \;\; \Phi | Fi (φ e Φ) | fi
+::s φ(z) é a altura da curva normal padrão no ponto z; Φ(z) (maiúsculo) é a área acumulada à esquerda de z, ou seja, P(Z ≤ z). É o que a tabela da normal mostra.
+::x Φ(1,96) = 0,975: 97,5% da curva está à esquerda de 1,96.
+::r pnorm(z) = Φ(z) · dnorm(z) = φ(z)
+::c Distribuição normal e escore z | Funções d, p, q e r do R
+@@ \chi^2 | Qui-quadrado (χ²) | qui-quadrado
+::s O nome de uma distribuição (só valores positivos, torta para a direita) e da estatística de teste para a variância. χ²_E e χ²_D são os valores críticos da esquerda e da direita.
+::x Para controlar se os parafusos de uma fábrica estão todos parecidos (variância baixa), usa-se a qui-quadrado.
+::r qchisq(0.975, df = n - 1) · pchisq()
+::c Distribuição qui-quadrado e IC da variância
+@@ \Omega | Ômega (Ω) | ômega
+::s O espaço amostral: o conjunto de TODOS os resultados possíveis de um experimento aleatório.
+::x Ao lançar um dado, Ω = {1, 2, 3, 4, 5, 6}.
+::c Espaço amostral e eventos | Variável aleatória
+
+@G Letras da amostra e marcas | Letras latinas (x, s, p, n…) costumam indicar números da AMOSTRA. As marcas em cima ou embaixo das letras mudam o significado.
+@@ \bar{x} | x barra (x̄) | xis barra
+::s A média da amostra. A barra em cima de uma letra quer dizer "média de". ȳ é a média de y.
+::x Você anotou o tempo de 5 viagens de ônibus: 30, 35, 28, 40 e 32 min. x̄ = 33 min.
+::r mean(x)
+::c Média | Parâmetro, estatística e inferência
+@@ \bar{X} | X barra maiúsculo (X̄) | xis barra maiúsculo
+::s A média amostral vista como variável aleatória: antes de sortear a amostra, não sabemos quanto ela vai dar. É dela que o Teorema do Limite Central fala.
+::x Se várias turmas fizessem a mesma pesquisa, cada uma acharia um x̄ diferente. X̄ representa todos esses resultados possíveis.
+::c Teorema do Limite Central | Distribuição t de Student
+@@ \hat{p} \;\; \hat{q} | p chapéu (p̂) e q chapéu (q̂) | pê chapéu, quê chapéu
+::s p̂ é a proporção observada na amostra (estimativa de p, a proporção da população). q̂ = 1 − p̂. O "chapéu" (^) sempre quer dizer "estimativa de".
+::x 123 de 280 clientes satisfeitos: p̂ = 0,439 e q̂ = 0,561.
+::r mean(x == "sim") · prop.table(table(x))
+::c Intervalo de confiança | Margem de erro e tamanho da amostra | Estatística de teste, região crítica e valor crítico
+@@ s \;\; s^2 | s e s² | ésse, ésse ao quadrado
+::s s é o desvio padrão da amostra; s² é a variância da amostra (calculada com n − 1 no denominador). Estimam σ e σ².
+::x Idades de 10 alunos: s² = 10,17 anos² e s = 3,19 anos.
+::r sd(x) · var(x)
+::c Variância e desvio padrão | Coeficiente de variação (CV)
+@@ n \;\; N | n e N | ene, ene maiúsculo
+::s n é o tamanho da amostra (quantos dados você tem); N é o tamanho da população ou, na contagem, o total de itens disponíveis.
+::x Pesquisa com n = 2.000 eleitores num país com N = 150 milhões.
+::r length(x) · nrow(dados)
+::c População e amostra | Métodos de contagem
+@@ x_i | x índice i (xᵢ) | xis i
+::s O i-ésimo valor da lista: x₁ é o primeiro, x₂ o segundo, e assim por diante. Com parênteses, x₍ᵢ₎ é o i-ésimo valor DEPOIS de ordenar.
+::x Nas idades 3, 6, 5: x₁ = 3, x₂ = 6, x₃ = 5. Ordenando, x₍₁₎ = 3, x₍₂₎ = 5, x₍₃₎ = 6.
+::r x[i] · sort(x)[i]
+::c Notação de somatório (Σ) | Mediana
+@@ X \;\; x | X maiúsculo e x minúsculo | xis
+::s X (maiúsculo) é a variável aleatória, antes de observar; x (minúsculo) é um valor que ela assumiu. P(X = x) lê-se "a probabilidade de X valer x".
+::x X = número de gols do seu time no próximo jogo (ainda não sabemos); x = 2 foi o que aconteceu.
+::c Variável aleatória | Função de probabilidade e função acumulada
+@@ Z \;\; z | Z e z | zê
+::s Z é a normal padrão N(0, 1); z é um escore padronizado: quantos desvios padrão um valor está acima (+) ou abaixo (−) da média. z_{α/2} é o valor crítico que deixa α/2 em cada cauda.
+::x Nota 8 numa prova de média 6 e desvio 1: z = 2. Com 95%, z_{α/2} = 1,96.
+::r pnorm(z) · qnorm(0.975)
+::c Distribuição normal e escore z | Intervalo de confiança
+@@ T \;\; t | T e t | tê
+::s A distribuição t de Student e a estatística do teste da média quando σ é desconhecido. t_{α/2; n−1} é o valor crítico com n − 1 graus de liberdade.
+::x Com 22 graus de liberdade e 95%: t = 2,07 (um pouco mais que o 1,96 da normal).
+::r qt(0.975, df = n - 1) · t.test(x, mu = 37)
+::c Distribuição t de Student | Estatística de teste, região crítica e valor crítico
+@@ H_0 \;\; H_1 | H zero e H um | agá zero, agá um
+::s As hipóteses de um teste. H0 (nula) tem sempre a igualdade e representa "nada mudou"; H1 (alternativa) é o que se quer mostrar, com ≠, < ou >. Alguns livros escrevem Ha.
+::x H0: o tempo médio de espera é 10 min. H1: o tempo médio é maior que 10 min.
+::r t.test(x, mu = 10, alternative = "greater")
+::c Hipóteses nula e alternativa | Valor-p
+@@ E(X) | E de X | esperança de X
+::s O valor esperado (a média de longo prazo) de uma variável aleatória: Σ x · p(x).
+::x Numa rifa de R$ 500 com 100 números, E(prêmio) = R$ 5 por bilhete.
+::r sum(x * p)
+::c Esperança e variância de uma variável aleatória
+@@ \text{Var}(X) | Var de X | variância de X
+::s A variância de uma variável aleatória: o quanto ela se espalha em torno de E(X). A raiz é o desvio padrão.
+::x No dado honesto, Var(X) ≈ 2,92.
+::c Esperança e variância de uma variável aleatória
+@@ P(A) | P de A | probabilidade de A
+::s A probabilidade de o evento A acontecer, um número entre 0 (impossível) e 1 (certo).
+::x P(sair par num dado) = 3/6 = 0,5.
+::c Probabilidade: clássica e frequentista | Espaço amostral e eventos
+@@ f(x) \;\; F(x) | f de x e F de x | éfe de xis
+::s f(x) (ou p(x)) é a função de probabilidade/densidade: a chance de cada valor ou a altura da curva. F(x) maiúsculo é a acumulada: P(X ≤ x).
+::x F(4) na fila do banco = chance de ter no máximo 4 pessoas na sua frente.
+::c Função de probabilidade e função acumulada | Variável contínua e densidade
+@@ Q_1 \;\; Q_2 \;\; Q_3 | Quartis Q1, Q2 e Q3 | quê um, quê dois, quê três
+::s Os valores que cortam os dados ordenados em 4 partes: 25%, 50% (a mediana) e 75% abaixo.
+::x Q1 = 4 quer dizer que 25% dos dados valem 4 ou menos.
+::r quantile(x, type = 2)
+::c Quartis | Box-plot
+@@ \text{Md} \;\; \text{Mo} | Md e Mo | mediana e moda
+::s Abreviações de mediana (o valor do meio) e moda (o valor mais frequente).
+::x Salários 2, 2, 3, 4, 50 mil: Md = 3 mil e Mo = 2 mil.
+::r median(x) · names(which.max(table(x)))
+::c Mediana | Moda
+@@ \text{gl} | gl (ou df) | gê-éle, graus de liberdade
+::s Graus de liberdade: quantos valores podem variar livremente. Para a média de uma amostra, gl = n − 1. No R aparece como df.
+::x Se 3 números têm média 10 e você já sabe dois (8 e 12), o terceiro é obrigatoriamente 10: só 2 eram livres.
+::r qt(p, df = n - 1)
+::c Distribuição t de Student | Distribuição qui-quadrado e IC da variância
+@@ p_0 \;\; \mu_0 \;\; \sigma_0 | Índice zero (p₀, μ₀, σ₀) | pê zero, mi zero, sigma zero
+::s O zero embaixo indica o valor afirmado pela hipótese nula, que serve de referência no teste.
+::x H0: p = 0,5 → p₀ = 0,5.
+::c Hipóteses nula e alternativa | Estatística de teste, região crítica e valor crítico
+
+@G Operações e sinais | Sinais que aparecem nas fórmulas e na probabilidade.
+@@ \sqrt{\ } | Raiz quadrada (√) | raiz de
+::s O número que, multiplicado por ele mesmo, dá o valor de dentro. Desfaz o "ao quadrado": por isso o desvio padrão é a raiz da variância.
+::x √25 = 5, porque 5 × 5 = 25.
+::r sqrt(25)
+::c Variância e desvio padrão | Teorema do Limite Central
+@@ n! | Fatorial (!) | ene fatorial
+::s O produto de todos os inteiros de n até 1. Conta de quantas formas dá para ordenar n coisas. 0! = 1.
+::x 4 amigos na fila do cinema podem se organizar de 4! = 4 × 3 × 2 × 1 = 24 jeitos.
+::r factorial(4)
+::c Métodos de contagem | Distribuição de Poisson
+@@ \binom{n}{k} | Combinação C(n, k) | ene escolhe cá
+::s De quantos jeitos dá para escolher k itens entre n, quando a ordem não importa.
+::x Escolher 2 sabores de sorvete entre 10: C(10, 2) = 45.
+::r choose(10, 2)
+::c Métodos de contagem | Distribuições de Bernoulli e binomial
+@@ A \cup B | União (∪) | A união B
+::s A OU B (ou os dois): tudo que está em pelo menos um dos eventos.
+::x Quem toma café ∪ quem toma chá = quem toma pelo menos uma das bebidas.
+::r union(A, B)
+::c União, interseção e complementar
+@@ A \cap B | Interseção (∩) | A interseção B
+::s A E B ao mesmo tempo: só o que está nos dois eventos.
+::x Quem toma café ∩ quem toma chá = quem toma as duas bebidas.
+::r intersect(A, B)
+::c União, interseção e complementar | Eventos independentes
+@@ \overline{A} \;\; A^c | Complementar (Ā) | A barra, complementar de A
+::s "A NÃO acontece": tudo do espaço amostral que está fora de A. P(Ā) = 1 − P(A).
+::x Se a chance de chover é 30%, a de não chover é 70%.
+::r setdiff(omega, A)
+::c União, interseção e complementar
+@@ P(B \mid A) | Barra vertical (|) | B dado A
+::s "Sabendo que": a probabilidade de B quando já se sabe que A aconteceu.
+::x P(trânsito ruim | está chovendo) é maior que P(trânsito ruim).
+::c Probabilidade condicional | Teorema de Bayes
+@@ \varnothing | Conjunto vazio (∅) | vazio
+::s Um evento sem nenhum resultado. Dois eventos são disjuntos quando A ∩ B = ∅.
+::x "Sair par e ímpar no mesmo lançamento" = ∅.
+::c União, interseção e complementar
+@@ \in \;\; \subset | Pertence (∈) e está contido (⊂) | pertence a, está contido em
+::s x ∈ A: o resultado x faz parte de A. A ⊂ B: todo resultado de A também está em B.
+::x 4 ∈ {2, 4, 6}. {2, 4} ⊂ {2, 4, 6}.
+::r 4 %in% c(2, 4, 6)
+::c Espaço amostral e eventos
+@@ \sim | Til (~) | segue a distribuição
+::s "Tem a distribuição…". X ~ N(0, 1) lê-se "X segue uma normal com média 0 e variância 1". No R, o ~ aparece em fórmulas como peso ~ sexo ("peso em função do sexo").
+::x Gols por jogo ~ Poisson(1,5).
+::r boxplot(peso ~ sexo, data = dados)
+::c Distribuição normal e escore z | Distribuições de Bernoulli e binomial | Comparar grupos com box-plots
+@@ \approx | Aproximadamente igual (≈) | aproximadamente
+::s Os dois lados são quase iguais (houve arredondamento ou aproximação).
+::x √10 ≈ 3,16. Pelo TLC, X̄ ≈ normal.
+::c Teorema do Limite Central | Probabilidade: clássica e frequentista
+@@ \pm | Mais ou menos (±) | mais ou menos
+::s Indica as duas pontas de um intervalo: some e subtraia o mesmo valor.
+::x 42% ± 2 pontos = de 40% a 44%.
+::c Intervalo de confiança | Regra empírica (68-95-99,7)
+@@ \le \;\; \ge \;\; \neq | Menor ou igual (≤), maior ou igual (≥), diferente (≠) | menor ou igual, maior ou igual, diferente
+::s Comparações. ≠ aparece em H1 de teste bilateral; ≤ e ≥ aparecem em probabilidades acumuladas, como P(X ≤ x).
+::x "No máximo 2 filhos" = X ≤ 2. "Pelo menos 1" = X ≥ 1.
+::r <=  >=  !=
+::c Função de probabilidade e função acumulada | Hipóteses nula e alternativa
+@@ \Rightarrow \;\; \Leftrightarrow | Implica (⇒) e se e somente se (⇔) | então, equivale a
+::s A ⇒ B: se A vale, então B vale. A ⇔ B: as duas afirmações são equivalentes (uma vale exatamente quando a outra vale).
+::x Independentes ⇔ P(A ∩ B) = P(A) · P(B).
+::c Eventos independentes
+@@ |x| | Valor absoluto (|x|) | módulo de xis
+::s O tamanho do número sem o sinal: |−3| = 3. Usado no teste bilateral, em que tanto faz se z é positivo ou negativo.
+::x Errar a previsão por −2 °C ou +2 °C dá o mesmo erro absoluto: 2 °C.
+::r abs(-3)
+::c Valor-p
+@@ e | Número de Euler (e) | é
+::s A constante 2,71828…, que aparece na fórmula da Poisson e da normal.
+::x Na Poisson com λ = 2, a chance de zero ocorrências é e⁻² ≈ 0,135.
+::r exp(1)  ·  exp(-2)
+::c Distribuição de Poisson
+@@ \int_a^b | Integral (∫) | integral de a até b
+::s Nas variáveis contínuas, a "soma contínua" que calcula a área embaixo da curva entre a e b, que é a probabilidade.
+::x A chance de o ônibus demorar entre 5 e 10 minutos é a área da curva de 5 a 10.
+::r integrate(dnorm, -1.96, 1.96)
+::c Variável contínua e densidade
+@@ \infty | Infinito (∞) | infinito
+::s Algo que cresce sem parar. "n → ∞" quer dizer "quando o número de repetições fica cada vez maior".
+::x A frequência de caras tende a 0,5 quando n → ∞ (Lei dos Grandes Números).
+::r Inf
+::c Lei dos Grandes Números

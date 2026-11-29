@@ -1,0 +1,552 @@
+@G Probabilidade | #e76f51 | A matemática da incerteza: como medir a chance de algo acontecer, combinar eventos e atualizar probabilidades com novas informações. (Análise Estatística para Data Science, Aula 1)
+@@ Espaço amostral e eventos
+::f Análise Estatística · Aula 1
+::o Num experimento aleatório (resultado imprevisível), o espaço amostral Ω é a lista de TODOS os resultados possíveis, e um evento é qualquer pedaço dessa lista.
+::q Jogar um dado: Ω = {1, 2, 3, 4, 5, 6} é o "cardápio completo". O evento "sair par" é o prato {2, 4, 6}, escolhido de dentro do cardápio.
+::w eventos
+::p Fenômeno determinístico | sempre dá o mesmo resultado (água a 100 °C ao nível do mar ferve).
+::p Fenômeno aleatório | o resultado não é previsível (moeda, tempo de espera numa fila).
+::p Ω (ômega) | espaço amostral: conjunto de todos os resultados possíveis.
+::p Evento (A, B...) | subconjunto de Ω.
+::x
+Moeda: Ω = {K, C}.   Dado: Ω = {1, 2, 3, 4, 5, 6}.
+Dado até sair face ≥ 5 (S = sucesso, F = fracasso): Ω = {S, FS, FFS, FFFS, ...} (infinito!).
+Tempo de vida de uma lâmpada: Ω = {t > 0} (contínuo).
+Evento A: "nº par" = {2, 4, 6}.   Evento B: "nº ≥ 2" = {2, 3, 4, 5, 6}.
+::e
+omega <- 1:6
+A <- omega[omega %% 2 == 0]
+A
+B <- omega[omega >= 2]
+B
+::r
+[1] 2 4 6
+[1] 2 3 4 5 6
+::i Antes de calcular qualquer probabilidade, escreva Ω e o evento. Metade dos erros em probabilidade vem de um espaço amostral mal montado.
+::v C:Probabilidade: clássica e frequentista | C:União, interseção e complementar | expand.grid() | sample()
+@@ Probabilidade: clássica e frequentista
+::f Análise Estatística · Aula 1
+::o Duas formas de dar um número à chance de um evento: contando casos (clássica: favoráveis ÷ possíveis, se todos são igualmente prováveis) ou observando repetições (frequentista: proporção de vezes em que ocorreu).
+::q Clássica: "o dado tem 6 faces iguais, então par tem 3/6". Frequentista: "joguei 100 vezes a moeda e saíram 52 caras, então P(cara) ≈ 0,52".
+::w lgn
+::s
+Clássica:      P(A) = m / N         (m casos favoráveis, N casos possíveis igualmente prováveis)
+Frequentista:  P(A) ≈ n(A) / n      (n(A) ocorrências em n repetições, com n grande)
+Sempre:        0 ≤ P(A) ≤ 1;  P(evento impossível) = 0;  P(evento certo) = 1
+::x
+Dado honesto, B = "nº ≥ 2" = {2, 3, 4, 5, 6}: P(B) = 5/6 = 0,833.
+Basquete: 5.915 acertos em 6.679 lances: P(acerto) ≈ 5915/6679 = 0,886.
+::e
+5 / 6
+5915 / 6679
+set.seed(1)
+mean(sample(1:6, 10000, replace = TRUE) >= 2)   # simulação: perto de 0,833
+::r
+[1] 0.8333333
+[1] 0.8856116
+[1] 0.8314
+::a A definição clássica só vale se os resultados forem igualmente prováveis. Numa moeda viciada, P(cara) não é 1/2.
+::v C:Lei dos Grandes Números | Simulação: frequência relativa com mean() | C:Espaço amostral e eventos
+@@ Lei dos Grandes Números
+::f Análise Estatística · Aula 1
+::o Quando um experimento é repetido muitas vezes, a frequência relativa de um evento tende a se aproximar da sua probabilidade verdadeira.
+::q No começo a média "pula" muito; com milhares de repetições, cada novo resultado mexe quase nada nela. É por isso que cassinos e seguradoras não perdem dinheiro no longo prazo.
+::w lgn
+::x
+Primeiros lançamentos: coroa, cara, coroa, cara.
+Frequência de caras: 0/1 = 0,00 → 1/2 = 0,50 → 1/3 = 0,33 → 2/4 = 0,50.
+Depois de 1.000 lançamentos, a frequência fica perto de 0,5 (mas não precisa ser exatamente 0,5).
+::e
+set.seed(1)
+x <- sample(c(0, 1), 1000, replace = TRUE)
+round(cumsum(x)[c(1, 4, 10, 100, 1000)] / c(1, 4, 10, 100, 1000), 3)
+::r
+[1] 0.000 0.250 0.400 0.510 0.498
+::a "Falácia do jogador": depois de 5 coroas seguidas, a chance de cara continua 1/2. A moeda não "compensa"; os resultados antigos é que vão ficando diluídos.
+::v Lei dos Grandes Números (simulação) | C:Probabilidade: clássica e frequentista | C:Teorema do Limite Central
+@@ União, interseção e complementar
+::f Análise Estatística · Aula 1
+::o União (A ∪ B) = "A ou B (ou ambos)"; interseção (A ∩ B) = "A e B ao mesmo tempo"; complementar (Ā) = "não A". Eventos disjuntos não podem acontecer juntos (A ∩ B = ∅).
+::q Na sala de aula: "usa óculos OU é canhoto" junta os dois grupos (sem contar duas vezes quem é as duas coisas); "usa óculos E é canhoto" é só quem está nos dois.
+::w eventos
+::s
+P(A ∪ B) = P(A) + P(B) − P(A ∩ B)
+Disjuntos: P(A ∩ B) = 0  →  P(A ∪ B) = P(A) + P(B)
+Complementar: P(Ā) = 1 − P(A)
+::p − P(A ∩ B) | tira o que foi contado duas vezes (quem está em A e em B).
+::x
+Dado: A = par = {2, 4, 6}, C = {5, 6}. A ∩ C = {6}.
+P(A ∪ C) = 3/6 + 2/6 − 1/6 = 4/6 = 2/3   (A ∪ C = {2, 4, 5, 6}).
+B = {5}: A ∩ B = ∅ (disjuntos) → P(A ∪ B) = 3/6 + 1/6 = 2/3.
+Complementar de "nº ≥ 2": {1} → P = 1 − 5/6 = 1/6.
+::e
+A <- c(2, 4, 6); C <- c(5, 6)
+union(A, C)
+intersect(A, C)
+length(union(A, C)) / 6
+::r
+[1] 2 4 6 5
+[1] 6
+[1] 0.6666667
+::a Somar P(A) + P(B) sem descontar a interseção dá probabilidade maior que a certa (pode até passar de 1).
+::v union(), intersect() e setdiff() | C:Probabilidade condicional | C:Espaço amostral e eventos
+@@ Probabilidade condicional
+::f Análise Estatística · Aula 1
+::o P(B|A) ("B dado A") é a probabilidade de B sabendo que A já aconteceu: o espaço amostral "encolhe" para A.
+::q Chance de um aluno ser aprovado é uma coisa; chance de ser aprovado DADO que estudou todos os dias é outra. A informação nova muda a probabilidade.
+::w eventosCond
+::s P(B | A) = P(A ∩ B) / P(A)
+::x
+Dado: A = {3, 4}, B = ímpar = {1, 3, 5}. A ∩ B = {3}.
+P(A | B) = (1/6) / (3/6) = 1/3   → entre os 3 ímpares, só o 3 está em A.
+P(B | A) = (1/6) / (2/6) = 1/2   → entre {3, 4}, só o 3 é ímpar.
+::i Pense em "entre os casos em que A aconteceu, em quantos B também aconteceu?".
+::a P(A | B) e P(B | A) quase sempre são diferentes. Confundir as duas é um erro clássico (por exemplo, em exames médicos).
+::v C:Eventos independentes | C:Teorema de Bayes | Teorema de Bayes com vetores
+@@ Eventos independentes
+::f Análise Estatística · Aula 1
+::o A e B são independentes quando saber que um aconteceu não muda a probabilidade do outro: P(A ∩ B) = P(A)·P(B).
+::q Duas moedas diferentes são independentes: o resultado da primeira não "avisa" nada sobre a segunda.
+::w eventosInd
+::s
+Independentes ⇔ P(A ∩ B) = P(A) · P(B)
+            ⇔ P(B | A) = P(B)  e  P(A | B) = P(A)
+::x
+A = {1, 2, 3}, B = {3, 4}: P(A ∩ B) = 1/6 e P(A)·P(B) = 1/2 · 1/3 = 1/6 → independentes.
+C = ímpares, D = pares: P(C ∩ D) = 0, mas P(C)·P(D) = 1/4 → dependentes.
+::a Disjunto não é a mesma coisa que independente! Eventos disjuntos (com probabilidade positiva) são sempre DEPENDENTES: se um aconteceu, o outro com certeza não aconteceu.
+::v C:Probabilidade condicional | C:União, interseção e complementar
+@@ Teorema de Bayes
+::f Análise Estatística · Aula 1
+::o Fórmula para "inverter" uma probabilidade condicional: a partir de P(A|Ci) e P(Ci), calcula P(Ci|A), a probabilidade da causa depois de observar o efeito.
+::q Você sabe a chance de um exame dar positivo em quem está doente. Bayes responde a pergunta que importa: dado que deu positivo, qual a chance de estar doente?
+::w bayes
+::s
+P(Ci | A) = P(A | Ci) · P(Ci) / Σ P(A | Cj) · P(Cj)
+denominador = P(A) = probabilidade total de A
+::p P(Ci) | probabilidade a priori (antes da informação).
+::p P(A | Ci) | chance de observar A em cada caso.
+::p P(Ci | A) | probabilidade a posteriori (depois de saber que A ocorreu).
+::x
+Empresa: 25% bons, 50% médios, 25% fracos; aprovação no teste: 80%, 50%, 20%.
+P(aprovado) = 0,80·0,25 + 0,50·0,50 + 0,20·0,25 = 0,20 + 0,25 + 0,05 = 0,50
+P(fraco | aprovado) = 0,05 / 0,50 = 0,10 → só 10% dos aprovados seriam fracos.
+Urnas: P(C3 | branca) = (1 · 1/5) / (8/15) = 3/8.
+::e
+prior <- c(B = 0.25, M = 0.50, F = 0.25)
+aprov <- c(0.80, 0.50, 0.20)
+prior * aprov / sum(prior * aprov)
+::r
+  B   M   F 
+0.4 0.5 0.1 
+::i Um diagrama em árvore (primeiro os grupos, depois aprovado/reprovado) ajuda muito a organizar a conta.
+::a Esquecer a probabilidade a priori: um teste muito preciso para uma doença rara ainda gera muitos falsos positivos.
+::v Teorema de Bayes com vetores | C:Probabilidade condicional
+@@ Métodos de contagem
+::f Análise Estatística · Aula 1
+::o Técnicas para contar resultados sem listar um por um. A pergunta-chave: a ordem importa? Pode repetir?
+::q Senha (ordem importa, pode repetir), pódio de corrida (ordem importa, não repete), Mega-Sena (ordem não importa, não repete) e dominó (ordem não importa, repete).
+::w contagem
+::s
+Princípio fundamental: m maneiras e depois n maneiras → m · n maneiras
+Permutação de N itens: N!
+Ordenada sem reposição: N! / (N − n)!          → factorial(N) / factorial(N - n)
+Ordenada com reposição: N^n                    → N^n
+Não ordenada sem reposição: C(N, n)            → choose(N, n)
+Não ordenada com reposição: C(N + n − 1, n)    → choose(N + n - 1, n)
+::x
+Roteiro de 4 atrações: 4! = 24.
+Código de 4 dígitos distintos: 10·9·8·7 = 5.040.   Podendo repetir: 10^4 = 10.000.
+Mega-Sena: C(60, 6) = 50.063.860.   Dominó: C(7 + 2 − 1, 2) = C(8, 2) = 28 peças.
+::e
+factorial(4); prod(10:7); 10^4; choose(60, 6); choose(8, 2)
+::r
+[1] 24
+[1] 5040
+[1] 10000
+[1] 50063860
+[1] 28
+::a Use contagem para a definição clássica: P(ganhar na Mega-Sena com 1 aposta) = 1 / choose(60, 6).
+::v choose() | Arranjo e permutação com factorial() | log(), log10(), log2() e factorial()
+@@ Problema de Monty Hall
+::f Análise Estatística · Aula 1 (desafio)
+::o Três portas, um carro e dois bodes. Você escolhe uma; o apresentador, que sabe onde está o carro, abre outra com bode. Trocar de porta ganha com probabilidade 2/3; ficar, só 1/3.
+::q Na primeira escolha você acerta em 1/3 das vezes. Em 2/3 você escolheu um bode, e aí o apresentador é obrigado a deixar fechada exatamente a porta do carro. Trocar = apostar que você errou no começo.
+::w monty
+::x
+Você escolhe a porta 1.
+Carro na 1 → trocando perde; ficando ganha.
+Carro na 2 → apresentador abre a 3; trocando ganha.
+Carro na 3 → apresentador abre a 2; trocando ganha.
+Trocar ganha em 2 de 3 cenários.
+::e
+set.seed(42)
+carro <- sample(1:3, 10000, replace = TRUE)
+escolha <- sample(1:3, 10000, replace = TRUE)
+c(ficar = mean(escolha == carro), trocar = mean(escolha != carro))
+::r
+ ficar trocar 
+0.3454 0.6546 
+::a A intuição "sobraram 2 portas, então é 50%" falha porque o apresentador NÃO abre uma porta ao acaso: ele usa a informação de onde está o carro.
+::v sample() | C:Probabilidade condicional
+
+@G Variáveis aleatórias e distribuições | #2a9d8f | Como transformar resultados em números e descrever suas probabilidades com modelos prontos: Bernoulli, binomial, Poisson, uniforme e normal. (Análise Estatística, Aula 2)
+@@ Variável aleatória
+::f Análise Estatística · Aula 2
+::o Uma regra que associa um número a cada resultado do experimento. Discreta: valores contáveis (0, 1, 2...). Contínua: qualquer valor num intervalo.
+::q Retirar 3 peças gera resultados como BDB; a variável X "conta as defeituosas" e transforma BDB em 1. Assim dá para fazer contas com resultados que eram letras.
+::w va
+::p X, Y, Z | letras maiúsculas para a variável (antes de observar).
+::p x | letra minúscula para um valor observado.
+::p Discreta | número de filhos, de defeitos, de acertos.
+::p Contínua | peso, tempo, pressão arterial.
+::x
+P(D) = 1/3. Ω = {BBB, BBD, BDB, DBB, BDD, DBD, DDB, DDD}.
+P(BBB) = (2/3)³ = 8/27 → X = 0
+BBD, BDB, DBB: 4/27 cada → X = 1 → P(X = 1) = 12/27
+BDD, DBD, DDB: 2/27 cada → X = 2 → P(X = 2) = 6/27
+DDD: 1/27 → X = 3
+::e
+round(dbinom(0:3, size = 3, prob = 1/3) * 27)
+::r
+[1]  8 12  6  1
+::v C:Função de probabilidade e função acumulada | C:Distribuições de Bernoulli e binomial | dbinom()
+@@ Função de probabilidade e função acumulada
+::f Análise Estatística · Aula 2
+::o A função de probabilidade p(x) = P(X = x) dá a chance de cada valor (barras que somam 1). A função de distribuição acumulada F(x) = P(X ≤ x) soma tudo até x.
+::q p(x) é "quantos chegaram em cada posição"; F(x) é "quantos já chegaram até essa posição". F só sobe, em degraus, de 0 até 1.
+::w binomAcum
+::s
+p(x) = P(X = x),  com p(x) ≥ 0 e Σ p(x) = 1
+F(x) = P(X ≤ x) = soma de p(t) para t ≤ x
+::x
+Peças: p(0) = 8/27, p(1) = 12/27, p(2) = 6/27, p(3) = 1/27.
+F(−1) = 0 · F(0) = 8/27 · F(0,5) = 8/27 · F(1) = 20/27 · F(2) = 26/27 · F(3) = F(10) = 1.
+::e
+cumsum(dbinom(0:3, 3, 1/3)) * 27
+pbinom(1, 3, 1/3)      # F(1) = 20/27
+::r
+[1]  8 20 26 27
+[1] 0.7407407
+::i No R, as funções que começam com d dão p(x) e as que começam com p dão F(x).
+::v pbinom() | dbinom() | C:Variável aleatória | C:Funções d, p, q e r do R
+@@ Esperança e variância de uma variável aleatória
+::f Análise Estatística · Aula 2
+::o A esperança E(X) é a média "de longo prazo" da variável (soma de valor × probabilidade). A variância mede o quanto os valores se espalham em torno dela.
+::q Seguradora: em 97% dos carros ganha R$ 1.000, em 3% perde R$ 29.000. Em média, por carro: 0,97 × 1.000 − 0,03 × 29.000 = R$ 100.
+::w esperanca
+::s
+E(X) = Σ x · p(x)
+Var(X) = Σ (x − E(X))² · p(x) = E(X²) − [E(X)]²
+desvio padrão = √Var(X)
+::x
+Dado honesto: E(X) = (1 + 2 + 3 + 4 + 5 + 6) / 6 = 3,5
+Var(X) = [(−2,5)² + (−1,5)² + (−0,5)² + 0,5² + 1,5² + 2,5²] / 6 = 17,5 / 6 ≈ 2,92
+::e
+x <- 1:6; p <- rep(1/6, 6)
+sum(x * p)
+sum((x - sum(x * p))^2 * p)
+::r
+[1] 3.5
+[1] 2.916667
+::a A esperança não precisa ser um valor possível (ninguém tira 3,5 num dado).
+::v Esperança e variância de uma v.a. discreta | C:Variável aleatória
+@@ Distribuições de Bernoulli e binomial
+::f Análise Estatística · Aula 2
+::o Bernoulli: um único ensaio com dois resultados (sucesso = 1, fracasso = 0). Binomial: conta os sucessos em n ensaios de Bernoulli independentes, todos com a mesma probabilidade p.
+::q Bernoulli é jogar uma moeda uma vez. Binomial é jogar a moeda n vezes e contar as caras. Serve para "quantos de n" (aprovados, defeituosos, curados...).
+::w binom
+::s
+Bernoulli X ~ b(1, p):  P(X = x) = p^x (1 − p)^(1 − x),  x ∈ {0, 1};  E = p,  Var = p(1 − p)
+Binomial X ~ b(n, p):   P(X = x) = C(n, x) p^x (1 − p)^(n − x);  E = np,  Var = np(1 − p)
+::p C(n, x) | de quantas maneiras os x sucessos podem se distribuir entre os n ensaios.
+::x
+Comprimidos: 8 de 10 dentro da especificação → p = 0,8; 5 verificações com reposição → X ~ b(5; 0,8).
+P(X = 3) = C(5, 3) · 0,8³ · 0,2² = 10 · 0,512 · 0,04 = 0,2048.
+E(X) = 5 · 0,8 = 4;  Var(X) = 5 · 0,8 · 0,2 = 0,8.
+::e
+dbinom(3, size = 5, prob = 0.8)
+::r
+[1] 0.2048
+::a Requisitos: número fixo de tentativas, independentes, só dois resultados e p constante. Sorteio SEM reposição numa população pequena não é binomial (é hipergeométrica).
+::v dbinom() | pbinom() | rbinom() | C:Função de probabilidade e função acumulada
+@@ Distribuição de Poisson
+::f Análise Estatística · Aula 2
+::o Modela a CONTAGEM de ocorrências de um evento num intervalo (de tempo, área, volume), quando elas acontecem a uma taxa média λ. É o limite da binomial com n grande e p pequeno.
+::q Defeitos por m² de tecido, chamadas por hora numa central, pacientes por dia num pronto-socorro: você sabe a média, e quer a chance de um número específico.
+::w poisson
+::s
+X ~ P(λ):  P(X = x) = e^(−λ) λ^x / x!,  x = 0, 1, 2, ...
+E(X) = Var(X) = λ
+::x
+Tecido com 2 defeitos/m² em média: X ~ P(2).
+P(X = 4) = e^(−2) · 2⁴ / 4! = 0,135 · 16 / 24 = 0,09.
+P(X ≥ 2) = 1 − [P(0) + P(1)] = 1 − (0,135 + 0,271) = 0,594.
+::e
+dpois(4, 2)
+1 - ppois(1, 2)
+::r
+[1] 0.09022352
+[1] 0.5939942
+::a A taxa tem que estar na unidade da pergunta: 2 defeitos por m² viram λ = 6 para 3 m².
+::v dpois() e ppois() | qpois() e rpois() | C:Distribuições de Bernoulli e binomial
+@@ Variável contínua e densidade
+::f Análise Estatística · Aula 2
+::o Numa variável contínua, a probabilidade de um intervalo é a ÁREA sob a curva de densidade f(x). A área total é 1 e a probabilidade de um valor exato é 0.
+::q Pense numa mangueira de 2 metros: a chance de cortar exatamente no milímetro 1.500,000... é zero, mas a chance de cortar entre 1,5 m e 2 m é 25%. Só intervalos têm probabilidade.
+::w uniforme
+::s
+P(a ≤ X ≤ b) = área sob f(x) entre a e b
+Uniforme U(α, β): f(x) = 1 / (β − α) em [α, β]
+P(a ≤ X ≤ b) = (b − a) / (β − α);  E(X) = (α + β)/2;  Var(X) = (β − α)²/12
+::x
+Aula com duração U(50, 52) minutos: altura da densidade = 1/2.
+P(aula > 51,5 min) = (52 − 51,5) × 0,5 = 0,25.
+::e
+1 - punif(51.5, min = 50, max = 52)
+dunif(51.5, 50, 52)     # altura, não probabilidade
+::r
+[1] 0.25
+[1] 0.5
+::a Em variáveis contínuas, P(X > 51,5) = P(X ≥ 51,5): incluir ou não a ponta não muda nada.
+::v dunif(), punif() e qunif() | C:Distribuição normal e escore z
+@@ Distribuição normal e escore z
+::f Análise Estatística · Aula 2
+::o A curva em sino, simétrica em torno da média μ (média = mediana = moda), com espalhamento dado por σ. Toda normal vira a normal padrão N(0, 1) pela padronização Z = (X − μ)/σ.
+::q O escore z diz "quantos desvios padrão acima (ou abaixo) da média" um valor está. QI 130 com média 100 e σ = 15 é z = 2: bem acima da média.
+::w normal
+::s
+X ~ N(μ, σ²)
+Z = (X − μ) / σ ~ N(0, 1)
+P(a ≤ X ≤ b) = P((a − μ)/σ ≤ Z ≤ (b − μ)/σ) = pnorm(b, μ, σ) − pnorm(a, μ, σ)
+::x
+X ~ N(3, 16) (σ = 4): P(2 ≤ X ≤ 5) = P(−0,25 ≤ Z ≤ 0,5) = 0,6915 − 0,4013 = 0,2902.
+PAS ~ N(120, 25) (σ = 5): P(X ≤ 129) = P(Z ≤ 1,8) = 0,9641.
+QI ~ N(100, 15²): 68,26% entre 85 e 115; 95,44% entre 70 e 130.
+::e
+pnorm(5, 3, 4) - pnorm(2, 3, 4)
+pnorm(129, 120, 5)
+pnorm(115, 100, 15) - pnorm(85, 100, 15)
+::r
+[1] 0.2901688
+[1] 0.9640697
+[1] 0.6826895
+::a A notação N(μ, σ²) usa a VARIÂNCIA, mas o R usa o DESVIO PADRÃO: N(3, 16) → pnorm(..., mean = 3, sd = 4).
+::v pnorm() | qnorm() | Padronização: escore z | C:Regra empírica (68-95-99,7) | C:Funções d, p, q e r do R
+@@ Funções d, p, q e r do R
+::f Análise Estatística · Aula 2 · Atividade 4
+::o Para cada distribuição, o R tem 4 funções com o mesmo padrão de nome: d (probabilidade/densidade), p (acumulada), q (quantil) e r (sorteio).
+::q d = "qual a altura/chance neste ponto?", p = "qual a área até aqui?", q = "até onde preciso ir para juntar essa área?", r = "me dê valores sorteados".
+::w dpqr
+::s
+d<dist>(x, ...)   P(X = x) ou densidade f(x)      dbinom, dpois, dunif, dnorm, dt, dchisq
+p<dist>(q, ...)   P(X ≤ q)                         pbinom, ppois, punif, pnorm, pt, pchisq
+q<dist>(p, ...)   valor com área p à esquerda      qbinom, qpois, qunif, qnorm, qt, qchisq
+r<dist>(n, ...)   n valores sorteados              rbinom, rpois, runif, rnorm, rt, rchisq
+::e
+dnorm(0); pnorm(1.96); qnorm(0.975); set.seed(1); rnorm(3)
+::r
+[1] 0.3989423
+[1] 0.9750021
+[1] 1.959964
+[1] -0.6264538  0.1836433 -0.8356286
+::i p e q são inversas: qnorm(pnorm(1.5)) devolve 1,5.
+::v dbinom() | pnorm() | qnorm() | runif(), rnorm() e set.seed()
+
+@G Inferência estatística | #9d4edd | Usar uma amostra para tirar conclusões sobre a população: distribuições amostrais, intervalos de confiança e testes de hipóteses. (Análise Estatística, Aulas 3 e 4)
+@@ Parâmetro, estatística e inferência
+::f Análise Estatística · Aula 3
+::o Parâmetro é um número que descreve a população (μ, σ, p), quase sempre desconhecido. Estatística é o número calculado na amostra (x̄, s, p̂). Inferência é usar a estatística para estimar e testar o parâmetro.
+::q O parâmetro é o "gabarito" que ninguém viu. A estatística é a sua resposta, feita com uma amostra. A inferência diz o quanto você pode confiar nela.
+::w amostra
+::p População / censo | todos os elementos / dados de todos eles.
+::p Amostra / amostragem | parte da população / processo de escolher essa parte.
+::p Estimativa pontual | um único número (x̄ = 20,8 anos).
+::p Estimativa intervalar | uma faixa com nível de confiança (IC).
+::x
+Idades de 10 alunos: 20, 18, 21, 18, 19, 27, 25, 18, 19, 23.
+x̄ = 208/10 = 20,8 anos · s² = 91,6/9 = 10,17 anos² · s = 3,19 anos · amplitude w = 27 − 18 = 9.
+São estatísticas: estimam μ e σ da população de alunos.
+::e
+x <- c(20, 18, 21, 18, 19, 27, 25, 18, 19, 23)
+c(media = mean(x), var = var(x), dp = sd(x), amplitude = max(x) - min(x))
+::r
+    media       var        dp amplitude 
+20.800000 10.177778  3.190263  9.000000 
+::a A base SINASC tem todos os nascimentos do ano: é praticamente a POPULAÇÃO. Por isso, na Atividade 9, o professor tira uma amostra de 200 para treinar e depois compara com o valor populacional.
+::v C:População e amostra | C:Teorema do Limite Central | sample()
+@@ Teorema do Limite Central
+::f Análise Estatística · Aula 3 · Atividade 6
+::o Para amostras grandes, a média amostral X̄ tem distribuição aproximadamente normal, com média μ e variância σ²/n, qualquer que seja o formato da população.
+::q Uma pessoa sozinha pode ter qualquer altura; a média de 30 pessoas sorteadas quase sempre fica perto da média geral. E se você repetir o sorteio mil vezes, essas médias formam um sino.
+::w tlc
+::s
+X̄ ≈ N(μ, σ²/n)  para n grande (regra prática: n ≥ 30)
+Z = (X̄ − μ) / (σ / √n) ≈ N(0, 1)
+Proporção: p̂ ≈ N(p, p(1 − p)/n)
+σ desconhecido: T = (X̄ − μ) / (s / √n) ~ t com n − 1 gl
+::p σ / √n | erro padrão da média: diminui quando n aumenta.
+::x
+Poisson com λ = 10 e amostras de n = 30: as médias seguem aproximadamente N(10, 10/30), ou seja, desvio √10/√30 ≈ 0,577.
+Se a população já é normal, X̄ é exatamente normal para qualquer n.
+::e
+set.seed(12345)
+medias <- replicate(1000, mean(rpois(30, 10)))
+round(c(media = mean(medias), dp = sd(medias)), 3)
+::r
+ media     dp 
+10.031  0.558 
+::a O TLC fala da distribuição da MÉDIA, não dos dados: os dados continuam com o formato que tinham.
+::v Simulação do Teorema do Limite Central | C:Intervalo de confiança | C:Distribuição t de Student
+@@ Distribuição t de Student
+::f Análise Estatística · Aulas 3 e 4
+::o Distribuição parecida com a normal, porém com caudas mais pesadas, usada quando trocamos σ (desconhecido) por s. Tem n − 1 graus de liberdade e se aproxima da normal quando n cresce.
+::q Como s é só uma estimativa de σ, há uma incerteza a mais. A t "paga" por isso deixando as caudas mais gordas: os valores críticos ficam maiores que 1,96.
+::w tdist
+::s
+T = (X̄ − μ) / (s / √n) ~ t(n − 1)
+valor crítico: t_(α/2) = qt(1 − α/2, df = n − 1)
+::x
+n = 23 → 22 gl: t_(0,025) = 2,07 (contra 1,96 da normal).
+n = 13 → 12 gl: valor crítico unilateral com α = 5%: 1,782.
+::e
+qt(0.975, df = c(5, 22, 100))
+::r
+[1] 2.570582 2.073873 1.983972
+::v qt() e pt() | t.test() | IC para a média (z e t) | C:Teorema do Limite Central
+@@ Intervalo de confiança
+::f Análise Estatística · Aula 3
+::o Uma faixa de valores, calculada com a amostra, que deve conter o parâmetro. O nível de confiança (90%, 95%, 99%) é a proporção de intervalos que acertam o parâmetro quando o processo é repetido muitas vezes.
+::q Em vez de "chutar" um número (estimativa pontual), você joga uma rede (o intervalo). 95% de confiança quer dizer que essa rede, lançada muitas vezes, pega o peixe em 95% delas.
+::w icsim
+::s
+Proporção (Wald):          p̂ ± z_(α/2) · √(p̂ q̂ / n)
+Média (σ conhecido):       x̄ ± z_(α/2) · σ / √n
+Média (σ desconhecido):    x̄ ± t_(α/2; n−1) · s / √n
+z_(α/2): 90% → 1,645 · 95% → 1,96 · 99% → 2,575
+::x
+Satisfação: n = 280, p̂ = 123/280 = 0,439 → E = 1,96·√(0,439·0,561/280) = 0,058 → IC: 0,381 a 0,497.
+Pulsação: x̄ = 76,3, σ = 12,5, n = 40 → E = 1,96·12,5/√40 = 3,87 → IC: 72,43 a 80,17.
+Idades (σ desconhecido): x̄ = 46,96, s = 7,22, n = 23 → E = 2,07·7,22/√23 = 3,12 → IC: 43,83 a 50,08.
+::e
+idades <- c(34, 37, 37, 38, 41, 42, 43, 44, 44, 45, 45, 45, 46, 48, 49,
+            53, 53, 54, 54, 55, 56, 57, 60)
+round(t.test(idades)$conf.int, 2)
+::r
+[1] 43.83 50.08
+attr(,"conf.level")
+[1] 0.95
+::a Errado: "há 95% de probabilidade de μ estar entre 43,83 e 50,08". Depois de calculado, o intervalo contém μ ou não. O 95% se refere ao método.
+::v IC para a proporção (fórmula de Wald) | IC para a média (z e t) | prop.test() | t.test() | C:Margem de erro e tamanho da amostra
+@@ Margem de erro e tamanho da amostra
+::f Análise Estatística · Aula 3
+::o Erro amostral é a diferença entre a estimativa e o parâmetro. A margem de erro E é o "±" do intervalo: depende da confiança (z), da variabilidade e do tamanho da amostra (√n no denominador).
+::q Pesquisa eleitoral com "margem de 2 pontos" e candidato com 20%: o valor na população deve estar entre 18% e 22% (com 95% de confiança).
+::w margem
+::s
+Proporção: E = z_(α/2) · √(p̂ (1 − p̂) / n)
+Tamanho para uma margem E (pior caso p = 0,5): n = z² · 0,25 / E²
+::x
+n = 280, p̂ = 0,439, 95%: E = 1,96·√(0,439·0,561/280) = 0,058 (5,8 pontos).
+Para E = 2 pontos com 95%: n = 1,96² · 0,25 / 0,02² ≈ 2.401 entrevistas.
+::e
+1.96 * sqrt(0.439 * 0.561 / 280)
+ceiling(1.96^2 * 0.25 / 0.02^2)
+::r
+[1] 0.05812872
+[1] 2401
+::a Dobrar a amostra NÃO corta a margem pela metade: reduz por √2. Para cortar pela metade, é preciso quadruplicar n.
+::v IC para a proporção (fórmula de Wald) | C:Intervalo de confiança
+@@ Distribuição qui-quadrado e IC da variância
+::f Análise Estatística · Aulas 3 e 4
+::o A estatística (n − 1)s²/σ² segue uma qui-quadrado com n − 1 graus de liberdade (se a população for normal). Ela é assimétrica e só positiva, por isso o IC da variância usa dois valores críticos diferentes.
+::q Variância nunca é negativa; a qui-quadrado também não. O intervalo fica "torto": mais comprido para o lado dos valores grandes.
+::w chi
+::s
+IC para σ²:  ( (n − 1)s² / χ²_D ;  (n − 1)s² / χ²_E )
+χ²_E = qchisq(α/2, n − 1)     χ²_D = qchisq(1 − α/2, n − 1)
+IC para σ: raiz dos dois limites
+Teste: χ² = (n − 1)s² / σ0²
+::x
+Pulsação: n = 22, s² = 98,398 → χ²_E = 10,283 e χ²_D = 35,479.
+IC σ²: 21·98,398/35,479 = 58,24 a 21·98,398/10,283 = 200,95.   IC σ: 7,63 a 14,18.
+::e
+qchisq(c(0.025, 0.975), df = 21)
+::r
+[1] 10.28290 35.47888
+::a Exige população normal mesmo com amostra grande (o TLC não socorre aqui).
+::v qchisq() e pchisq() | IC para a variância (qui-quadrado) | sigma.test() (TeachingDemos)
+@@ Hipóteses nula e alternativa
+::f Análise Estatística · Aula 4
+::o Hipótese é uma afirmação sobre um parâmetro. H0 (nula) diz que o parâmetro é IGUAL a um valor; H1 (alternativa) diz que ele é menor, maior ou diferente. O teste supõe H0 verdadeira e verifica se os dados a contradizem.
+::q É como um julgamento: H0 é "inocente até que se prove o contrário". Só rejeitamos H0 se as evidências (dados) forem fortes o bastante.
+::w hipoteses
+::s
+1. Escreva a afirmação em símbolos (p > 0,5).
+2. Escreva o que vale se ela for falsa (p ≤ 0,5).
+3. H1 = a expressão SEM igualdade (<, > ou ≠). H0 = "parâmetro = valor".
+H1 com ≠ → bilateral · com < → unilateral à esquerda · com > → unilateral à direita
+::x
+"A maioria consegue emprego por amigos": H0: p = 0,5 vs H1: p > 0,5 (unilateral à direita).
+"Peso médio é no máximo 195 lb": H0: μ = 195 vs H1: μ > 195.
+"Temperatura média não é 37 °C": H0: μ = 37 vs H1: μ ≠ 37 (bilateral).
+::a "Não rejeitar H0" não é o mesmo que "provar H0": pode faltar evidência (amostra pequena, por exemplo).
+::v C:Estatística de teste, região crítica e valor crítico | C:Valor-p | Teste de hipóteses à mão (estatística e valor-p)
+@@ Estatística de teste, região crítica e valor crítico
+::f Análise Estatística · Aula 4
+::o A estatística de teste (z, t ou χ²) mede o quão longe a amostra está de H0. A região crítica é o conjunto de valores dessa estatística que levam a rejeitar H0; o valor crítico é a fronteira dela, definida pelo nível de significância α.
+::q α é o tamanho da "zona de rejeição" que você aceita: com α = 5%, você só rejeita H0 se o resultado estiver entre os 5% mais extremos que H0 permitiria.
+::w regiao
+::s
+proporção:  z = (p̂ − p0) / √(p0 q0 / n)
+média:      t = (x̄ − μ0) / (s / √n),  gl = n − 1
+variância:  χ² = (n − 1)s² / σ0²,      gl = n − 1
+Rejeite H0 se a estatística cair na região crítica.
+::x
+Trabalhadores: z = (0,61 − 0,5)/√(0,25/703) = 5,83; unilateral à direita com α = 5%: valor crítico 1,645. Como 5,83 > 1,645, rejeitamos H0.
+Balas M&M: t = 0,626 < 1,782 (t com 12 gl) → não rejeitamos H0.
+Latas: χ² = 13,45 > 13,091 (cauda esquerda, 23 gl) → não rejeitamos H0.
+::e
+qnorm(0.95); qt(0.95, 12); qchisq(0.05, 23)
+::r
+[1] 1.644854
+[1] 1.782288
+[1] 13.09051
+::v Teste de hipóteses à mão (estatística e valor-p) | qnorm() | C:Valor-p | C:Hipóteses nula e alternativa
+@@ Valor-p
+::f Análise Estatística · Aula 4
+::o Probabilidade de obter um resultado tão ou mais extremo que o observado, SUPONDO H0 verdadeira. Valor-p pequeno (≤ α) indica que os dados são raros sob H0, então rejeitamos H0.
+::q Se a moeda fosse honesta (H0), qual a chance de sair 9 caras ou mais em 10? Se essa chance é minúscula, você desconfia da moeda.
+::w valorp
+::s
+unilateral à direita:  valor-p = P(Z ≥ z) = 1 − pnorm(z)
+unilateral à esquerda: valor-p = P(Z ≤ z) = pnorm(z)
+bilateral:             valor-p = 2 · (1 − pnorm(|z|))
+Decisão: valor-p ≤ α → rejeita H0;  valor-p > α → não rejeita H0
+::x
+Trabalhadores: z = 5,83 → valor-p < 0,0001 → rejeita H0.
+Balas M&M: P(t12 > 0,626) = 0,272 → não rejeita.
+Latas: P(χ²23 < 13,45) = 0,058 → não rejeita (por pouco!).
+::e
+1 - pnorm(5.83); 1 - pt(0.626, 12); pchisq(13.45, 23)
+::r
+[1] 2.771369e-09
+[1] 0.2715193
+[1] 0.05845285
+::a O valor-p NÃO é a probabilidade de H0 ser verdadeira. É a probabilidade dos dados (ou mais extremos) caso H0 fosse verdadeira.
+::v pnorm() | prop.test() | t.test() | $conf.int, $p.value e $estimate | C:Estatística de teste, região crítica e valor crítico
+@@ Erros tipo I e II
+::f Análise Estatística · Aula 4
+::o Erro tipo I: rejeitar H0 quando ela é verdadeira (probabilidade α). Erro tipo II: não rejeitar H0 quando ela é falsa (probabilidade β). Diminuir um tende a aumentar o outro.
+::q Alarme de incêndio: tipo I é o alarme tocar sem fogo (falso alarme); tipo II é haver fogo e o alarme ficar quieto. Um alarme muito sensível dispara à toa; um pouco sensível deixa passar incêndio.
+::w erros
+::s
+                 H0 verdadeira        H0 falsa
+Rejeita H0       Erro tipo I (α)      Decisão correta (poder = 1 − β)
+Não rejeita H0   Decisão correta      Erro tipo II (β)
+::x
+Remédio: H0 = "não é eficaz".
+Tipo I: concluir que é eficaz quando não é.
+Tipo II: concluir que não é eficaz quando, na verdade, é.
+::a Escolha α pensando nas consequências: se o erro tipo I for grave (aprovar remédio inútil), use α menor (1%).
+::v C:Valor-p | C:Hipóteses nula e alternativa

@@ -1,2 +1,74 @@
 # dados-estatistica
+
 Conceitos, comandos e exercícios das aulas de Análise de Dados e Estatística da Pós da UFG.
+
+Plataforma de estudo com:
+
+- **💡 Conceitos** (55): ideia em uma frase, analogia, exemplo do dia a dia, figura interativa, fórmula peça por peça, exemplo resolvido, código R que roda no navegador, interpretação e cuidados.
+- **Σ Fórmulas** (78): cada fórmula em LaTeX com as partes coloridas e explicadas (como se lê, o que significa, valor no exemplo).
+- **α Letras e símbolos** (53): μ, σ, α, β, Δ, Σ, x̄, p̂… com leitura, significado, exemplo e onde aparecem.
+- **📘 Comandos** R e SQL (259), **🧩 Como fazer…** (117 problemas resolvidos) e **📖 Glossário** (61 termos).
+- **🏋️ Exercícios** (777) e **🏆 Desafios** (8) com R ([webR](https://docs.r-wasm.org/webr/)) e SQL ([sql.js](https://sql.js.org)) rodando no navegador, com correção automática.
+- **📈 Progresso** salvo no navegador e, com login Google opcional, no banco Neon.
+
+Feito com [Next.js](https://nextjs.org) e publicado na [Vercel](https://vercel.com).
+
+## Onde fica cada coisa
+
+| Pasta | O quê |
+|---|---|
+| `scripts/fontes/` | **O conteúdo** em arquivos de texto (é aqui que se edita). |
+| `scripts/gerar_conteudo.py` | Converte `scripts/fontes` nos JSON de `content/` e no índice de busca `public/busca.json`. |
+| `content/` | Conteúdo pronto em JSON (gerado: não edite à mão). |
+| `app/` | As páginas do site. |
+| `components/` | Peças da interface (menu, busca, fórmulas, exercícios…). |
+| `lib/widgets.js` | As figuras interativas dos conceitos (SVG + JavaScript). |
+| `lib/motor.ts` | Os motores que rodam R e SQL no navegador. |
+
+### Formato dos arquivos de conteúdo
+
+```
+@G Nome do grupo | #cor | introdução
+@@ Nome do item
+::o o que é, em uma frase
+::q analogia / quando usar
+::s
+fórmula ou molde (várias linhas)
+::p peça | explicação
+::e
+código de exemplo
+::r
+saída esperada
+::a cuidado ou erro comum
+::v veja também | C:Nome de um conceito
+```
+
+Fórmulas e exemplos do dia a dia ficam em `scripts/fontes/extras_conceitos.txt`; os símbolos em `scripts/fontes/simbolos.txt` (o formato está explicado no topo de cada arquivo).
+
+Depois de editar, rode:
+
+```bash
+python3 scripts/gerar_conteudo.py   # ou: npm run conteudo
+```
+
+## Rodar no computador
+
+```bash
+npm install
+npm run dev     # abre em http://localhost:3000
+```
+
+## Banco de dados e login (opcional)
+
+O site funciona sem nada configurado. Para ativar o login com Google e salvar o progresso no banco:
+
+1. No painel do Neon (ou em Vercel → Storage → seu banco → Open in Neon), ative o **Auth** e permita o login com **Google**.
+2. Na Vercel, em **Settings → Environment Variables**, confira/adicione:
+   - `DATABASE_URL`: já criada pela integração Neon.
+   - `NEON_AUTH_BASE_URL`: a "Auth URL" mostrada no Neon (Auth → Configuration).
+   - `NEON_AUTH_COOKIE_SECRET`: um texto aleatório com pelo menos 32 caracteres.
+3. Faça um novo deploy. A tabela `progresso` é criada sozinha no primeiro login.
+
+## Licença
+
+GPL-3.0. Conteúdo escrito para estudo a partir das aulas da Pós em Análise de Dados (UFG).
