@@ -1,6 +1,7 @@
 // Fórmula em LaTeX com as partes coloridas e explicadas uma a uma (renderizada no servidor).
 import katex from 'katex';
 import type { Formula as F } from '@/lib/conteudo';
+import { Historinha } from './Cena';
 
 const opts = (display: boolean) => ({ displayMode: display, throwOnError: false, strict: false as const, output: 'html' as const, trust: (c: any) => c.command === '\\htmlClass' });
 export function tex(t: string, display = false) {
@@ -18,6 +19,7 @@ export default function Formula({ f, id }: { f: F; id?: string }) {
     <div className="fbox" id={id}>
       {f.t && <h4>{f.t}</h4>}
       <div className="ftex" dangerouslySetInnerHTML={{ __html: tex(marcar(f.tex), true) }} />
+      {f.pic && f.pic.length > 0 && <Historinha q={f.pic} titulo="🎨 A fórmula em desenhos" />}
       {f.parts.length > 0 && (
         <div className="fparts">
           {f.parts.map((p) => (

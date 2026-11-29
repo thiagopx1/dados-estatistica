@@ -10,7 +10,7 @@ export default function ExIndice({ grupos }: { grupos: GrpIdx[] }) {
   const { st } = useProgresso();
   const [lang, setLang] = useState<'r' | 'sql'>('r');
   useEffect(() => { const p = new URLSearchParams(location.search).get('lang'); if (p === 'r' || p === 'sql') setLang(p); }, []);
-  const troca = (l: 'r' | 'sql') => { setLang(l); const u = new URL(location.href); u.searchParams.set('lang', l); history.replaceState(null, '', u); };
+  const troca = (l: 'r' | 'sql') => { setLang(l); const u = new URL(location.href); u.searchParams.set('lang', l); history.replaceState(null, '', u); window.dispatchEvent(new CustomEvent('troca-lang', { detail: l })); };
   const conta = (ids: string[]) => ids.filter((i) => st.done[i]).length;
   const gs = grupos.filter((g) => g.lang === lang);
   const tot = gs.flatMap((g) => g.cmds.flatMap((c) => c.ids));

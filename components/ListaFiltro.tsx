@@ -13,7 +13,7 @@ export default function ListaFiltro({ grupos, tipo }: { grupos: GrupoL[]; tipo: 
     const p = new URLSearchParams(window.location.search).get('lang');
     if (p === 'sql' || p === 'r') setLang(p);
   }, []);
-  const troca = (l: 'r' | 'sql') => { setLang(l); const u = new URL(window.location.href); u.searchParams.set('lang', l); history.replaceState(null, '', u); };
+  const troca = (l: 'r' | 'sql') => { setLang(l); const u = new URL(window.location.href); u.searchParams.set('lang', l); history.replaceState(null, '', u); window.dispatchEvent(new CustomEvent('troca-lang', { detail: l })); };
   const v = norm(q.trim());
   const gs = useMemo(() => grupos.filter((g) => g.lang === lang).map((g) => ({ ...g, items: g.items.filter((e) => !v || v.split(/\s+/).every((w) => e.busca.includes(w))) })).filter((g) => g.items.length), [grupos, lang, v]);
   return (

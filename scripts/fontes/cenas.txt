@@ -1,0 +1,1760 @@
+# Animações "No dia a dia" de cada conceito.
+# Palco: x de 0 a 100 (esquerda→direita), y de 0 a 100 (cima→baixo). Objetos são posicionados pelo centro.
+#   @@ nome exato do conceito
+#   ::cena título
+#   + id 🍕 [tamanho] ["rótulo"]      objeto (emoji/desenho); tamanho em % da largura (padrão 6)
+#   + id1..5 🍕 3                      cria id1, id2, ..., id5
+#   + id "texto" [tamanho] [#cor]      texto
+#   + id bar #cor [largura]            barra (cresce de baixo para cima a partir de y; altura com h=)
+#   + id box #cor largura altura       região tracejada
+#   > legenda do passo
+#   alvo x y [s=escala] [o=opacidade] [l="rótulo"|l=-] [h=altura] [w=largura] [c=#cor] [r=giro] [a=pulse|shake|bounce|spin|glow|pop|-]
+#   alvo1..5 row x y dx  |  col x y dy  |  at x y  |  grid x y dx dy colunas
+
+@@ Média
+::cena Juntar tudo e repartir igualmente
++ k1 🧒 8 "3"
++ k2 👧 8 "6"
++ k3 👦 8 "5"
++ k4 👩 8 "7"
++ k5 🧑 8 "9"
++ s1..30 🍕 3.4
++ res "x̄ = 30 ÷ 5 = 6" 4 #ffd166
+> Cinco amigos têm fatias de pizza: 3, 6, 5, 7 e 9. Uns têm muito, outros pouco.
+k1..5 row 14 84 18
+s1..3 col 14 66 -7
+s4..9 col 32 66 -7
+s10..14 col 50 66 -7
+s15..21 col 68 66 -7
+s22..30 col 86 66 -7
+> Eles juntam todas as fatias no meio da mesa: são 30 fatias. Isso é a soma, Σx = 30.
+s1..30 grid 27 18 5.2 11 10
+k1..5 l=-
+> Agora repartem igualmente entre os 5 amigos (n = 5)...
+s1..6 col 14 66 -7
+s7..12 col 32 66 -7
+s13..18 col 50 66 -7
+s19..24 col 68 66 -7
+s25..30 col 86 66 -7
+> ...e cada um fica com 6 fatias. A média é 6: "se todos tivessem o mesmo tanto, quanto seria?"
+k1..5 l="6" a=bounce
+res 50 9 a=pop
+
+@@ População e amostra
+::cena A colherada de sopa
++ pot 🍲 20
++ tp "POPULAÇÃO: a panela inteira" 2.6 #4aa3ff
++ mix 🌀 9
++ sp 🥄 10
++ ta "AMOSTRA: uma colherada" 2.6 #7ee07e
++ face 😋 9
++ bub 🫧 7
++ no ❌ 7
++ ok "sorteio ✅ = todos com a mesma chance" 2.8 #ffd166
+> Para saber se a sopa está boa de sal, ninguém toma a panela inteira.
+pot 30 52
+tp 30 88
+> Primeiro mexemos bem: assim cada colherada fica parecida com a panela toda.
+mix 30 46 a=spin
+> Uma colherada já basta para julgar a panela. A colher é a nossa amostra.
+mix o=0 a=-
+sp 70 50 a=pop
+ta 72 88
+face 86 30 a=bounce
+> Mas se provarmos só a espuma de cima, sem mexer, a colher engana: amostra ruim.
+face o=0 a=-
+bub 31 24 a=pulse
+sp 46 22 r=-30
+no 58 16 a=shake
+> Por isso a amostra deve ser SORTEADA (aleatória): toda parte da panela tem a mesma chance de entrar.
+bub o=0 a=-
+no o=0 a=-
+sp 70 50 r=0
+mix 30 46 o=1 a=spin
+ok 50 10 a=pop
+
+@@ Tipos de variável
+::cena Os dados de um pedido de delivery
++ bai 🏘️ 7 "bairro"
++ est ⭐ 7 "avaliação"
++ mot 🛵 7 "nº de pedidos"
++ rel ⏱️ 7 "tempo"
++ qn box #ff9f43 21 36
++ qo box #ffd166 21 36
++ dd box #4aa3ff 21 36
++ dc box #7ee07e 21 36
+> Um aplicativo de delivery guarda vários dados de cada cliente.
+bai 20 18
+est 40 18
+mot 60 18
+rel 80 18
+> Bairro é só um NOME, sem ordem: qualitativa NOMINAL.
+qn 14 66 l="qualitativa nominal"
+bai 14 70 l="Centro, Vila Nova…"
+> Estrelas têm ORDEM (1 < 2 < 3 < 4 < 5): qualitativa ORDINAL.
+qo 38 66 l="qualitativa ordinal"
+est 38 70 l="⭐ < ⭐⭐ < ⭐⭐⭐"
+> Número de pedidos a gente CONTA (0, 1, 2, 3…): quantitativa DISCRETA.
+dd 62 66 l="quantitativa discreta"
+mot 62 70 l="3 pedidos"
+> Tempo de entrega a gente MEDE, e pode ter vírgula (32,7 min): quantitativa CONTÍNUA.
+dc 86 66 l="quantitativa contínua"
+rel 86 70 l="32,7 min" a=pop
+
+@@ Notação de somatório (Σ)
+::cena A conta do bar
++ i1 🍔 8 "x₁ = 12"
++ i2 🍟 8 "x₂ = 8"
++ i3 🍕 8 "x₃ = 15"
++ i4 🥤 8 "x₄ = 5"
++ sig "Σ" 14 #ffd166
++ soma "12 + 8 + 15 + 5" 4
++ tot "Σx = 40" 6 #7ee07e
++ med "média = 40 ÷ 4 = 10" 3.4 #4aa3ff
+> Na conta do bar, cada item tem um preço: x₁, x₂, x₃ e x₄.
+i1..4 row 17 30 22
+> O Σ (sigma maiúsculo) é uma ordem: "SOME TODOS!".
+sig 50 72 a=pulse
+> Os itens entram na soma, um por um: 12 + 8 + 15 + 5...
+i1..4 at 50 72 o=0 s=0.3
+sig o=0 a=-
+soma 50 40 a=pop
+> Total: Σx = 40. E como são n = 4 itens, a média é 40 ÷ 4 = 10.
+soma 50 25
+tot 50 55 a=pop
+med 50 80
+
+@@ Valores ignorados (NA e o código 99)
+::cena Quem não respondeu ficou com 99
++ p1 🧑 7 "25"
++ p2 👩 7 "31"
++ p3 🧔 7 "99"
++ p4 👱 7 "28"
++ p5 👧 7 "22"
++ p6 👴 7 "99"
++ p7 👨 7 "34"
++ p8 👩‍🦰 7 "27"
++ q3 ❓ 5
++ q6 ❓ 5
++ m1 "média = 45,6 anos 😱" 4 #ff7b7b
++ m2 "média = 27,8 anos ✅" 4 #7ee07e
+> Oito pessoas responderam a idade. Duas não quiseram dizer e ficaram com o código 99.
+p1..8 row 9 60 11.7
+q3 32.4 38 a=bounce
+q6 67.5 38 a=bounce
+> Se o R achar que 99 é uma idade de verdade, a média vai para 45,6 anos. Ninguém ali tem essa idade média!
+m1 50 14 a=shake
+> Trocamos o 99 por NA ("não disponível"): essas duas pessoas saem da conta.
+p3 o=0.25 l="NA"
+p6 o=0.25 l="NA"
+m1 a=-
+> Agora a média é 27,8 anos, que faz sentido. No R: mean(x, na.rm = TRUE).
+m1 o=0
+m2 50 14 a=pop
+q3 o=0 a=-
+q6 o=0 a=-
+
+@@ Frequências: absoluta, relativa e acumulada
+::cena Como os alunos vêm para a aula
++ a1..3 🚶 6
++ b1..2 🚲 6
++ c1..4 🚌 6
++ d1 🚗 6
++ t1 "f = 3" 3
++ t2 "f = 2" 3
++ t3 "f = 4" 3
++ t4 "f = 1" 3
++ ac "acumulado: 3 → 5 → 9 → 10 (100%)" 3 #ffd166
+> Perguntamos a 10 alunos como eles vêm para a aula.
+c1 9 16
+a1 18 16
+b1 27 16
+c2 36 16
+a2 45 16
+d1 54 16
+c3 63 16
+b2 72 16
+a3 81 16
+c4 90 16
+> Juntando os iguais e contando, temos a frequência ABSOLUTA (f): quantos de cada.
+a1..3 col 20 74 -11
+b1..2 col 40 74 -11
+c1..4 col 60 74 -11
+d1 80 74
+t1 20 88
+t2 40 88
+t3 60 88
+t4 80 88
+> Dividindo por 10 e virando %, temos a frequência RELATIVA: 30% a pé, 20% bicicleta, 40% ônibus, 10% carro.
+t1 l="30%"
+t2 l="20%"
+t3 l="40%"
+t4 l="10%"
+> Somando em ordem, temos a ACUMULADA: até a bicicleta já são 5 alunos (50%); até o ônibus, 9 (90%); com o carro, todos (100%).
+ac 50 14 a=pop
+
+@@ Classes (intervalos de classe)
+::cena Separando alturas em faixas, como roupas P, M, G
++ h1 "152" 3
++ h2 "190" 3
++ h3 "171" 3
++ h4 "163" 3
++ h5 "181" 3
++ h6 "158" 3
++ h7 "174" 3
++ h8 "196" 3
++ h9 "165" 3
++ h10 "178" 3
++ h11 "170" 3
++ h12 "185" 3
++ k1 box #4aa3ff 17 52
++ k2 box #2ec4b6 17 52
++ k3 box #7ee07e 17 52
++ k4 box #ffd166 17 52
++ k5 box #ff9f43 17 52
+> Doze pessoas mediram a altura (em cm). Uma lista bagunçada assim é difícil de enxergar.
+h1..12 grid 15 14 14 12 6
+> Criamos faixas do mesmo tamanho (aqui, de 10 em 10 cm): são as CLASSES.
+k1 12 66 l="150 a 160"
+k2 31 66 l="160 a 170"
+k3 50 66 l="170 a 180"
+k4 69 66 l="180 a 190"
+k5 88 66 l="190 a 200"
+> Cada altura cai na sua faixa, como roupas separadas por tamanho.
+h1 12 84
+h6 12 74
+h4 31 84
+h9 31 74
+h11 50 86
+h3 50 78
+h7 50 70
+h10 50 62
+h5 69 84
+h12 69 74
+h2 88 84
+h8 88 74
+> Contando cada faixa: 2, 2, 4, 2 e 2. Agora dá para ver onde está a maioria: entre 170 e 180 cm.
+k3 a=glow
+k1 l="2 pessoas"
+k2 l="2 pessoas"
+k3 l="4 pessoas"
+k4 l="2 pessoas"
+k5 l="2 pessoas"
+
+@@ Escolha do gráfico
+::cena Cada tipo de dado pede um gráfico
++ q "Que gráfico usar? 🤔" 5
++ e1 📱 7
++ e2 ⏱️ 7
++ e3 📚 7
++ s1..3 ➡️ 5
++ g1 📊 8 "barras ou pizza"
++ hb1..5 bar #4aa3ff 2.6
++ hl "histograma / box-plot" 2.4
++ d1..7 "●" 2.4 #ff9f43
++ dl "dispersão" 2.4
+> Escolher o gráfico é como escolher o prato: sopa vai no prato fundo, bife no raso.
+q 50 45 a=pulse
+> CATEGORIAS ("qual app você mais usa?") → barras ou pizza.
+q o=0 a=-
+e1 12 18 l="categorias"
+s1 26 18
+g1 42 18 a=pop
+> MEDIDAS ("quanto tempo você espera o ônibus?") → histograma ou box-plot.
+e2 12 50 l="medidas"
+s2 26 50
+hb1 38 60 h=6
+hb2 40.6 60 h=14
+hb3 43.2 60 h=20
+hb4 45.8 60 h=11
+hb5 48.4 60 h=4
+hl 64 52
+> DUAS MEDIDAS JUNTAS ("horas de estudo × nota") → dispersão: um ponto por pessoa.
+e3 12 82 l="duas medidas"
+s3 26 82
+d1 36 92
+d2 39 88
+d3 42 86
+d4 45 81
+d5 48 79
+d6 51 74
+d7 54 71
+dl 68 84
+
+@@ Histograma
+::cena A fila do supermercado
++ c1..20 🛒 4.2
++ b1 bar #4aa3ff 19
++ b2 bar #4aa3ff 19
++ b3 bar #4aa3ff 19
++ b4 bar #4aa3ff 19
++ x1 "0 a 5 min" 2.6
++ x2 "5 a 10" 2.6
++ x3 "10 a 15" 2.6
++ x4 "15 a 20" 2.6
+> Anotamos quanto tempo cada um dos 20 clientes esperou na fila do caixa.
+c1..20 grid 16 14 7 10 10
+> Separamos o tempo em faixas de 5 minutos.
+x1 20 93
+x2 40 93
+x3 60 93
+x4 80 93
+> Cada cliente vai para a sua faixa, e as pilhas crescem.
+c1..6 col 20 80 -8
+c7..15 col 40 80 -8
+c16..19 col 60 80 -8
+c20 80 80
+> Trocando as pilhas por barras coladas, temos o HISTOGRAMA: a maioria espera de 5 a 10 minutos.
+c1..20 o=0
+b1 20 87 h=40
+b2 40 87 h=60 l="mais comum" c=#ffd166
+b3 60 87 h=27
+b4 80 87 h=7
+
+@@ Ogiva (frequência acumulada)
+::cena O gráfico "quanto já gastei no mês"
++ ttl "💳 gasto acumulado no mês" 3.4
++ p1 "●" 4 #4aa3ff
++ p2 "●" 4 #4aa3ff
++ p3 "●" 4 #4aa3ff
++ p4 "●" 4 #4aa3ff
++ a1..3 ↗️ 4
++ cash 💸 6
+> No aplicativo do banco, o gráfico de gasto acumulado do mês só sobe ou fica parado.
+ttl 50 8
+cash 8 88
+> Dia 5: já foram R$ 300.
+p1 20 80 l="dia 5 · R$ 300"
+> Dia 15: R$ 900 no total.
+a1 32 70
+p2 44 60 l="dia 15 · R$ 900"
+> Dia 25: R$ 1.500. Dia 30: R$ 2.000. Nunca desce!
+a2 56 50
+p3 68 40 l="dia 25 · R$ 1.500"
+a3 79 30
+p4 90 22 l="dia 30 · R$ 2.000"
+> Essa curva é a OGIVA: em cada ponto ela mostra quanto já foi acumulado até ali.
+p1..4 a=glow
+cash o=0
+
+@@ Mediana
+::cena O salário "do meio"
++ p1 🧑 7 "2 mil"
++ p2 👩 7 "2,5 mil"
++ p3 🧔 7 "3 mil"
++ p4 👱‍♀️ 7 "3,5 mil"
++ p5 👨 7 "4 mil"
++ fut 🤑 9 "1 milhão ⚽"
++ seta ⬇️ 5
++ md "mediana = 3 mil" 3.4 #4aa3ff
++ mm "média = 169 mil 😱" 3.4 #ff7b7b
++ md2 "mediana = 3,25 mil ✅" 3.4 #4aa3ff
+> Cinco amigos numa fila, do menor salário para o maior.
+p1..5 row 18 62 16
+> A mediana é quem fica no MEIO da fila: R$ 3 mil.
+seta 50 40 a=bounce
+md 50 22
+> Chega um jogador de futebol que ganha R$ 1 milhão por mês...
+fut 88 60 a=pop
+p1..5 row 12 62 14
+seta 47 40
+md o=0
+> Pela média, "cada um" ganharia mais de R$ 169 mil. Ninguém ali ganha isso!
+mm 50 10 a=shake
+> A mediana quase não muda: fica entre os dois do meio, R$ 3,25 mil. Ela não se deixa levar pelo extremo.
+mm a=-
+md2 47 25 a=pop
+
+@@ Moda
+::cena O sabor que mais sai
++ a1..3 🧀 5
++ b1..5 🍅 5
++ c1..2 🌶️ 5
++ d1 🍫 5
++ cr 👑 8
++ mo "MODA = marguerita 🍅" 3.6 #ffd166
+> Sábado à noite: a pizzaria anota os pedidos de queijo, marguerita, calabresa e chocolate.
+b1 12 15
+a1 22 15
+c1 32 15
+b2 42 15
+d1 52 15
+a2 62 15
+b3 72 15
+c2 82 15
+b4 90 30
+a3 12 30
+b5 22 30
+> Empilhando os pedidos de cada sabor...
+a1..3 col 20 85 -11
+b1..5 col 40 85 -11
+c1..2 col 60 85 -11
+d1 80 85
+> O sabor que mais saiu foi marguerita (5 pedidos): ela é a MODA.
+cr 40 20 a=bounce
+mo 75 22 a=pop
+> A moda funciona até sem números: é simplesmente "o mais frequente". Por isso a pizzaria compra mais tomate!
+b1..5 a=pulse
+
+@@ Média × Mediana: qual usar?
+::cena O preço dos apartamentos do bairro
++ h1 🏠 7 "400 mil"
++ h2 🏠 7 "500 mil"
++ h3 🏠 7 "600 mil"
++ h4 🏠 7 "700 mil"
++ h5 🏠 7 "800 mil"
++ lux 🏰 11 "15 milhões"
++ me "média = 600 mil" 3.2 #ff7b7b
++ md "mediana = 600 mil" 3.2 #4aa3ff
++ me2 "média = 3 milhões 😱" 3.2 #ff7b7b
++ md2 "mediana = 650 mil ✅" 3.2 #4aa3ff
+> Cinco apartamentos no bairro. Aqui a média e a mediana dão o mesmo valor: 600 mil.
+h1..5 row 14 62 15
+me 30 18
+md 70 18
+> Aparece uma cobertura de luxo de R$ 15 milhões...
+lux 88 58 a=pop
+h1..5 row 10 62 14
+> A MÉDIA salta para R$ 3 milhões: parece que todo o bairro é caro!
+me o=0
+me2 30 18 a=shake
+> A MEDIANA fica em R$ 650 mil: metade dos imóveis custa menos que isso. Com valores extremos, prefira a mediana.
+me2 a=-
+md o=0
+md2 70 18 a=glow
+
+@@ Assimetria
+::cena Quanto tempo até o trabalho?
++ b1..8 bar #4aa3ff 9.4
++ x1 "20 min" 2.4
++ x2 "2 horas" 2.4
++ md "▼ mediana" 2.8 #4aa3ff
++ me "▼ média" 2.8 #ff7b7b
++ cau "cauda →" 3.2 #ffd166
+> A maioria das pessoas leva de 20 a 40 minutos para chegar ao trabalho.
+b1 12 84 h=30
+b2 22 84 h=56
+b3 32 84 h=44
+b4..8 row 42 84 10 h=0
+x1 17 92
+md 26 14
+me 27 22
+> Mas algumas levam 1 hora, 1h30, até 2 horas: a CAUDA do gráfico se estica para a DIREITA.
+b4 h=24
+b5 h=14
+b6 h=8
+b7 h=5
+b8 h=3
+x2 82 92
+cau 70 50 a=pulse
+> A média (vermelha) é puxada para o lado da cauda. A mediana (azul) fica mais perto do monte.
+me 40 22 a=pop
+> Média maior que a mediana = assimetria À DIREITA (positiva). Com a cauda para a esquerda, seria o contrário.
+cau a=-
+
+@@ Quartis
+::cena A chegada da corrida
++ r1..12 🏃 5.6
++ q1 box #ffd166 0.6 64
++ q2 box #ffd166 0.6 64
++ q3 box #ffd166 0.6 64
++ m1 🏅 6
++ l1 "Q1" 3 #ffd166
++ l2 "Q2" 3 #ffd166
++ l3 "Q3" 3 #ffd166
+> Doze corredores chegaram, do mais rápido (esquerda) para o mais lento (direita).
+r1..12 row 6 60 8
+> Os quartis cortam a fila em 4 grupos com o mesmo número de pessoas.
+q1 26 56
+q2 50 56
+q3 74 56
+l1 26 18
+l2 50 18
+l3 74 18
+> Q1: 25% chegaram antes dele. Q2 (a mediana): metade antes. Q3: 75% antes.
+r1..3 a=pulse
+> Chegou antes do Q1? Você está entre os 25% mais rápidos!
+r1..3 a=bounce
+m1 14 24 a=pop
+
+@@ Percentil
+::cena O bebê no percentil 80
++ b1..10 👶 6
++ me 💛 5
++ t "8 de 10 bebês (80%) são menores que ele" 3 #ffd166
++ p "percentil 80" 4.5 #7ee07e
+> Dez bebês da mesma idade, enfileirados do mais baixo para o mais alto.
+b1 8 64 s=0.6
+b2 17 64 s=0.68
+b3 26 64 s=0.76
+b4 35 64 s=0.84
+b5 44 64 s=0.92
+b6 53 64 s=1
+b7 62 64 s=1.08
+b8 71 64 s=1.16
+b9 80 64 s=1.24
+b10 89 64 s=1.32
+> O seu bebê é este aqui 💛. Quantos são mais baixos que ele?
+me 80 40 a=bounce
+> Oito dos dez (80%) são mais baixos: ele está no PERCENTIL 80.
+b1..8 a=pulse
+t 50 14
+> Percentil não é nota: é a POSIÇÃO no grupo. O percentil 50 é a mediana.
+b1..8 a=-
+p 50 88 a=pop
+
+@@ Amplitude total
+::cena Mínima e máxima do dia
++ frio ❄️ 8 "mínima 14 °C"
++ sol ☀️ 9 "máxima 31 °C"
++ reg box #ffd166 1 44
++ a "A = 31 − 14 = 17 graus" 3.4 #ffd166
++ fogo 🔥 8 "40 °C!"
++ a2 "agora A = 40 − 14 = 26 graus" 3.2 #ff7b7b
+> A previsão do tempo diz: mínima de 14 °C de manhã...
+frio 30 80
+> ...e máxima de 31 °C à tarde.
+sol 30 22
+> A AMPLITUDE é a distância entre o maior e o menor valor: 31 − 14 = 17 graus.
+reg 30 51
+a 68 50 a=pop
+> Mas basta um único dia atípico (40 °C) para a amplitude mudar muito: ela só olha os dois extremos.
+fogo 30 8 a=shake
+sol 30 30
+a o=0.3
+a2 68 66 a=pop
+
+@@ Variância e desvio padrão
+::cena Dois ônibus, a mesma média
++ a1..5 🚌 5.4
++ b1..5 🚍 5.4
++ mid box #9aa1b4 0.5 84
++ la "linha A" 3 #4aa3ff
++ lb "linha B" 3 #ff9f43
++ t1 "7h40" 2.6
++ t2 "8h00 (média)" 2.6
++ t3 "8h25" 2.6
++ sa box #4aa3ff 14 30
++ sb box #ff9f43 72 30
+> Duas linhas de ônibus chegam, EM MÉDIA, às 8h00 no seu ponto.
+mid 50 50
+t1 15 95
+t2 50 95
+t3 85 95
+la 7 22
+lb 7 60
+> Linha A: chega sempre bem pertinho das 8h (entre 7h58 e 8h02).
+a1 44 32
+a2 47 32
+a3 50 32
+a4 53 32
+a5 56 32
+> Linha B: às vezes chega 7h40, às vezes 8h25!
+b1 18 70
+b2 33 70
+b3 51 70
+b4 68 70
+b5 84 70
+> O DESVIO PADRÃO mede o quanto cada chegada costuma se afastar da média: pequeno na A, grande na B.
+sa 50 32 l="DP pequeno"
+sb 50 70 l="DP grande"
+> Mesma média, histórias diferentes: com a linha B você nunca sabe a que horas sair de casa.
+b1..5 a=shake
+
+@@ Coeficiente de variação (CV)
+::cena O elefante e o gato
++ ele 🐘 22 "5.000 kg"
++ gato 🐈 9 "5 kg"
++ v1 "± 5 kg" 3.4 #ffd166
++ v2 "± 5 kg" 3.4 #ffd166
++ c1 "CV = 0,1% 😌" 3.4 #7ee07e
++ c2 "CV = 100% 😱" 3.4 #ff7b7b
+> Um elefante pesa 5.000 kg. Um gato pesa 5 kg.
+ele 28 58
+gato 74 66
+> Os dois engordaram ou emagreceram 5 kg nesta semana.
+v1 28 14 a=pop
+v2 74 40 a=pop
+> Para o elefante, 5 kg é quase nada: 0,1% do peso dele.
+c1 28 92
+> Para o gato, 5 kg é o peso inteiro: 100%! O CV compara a variação com o tamanho da média.
+c2 74 92 a=shake
+gato a=shake
+
+@@ Regra empírica (68-95-99,7)
+::cena A altura dos homens em forma de sino
++ b1..9 bar #4aa3ff 8.6
++ k3 box #ff9f43 64 86
++ k2 box #ffd166 46 74
++ k1 box #7ee07e 28 62
++ alto 🧍 9 "2,10 m"
++ m "média 1,75 m" 2.8
+> A altura dos homens adultos forma um "sino": a maioria perto de 1,75 m, poucos muito baixos ou muito altos.
+b1 14 92 h=3
+b2 23 92 h=8
+b3 32 92 h=20
+b4 41 92 h=38
+b5 50 92 h=50
+b6 59 92 h=38
+b7 68 92 h=20
+b8 77 92 h=8
+b9 86 92 h=3
+m 50 30
+> Entre 1,68 e 1,82 m (média ± 1 desvio padrão de 7 cm) estão cerca de 68% dos homens.
+k1 50 61 l="68%"
+m o=0
+> Entre 1,61 e 1,89 m (± 2 desvios), cerca de 95%.
+k2 50 55 l="95%"
+> Entre 1,54 e 1,96 m (± 3 desvios), quase todos: 99,7%. Alguém de 2,10 m é raríssimo!
+k3 50 49 l="99,7%"
+alto 92 60 a=bounce
+
+@@ Distância interquartílica (DI)
+::cena O preço "normal" do pãozinho
++ p1 🥖 6 "0,50"
++ p2 🥖 6 "0,80"
++ p3 🥖 6 "0,85"
++ p4 🥖 6 "0,90"
++ p5 🥖 6 "0,95"
++ p6 🥖 6 "1,00"
++ p7 🥖 6 "1,05"
++ p8 🥖 6 "1,10"
++ p9 🥖 6 "3,00"
++ mio box #ffd166 47 50
++ di "DI = 1,05 − 0,85 = R$ 0,20" 3.4 #ffd166
+> O preço do pãozinho em 9 padarias, do mais barato ao mais caro.
+p1..9 row 8 56 10.5
+> Uma faz promoção relâmpago (R$ 0,50) e outra é gourmet (R$ 3,00): são os extremos.
+p1 a=shake
+p9 a=shake
+> Ignoramos as pontas e olhamos a "metade do meio": do Q1 (R$ 0,85) ao Q3 (R$ 1,05).
+p1 a=- o=0.35
+p9 a=- o=0.35
+p2 o=0.35
+p8 o=0.35
+mio 50 58 l="50% do meio"
+> A largura dessa faixa é a DI. Pode aparecer pão de R$ 10 que ela continua igual.
+di 50 14 a=pop
+
+@@ Box-plot
+::cena Montando um box-plot
++ d1..11 "●" 3.2 #ff9f43
++ cx box #4aa3ff 29 24
++ md box #ffd166 0.7 24
++ w1 box #cfd5e3 15 0.4
++ w2 box #cfd5e3 8 0.4
++ ou "outlier!" 2.6 #ff7b7b
+> Os preços de um produto em 11 lojas, do mais barato ao mais caro.
+d1 12 70
+d2 20 70
+d3 26 70
+d4 30 70
+d5 34 70
+d6 38 70
+d7 42 70
+d8 48 70
+d9 56 70
+d10 64 70
+d11 92 70
+> A CAIXA vai do Q1 ao Q3: ali ficam os preços "normais" (a metade do meio).
+cx 41.5 40 l="Q1 a Q3"
+> O traço dentro da caixa é a MEDIANA, o preço do meio.
+md 38 40
+> Os BIGODES vão até os preços que ainda são razoáveis...
+w1 19.5 40
+w2 60 40
+> ...e o ponto solto lá longe é um OUTLIER: o importado caríssimo.
+d11 92 40 a=shake
+ou 92 24
+
+@@ Outliers (valores atípicos)
+::cena O mês estranho no cartão
++ b1..7 bar #4aa3ff 8
++ b8 bar #ff7b7b 8
++ l1 "R$ 1.500 a 2.500 por mês" 2.8
++ q "R$ 12.000?! 🤨" 3.2 #ff7b7b
++ c1 🧾 7 "erro?"
++ c2 ✈️ 7 "viagem?"
++ c3 🦹 7 "fraude?"
++ lupa 🔎 8
+> Gastos do cartão de crédito, mês a mês: sempre entre R$ 1.500 e R$ 2.500.
+b1 10 92 h=16
+b2 20 92 h=19
+b3 30 92 h=14
+b4 40 92 h=18
+b5 50 92 h=20
+b6 60 92 h=15
+b7 70 92 h=19
+l1 40 60
+> Até que aparece um mês de R$ 12.000! Um valor muito fora do padrão é um OUTLIER.
+b8 84 92 h=78 a=shake
+q 62 14
+> Antes de apagar o valor, investigue o motivo.
+lupa 84 30 a=bounce
+l1 o=0
+> Foi erro de cobrança? Uma viagem de férias? Uma fraude? Cada resposta pede uma decisão diferente.
+c1 22 30 a=pop
+c2 40 30 a=pop
+c3 58 30 a=pop
+
+@@ Tabela cruzada
+::cena Cidade × time do coração
++ p1..3 🧑 5
++ p4..5 👩 5
++ p6 🧔 5
++ p7..8 👧 5
++ h1 "🔵 Azul" 2.8
++ h2 "🔴 Vermelho" 2.8
++ r1 "Cidade A" 2.8
++ r2 "Cidade B" 2.8
++ c11 box #4aa3ff 22 26
++ c12 box #ff7b7b 22 26
++ c21 box #4aa3ff 22 26
++ c22 box #ff7b7b 22 26
++ tr1 "5" 3 #ffd166
++ tr2 "3" 3 #ffd166
++ tc1 "4" 3 #ffd166
++ tc2 "4" 3 #ffd166
++ tg "total 8" 2.6 #ffd166
+> Oito pessoas responderam duas perguntas: em que cidade moram e para que time torcem.
+p1 10 10
+p2 20 10
+p3 30 10
+p4 40 10
+p5 50 10
+p6 60 10
+p7 70 10
+p8 80 10
+> Montamos uma grade: cidades nas linhas, times nas colunas.
+h1 40 26
+h2 64 26
+r1 13 46
+r2 13 76
+c11 40 46
+c12 64 46
+c21 40 76
+c22 64 76
+> Cada pessoa vai para a célula que junta as duas respostas.
+p1..3 row 33 48 7
+p4..5 row 60 48 8
+p6 40 78
+p7..8 row 60 78 8
+> As células mostram cada combinação. Os totais nas bordas (as margens) mostram cada pergunta sozinha.
+c11 l="3"
+c12 l="2"
+c21 l="1"
+c22 l="2"
+tr1 85 46
+tr2 85 76
+tc1 40 94
+tc2 64 94
+tg 85 94
+
+@@ Percentual por linha, coluna ou total
+::cena "Entre" quem?
++ h1 "Grêmio" 2.8
++ h2 "Outro time" 2.8
++ r1 "Gaúchos" 2.8
++ r2 "Outros estados" 2.8
++ n11 "30" 4.5
++ n12 "20" 4.5
++ n21 "10" 4.5
++ n22 "40" 4.5
++ lin box #7ee07e 50 30
++ col box #4aa3ff 20 60
++ t1 "30 ÷ 50 = 60%" 3.4 #7ee07e
++ t2 "30 ÷ 40 = 75%" 3.4 #4aa3ff
+> Pesquisa com 100 pessoas: de onde são e para que time torcem.
+h1 48 20
+h2 70 20
+r1 18 42
+r2 18 72
+n11 48 42
+n12 70 42
+n21 48 72
+n22 70 72
+> "ENTRE os gaúchos, quantos % são gremistas?" Olhamos só a LINHA dos gaúchos: 30 de 50.
+lin 59 42 l="linha: 50 gaúchos"
+t1 50 92 a=pop
+> "ENTRE os gremistas, quantos % são gaúchos?" Agora olhamos só a COLUNA do Grêmio: 30 de 40.
+lin o=0
+t1 o=0.35
+col 48 57 l="coluna: 40"
+t2 82 92 a=pop
+> A mesma célula (30), duas perguntas, duas respostas. A palavra "entre" diz qual total usar.
+n11 a=pulse
+
+@@ Comparar grupos com box-plots
+::cena Dois caminhos até o trabalho
++ i1 🚗 7 "caminho 1"
++ i2 🚌 7 "caminho 2"
++ x1 "20 min" 2.6
++ x2 "35 min" 2.6
++ x3 "50 min" 2.6
++ cx1 box #ff9f43 35 18
++ md1 box #ffd166 0.7 18
++ w11 box #cfd5e3 11.7 0.4
++ w12 box #cfd5e3 23.3 0.4
++ cx2 box #4aa3ff 4.7 18
++ md2 box #ffd166 0.7 18
++ w21 box #cfd5e3 2.3 0.4
++ w22 box #cfd5e3 4.6 0.4
++ q "mais rápido ou mais previsível? 🤔" 3 #ffd166
+> Você anotou o tempo de dois caminhos até o trabalho durante um mês.
+i1 8 36
+i2 8 72
+x1 15 94
+x2 50 94
+x3 85 94
+> Caminho 1: costuma levar uns 30 min, mas varia MUITO (caixa larga): às vezes 20, às vezes 50.
+cx1 44.2 36
+md1 38.3 36
+w11 20.9 36
+w12 73.4 36
+> Caminho 2: leva uns 33 min, quase sempre igual (caixa estreita).
+cx2 45.3 72
+md2 45.3 72
+w21 41.9 72
+w22 50 72
+> Lado a lado dá para comparar o centro (a mediana) e a variação (a largura da caixa).
+q 55 12 a=pop
+
+@@ Gráfico de dispersão
+::cena Calor × sorvete
++ d1..10 🍦 4
++ ex "temperatura →" 2.6
++ ey "sorvetes ↑" 2.6
++ f1 🥶 6
++ f2 🥵 6
++ sobe "↗ sobem juntos!" 3.4 #7ee07e
+> Cada dia do mês vira um ponto: temperatura no eixo de baixo, sorvetes vendidos no eixo de lado.
+ex 82 95
+ey 10 6
+> Dia frio (18 °C): poucos sorvetes. Dia quente (32 °C): muitos!
+d1 14 84
+f1 14 72
+d10 86 18
+f2 86 6
+> Marcando todos os dias do mês...
+d2 22 80
+d3 30 72
+d4 37 76
+d5 45 62
+d6 52 58
+d7 60 50
+d8 68 44
+d9 76 34
+> Os pontos SOBEM da esquerda para a direita: as duas coisas andam juntas. Mais calor, mais sorvete.
+sobe 40 26 a=pop
+
+@@ Correlação
+::cena Andam juntos? Em que direção?
++ pa box #7ee07e 28 58
++ pb box #ff7b7b 28 58
++ pc box #ffd166 28 58
++ a1..6 "●" 2.8 #7ee07e
++ b1..6 "●" 2.8 #ff7b7b
++ c1..6 "●" 2.8 #ffd166
++ ia 📚 5
++ ib 📱 5
++ ic 🚒 5
++ ta "r ≈ +0,9" 3 #7ee07e
++ tb "r ≈ −0,8" 3 #ff7b7b
++ tc "não é causa!" 3 #ffd166
+> Correlação mede se duas coisas andam juntas em LINHA RETA. Vai de −1 a +1.
+pa 18 50
+pb 50 50
+pc 82 50
+> Horas de estudo × nota: sobem juntas → correlação POSITIVA (perto de +1).
+ia 18 12
+a1 9 72
+a2 13 66
+a3 17 60
+a4 21 50
+a5 24 42
+a6 28 34
+ta 18 90
+> Tempo de celular antes de dormir × horas de sono: um sobe, o outro desce → correlação NEGATIVA.
+ib 50 12
+b1 41 34
+b2 45 40
+b3 49 48
+b4 53 58
+b5 56 64
+b6 60 72
+tb 50 90
+> Bombeiros num incêndio × prejuízo também sobem juntos... mas bombeiro não causa prejuízo: o tamanho do fogo explica os dois. Correlação não é causa!
+ic 82 12
+c1 73 72
+c2 77 64
+c3 81 58
+c4 85 48
+c5 88 40
+c6 92 34
+tc 82 90 a=shake
+
+@@ Espaço amostral e eventos
+::cena O amigo secreto da família
++ f1 👵 6
++ f2 👴 6
++ f3 👩 6
++ f4 👨 6
++ f5 👧 6
++ f6 👦 6
++ f7 🧔 6
++ f8 👱‍♀️ 6
++ om box #4aa3ff 78 76
++ ev box #ff9f43 24 28
++ hat 🎩 8
++ ch "chance = 3 em 8" 3.4 #ffd166
+> No amigo secreto da família, você pode tirar qualquer um destes 8 nomes.
+f1..4 row 25 40 17
+f5..8 row 25 70 17
+hat 88 14 a=bounce
+> A lista com TODOS os resultados possíveis se chama espaço amostral: Ω (ômega).
+om 50 54 l="Ω: todos os resultados"
+> "Tirar alguém da família da minha mãe" é um EVENTO: um pedaço de Ω. Aqui ele tem 3 resultados.
+ev 33.5 40 w=41 l="evento A"
+f1..3 a=pulse
+> Se o sorteio é justo, a chance de esse evento acontecer é 3 em 8.
+ch 50 6 a=pop
+hat o=0 a=-
+
+@@ Probabilidade: clássica e frequentista
+::cena Contar ou observar?
++ tk 🎟️ 12
++ t1 "5 números de 200" 3
++ c1 "5 ÷ 200 = 2,5%" 4 #7ee07e
++ r1..12 🌧️ 3.6
++ s1..18 ☀️ 3.6
++ c2 "choveu 12 de 30 dias → 40%" 3.4 #4aa3ff
++ cl "CLÁSSICA" 3 #7ee07e
++ fr "FREQUENTISTA" 3 #4aa3ff
+> Clássica: numa rifa de 200 números você comprou 5. Dá para calcular sem sortear nada.
+cl 22 10
+tk 22 42 a=pulse
+t1 22 70
+> Casos favoráveis ÷ casos possíveis: 5 ÷ 200 = 2,5%.
+c1 22 86 a=pop
+tk a=-
+> Frequentista: qual a chance de chover em novembro? Olhamos os registros de 30 dias.
+fr 70 10
+r1..12 grid 52 24 6 13 6
+s1..18 grid 52 50 6 13 6
+> Choveu em 12 dos 30 dias: 12 ÷ 30 ≈ 40%. Quanto mais registros, mais confiável fica.
+c2 70 92 a=pop
+r1..12 a=pulse
+
+@@ Lei dos Grandes Números
+::cena Jogando a moeda muitas vezes
++ reg box #2a2f3d 80 7
++ meio box #ffd166 0.6 16
++ z0 "0%" 2.6
++ z5 "50%" 2.6
++ z1 "100%" 2.6
++ mk 🪙 7
++ n1 "4 jogadas: 1 cara = 25%" 3.4
++ n2 "10 jogadas: 7 caras = 70%" 3.4
++ n3 "100 jogadas: 54 caras = 54%" 3.4
++ n4 "10.000 jogadas: 50,3%" 3.4 #7ee07e
+> Com poucas jogadas, a fração de caras pula muito: 4 jogadas, 1 cara = 25%.
+reg 50 60
+meio 50 60
+z0 10 76
+z5 50 76
+z1 90 76
+mk 30 44
+n1 50 18
+> 10 jogadas: 7 caras = 70%. A moeda está viciada? Ainda não dá para saber: são poucas jogadas.
+mk 66 44 a=shake
+n1 o=0
+n2 50 18
+> 100 jogadas: 54 caras = 54%. Já está mais perto do meio...
+mk 53.2 44 a=-
+n2 o=0
+n3 50 18
+> 10.000 jogadas: 50,3%. Com MUITAS repetições, a frequência chega perto da probabilidade (50%). Por isso o cassino sempre ganha no longo prazo.
+mk 50.2 44 a=glow
+n3 o=0
+n4 50 18 a=pop
+
+@@ União, interseção e complementar
+::cena Refrigerante e salgado na festa
++ ra box #4aa3ff 42 64
++ rb box #ff9f43 42 64
++ a1..3 🧑 6 "🥤"
++ m1..2 👩 6 "🥤🥟"
++ b1..2 🧒 6 "🥟"
++ nn 👴 6 "nada"
++ tu "A ∪ B: pelo menos um → 7 pessoas" 3 #ffd166
++ ti "A ∩ B: os dois → 2 pessoas" 3 #7ee07e
++ tc "Ā: não toma refri → 3 pessoas" 3 #ff7b7b
+> Na festa: A = quem toma refrigerante 🥤 e B = quem come salgado 🥟. Algumas pessoas fazem as duas coisas.
+ra 33 56 l="A: refrigerante"
+rb 62 56 l="B: salgado"
+a1..3 col 22 38 18
+m1..2 col 47.5 44 22
+b1..2 col 72 44 22
+nn 92 82
+> A ∪ B (UNIÃO): quem consome PELO MENOS uma das duas coisas.
+a1..3 a=pulse
+m1..2 a=pulse
+b1..2 a=pulse
+tu 50 8
+> A ∩ B (INTERSEÇÃO): quem faz as DUAS coisas ao mesmo tempo, ali no meio.
+a1..3 a=-
+b1..2 a=-
+tu o=0
+ti 50 8
+> Ā (COMPLEMENTAR de A): quem NÃO toma refrigerante. E atenção: ao contar A ∪ B, quem está no meio só conta uma vez!
+m1..2 a=-
+b1..2 a=bounce
+nn a=bounce
+ti o=0
+tc 50 8
+
+@@ Probabilidade condicional
+::cena Vai chover? Depende do céu!
++ c1..2 🌧️ 6
++ c3 ☁️ 6
++ s1..7 ☀️ 6
++ t1 "P(chuva) = 2 em 10 = 20%" 3.4
++ nub box #4aa3ff 34 30
++ t2 "P(chuva | nuvens) = 2 em 3 ≈ 67%" 3.4 #7ee07e
++ hj "hoje: ☁️ céu escuro de manhã" 3 #ffd166
+> Nos últimos 10 dias, choveu em 2. Num dia qualquer, a chance de chuva é 20%.
+c1 10 50
+s1 19 50
+s2 28 50
+c3 37 50
+s3 46 50
+c2 55 50
+s4..7 row 64 50 9
+t1 50 14
+> Mas hoje o céu amanheceu escuro. Isso muda a conta!
+hj 50 84 a=pop
+> Olhamos só os dias que amanheceram com nuvens escuras: foram 3. O "mundo" encolheu para esses 3 dias.
+s1..7 o=0.2
+c1 30 50
+c3 40 50
+c2 50 50
+nub 40 50 l="só os dias nublados"
+> Desses 3, choveu em 2: P(chuva | nuvens) ≈ 67%. A barra "|" quer dizer "sabendo que".
+c1..2 a=bounce
+t1 o=0.3
+t2 50 26 a=pop
+
+@@ Eventos independentes
+::cena Uma coisa muda a outra?
++ moe 🪙 9 "cara hoje"
++ chu ☔ 9 "chuva amanhã"
++ nao 🚫 6
++ ind "INDEPENDENTES" 3 #7ee07e
++ ch2 🌧️ 9 "chovendo"
++ seta ➡️ 6
++ k1..3 🚗 6
++ dep "DEPENDENTES" 3 #ff7b7b
++ re "independentes: P(A e B) = P(A) × P(B)" 2.8 #ffd166
+> Você tirou cara na moeda hoje. Isso muda a chance de chover amanhã? Claro que não!
+moe 20 26
+chu 62 26
+nao 41 26 a=pulse
+> Eventos assim são INDEPENDENTES: saber de um não muda nada na chance do outro.
+ind 86 26 a=pop
+nao a=-
+> Já "estar chovendo" e "trânsito ruim" são DEPENDENTES: com chuva, o trânsito piora.
+ch2 20 70
+seta 38 70
+k1..3 row 52 70 9 a=shake
+dep 86 70 a=pop
+> A regra: independentes quando P(A e B) = P(A) × P(B). Ex.: cara (1/2) e sair 6 no dado (1/6) → 1/12.
+k1..3 a=-
+re 50 49
+
+@@ Teorema de Bayes
+::cena O detector de golpes no celular
++ g1..5 🦹 4.2
++ n1..45 ✉️ 4.2
++ al box #ff7b7b 26 74
++ t1 "50 mensagens: 5 golpes, 45 normais" 3 #cfd5e3
++ t2 "dos 9 alertas, só 4 são golpe (44%)" 3.2 #ffd166
+> Chegam 50 mensagens: só 5 são golpe 🦹. As outras 45 são normais ✉️.
+n1..45 grid 7 22 6 14 9
+g1..5 col 61 22 14
+t1 36 8
+> O detector é bom: dos 5 golpes, ele pega 4...
+al 84 52 l="🚨 alertas"
+g1..4 grid 76 38 8 14 3
+> ...mas, por engano, também marca 5 mensagens normais. Como as normais são muitas, os enganos somam bastante!
+n3 76 66
+n12 84 66
+n20 92 66
+n31 84 80
+n40 92 52
+> Dos 9 alertas, só 4 são golpe de verdade. Bayes junta o acerto do detector com a raridade do golpe.
+t1 o=0
+t2 36 8 a=pop
+g1..4 a=pulse
+
+@@ Métodos de contagem
+::cena Quantas combinações?
++ s1 👕 7
++ s2 👚 7
++ s3 🎽 7
++ p1 👖 7
++ p2 🩳 7
++ x "×" 6 #ffd166
++ o1 "👕👖" 4
++ o2 "👕🩳" 4
++ o3 "👚👖" 4
++ o4 "👚🩳" 4
++ o5 "🎽👖" 4
++ o6 "🎽🩳" 4
++ r1 "3 × 2 = 6 looks" 3.4 #7ee07e
++ cad 🔐 11
++ sor 🍨 11
++ tc "10 × 10 × 10 × 10 = 10.000" 3 #ffd166
++ ts "C(10, 2) = 45 jeitos" 3 #7ee07e
+> Você tem 3 camisetas e 2 calças. Quantas combinações de roupa dá para montar?
+s1..3 col 14 22 26
+x 30 48
+p1..2 col 44 34 28
+> Para cada camiseta há 2 calças possíveis: 3 × 2 = 6 combinações.
+o1..6 grid 64 22 16 26 3
+r1 72 92 a=pop
+> Senha de 4 dígitos podendo repetir: 10 × 10 × 10 × 10 = 10.000 possibilidades.
+s1..3 o=0
+p1..2 o=0
+x o=0
+o1..6 o=0
+r1 o=0
+cad 28 40 a=pop
+tc 28 72
+> Escolher 2 sabores de sorvete entre 10, sem ligar para a ordem: C(10, 2) = 45 jeitos.
+sor 74 40 a=pop
+ts 74 72
+
+@@ Problema de Monty Hall
+::cena Ficar ou trocar?
++ d1 🚪 14 "1"
++ d2 🚪 14 "2"
++ d3 🚪 14 "3"
++ eu 👉 7
++ bode 🐐 11
++ carro 🚗 12
++ f "ficar: ganha 1 em 3" 3 #ff7b7b
++ tr "trocar: ganha 2 em 3! ✅" 3.4 #7ee07e
+> Três portas: atrás de uma há um carro; atrás das outras, bodes.
+d1 22 52
+d2 50 52
+d3 78 52
+> Você escolhe a porta 1. A chance de ter acertado é só 1 em 3.
+eu 22 16 r=90 a=bounce
+> O apresentador SABE onde está o carro. Ele abre outra porta, sempre com um bode.
+d3 o=0.15
+bode 78 52 a=pop
+> Se você FICAR, só ganha se tinha acertado de primeira (1 em 3). Se TROCAR, ganha nas outras 2 vezes!
+eu a=-
+f 30 90
+tr 70 90
+> Neste jogo, trocar dava o carro. Teste você mesmo na figura interativa abaixo!
+d2 o=0.15
+carro 50 52 a=bounce
+eu 50 16
+
+@@ Variável aleatória
+::cena Os dados do jogo de tabuleiro
++ d1 🎲 10
++ d2 🎲 10
++ x "X = ?" 5 #ffd166
++ x2 "3 + 5 → X = 8" 4.5 #7ee07e
++ c0..12 box #2a2f3d 6.4 9
++ peao ♟️ 6
+> Num jogo de tabuleiro, você joga dois dados.
+d1 36 30 a=spin
+d2 58 30 a=spin
+c0..12 row 8 84 7
+peao 8 80
+> Antes de cair, o resultado é um mistério: a soma X pode dar de 2 a 12.
+x 82 30 a=pulse
+> Saiu 3 e 5! A variável aleatória é a regra que transforma esse resultado num número: X = 8.
+d1 a=- l="3"
+d2 a=- l="5"
+x o=0 a=-
+x2 80 30 a=pop
+> Depois de jogar, X virou x = 8, e o peão anda 8 casas.
+peao 64 80 a=bounce
+
+@@ Função de probabilidade e função acumulada
+::cena As chances de um dado
++ b1..6 bar #4aa3ff 9
++ f1..6 "⚀" 4
++ t1 "cada face: 1/6" 3.2
++ t2 "até 3: 3/6 = 50%" 3.2 #ffd166
++ t3 "até 6: 6/6 = 100%" 3.2 #7ee07e
+> Num dado honesto, cada face tem a mesma chance: 1/6. Essa tabela de chances é a função de probabilidade.
+b1..6 row 20 82 12 h=12
+t1 50 14
+> A ACUMULADA pergunta: "qual a chance de tirar ATÉ tal número?". Até 1: 1/6.
+b1 c=#ffd166
+t1 o=0
+> Até 2: 2/6. Até 3: 3/6. Cada degrau soma mais um pedaço.
+b2 h=24 c=#ffd166
+b3 h=36 c=#ffd166
+t2 50 14
+> Até 6: 6/6 = 100%. A acumulada só sobe, em escada, até chegar a 1.
+b4 h=48 c=#7ee07e
+b5 h=60 c=#7ee07e
+b6 h=72 c=#7ee07e
+b1..3 c=#7ee07e
+t2 o=0
+t3 30 14
+
+@@ Esperança e variância de uma variável aleatória
+::cena Vale a pena comprar a rifa?
++ t1..19 🎟️ 4.5
++ ouro 🌟 5
++ pr 💰 9 "prêmio R$ 500"
++ e1 "E(prêmio) = 500 × 1/100 = R$ 5" 3.2 #ffd166
++ e2 "paga R$ 10, recebe R$ 5 em média 😬" 3.2 #ff7b7b
++ cas 🎰 9
+> Uma rifa tem 100 números e um único prêmio de R$ 500. Cada número custa R$ 10.
+t1..19 grid 8 28 7 16 10
+ouro 71 44 a=glow
+pr 88 30
+> Em média, quanto cada bilhete "devolve"? 500 × 1/100 = R$ 5. Isso é a ESPERANÇA, E(X).
+e1 50 74
+> Você paga R$ 10 e recebe, em média, R$ 5: perde R$ 5 por bilhete.
+e2 50 88 a=pop
+> É assim que loterias e cassinos ganham: no longo prazo, a esperança está sempre a favor deles.
+cas 88 70 a=shake
+pr o=0.3
+
+@@ Distribuições de Bernoulli e binomial
+::cena Cinco pênaltis
++ jog 🧍 8
++ gol 🥅 10
++ k1 ⚽ 5
++ k2 ⚽ 5
++ k3 ❌ 5
++ k4 ⚽ 5
++ k5 ⚽ 5
++ t1 "acerta 70% das vezes" 3 #ffd166
++ t2 "4 gols em 5" 3.4 #7ee07e
++ b0..5 bar #4aa3ff 10
++ x0 "0" 2.6
++ x1 "1" 2.6
++ x2 "2" 2.6
++ x3 "3" 2.6
++ x4 "4" 2.6
++ x5 "5 gols" 2.6
+> Um jogador acerta 70% dos pênaltis. Cada cobrança é um "sim ou não": um ensaio de Bernoulli.
+jog 12 50
+gol 88 50
+t1 50 14
+> Ele bate 5 pênaltis: gol, gol, fora, gol, gol → 4 gols.
+k1..5 row 30 50 10
+t2 50 82 a=pop
+> Se ele repetir essa série de 5 cobranças muitas vezes, quantos gols costuma fazer?
+jog o=0
+gol o=0
+k1..5 o=0
+t1 o=0
+t2 o=0
+b0..5 row 15 86 14 h=1
+x0 15 93
+x1 29 93
+x2 43 93
+x3 57 93
+x4 71 93
+x5 85 93
+> É a BINOMIAL b(5; 0,7): o mais comum é fazer 4 gols (36%); 3 gols também é frequente (31%).
+b0 h=1
+b1 h=3
+b2 h=13
+b3 h=31 l="31%"
+b4 h=36 l="36%" c=#ffd166
+b5 h=17
+
+@@ Distribuição de Poisson
+::cena Pedidos por hora na pizzaria
++ tel 📞 8
++ o1..8 🍕 4.5
++ t1 "média: 6 pedidos por hora (λ = 6)" 3 #ffd166
++ t2 "nesta hora: 4" 3
++ t3 "na próxima: 8" 3
++ b0..12 bar #4aa3ff 5.8
++ x6 "6" 2.6
+> Domingo à noite, uma pizzaria recebe em média 6 pedidos por hora (λ = 6).
+tel 12 40 a=shake
+t1 50 10
+> Numa hora chegaram 4 pedidos...
+o1..4 row 30 40 8 a=pop
+t2 46 62
+> ...na outra, 8. O número muda, mas fica em volta de 6.
+o1..8 row 30 40 8
+t2 o=0
+t3 58 62
+> A distribuição de Poisson dá a chance de cada contagem: valores perto de 6 são os mais prováveis.
+tel o=0 a=-
+o1..8 o=0
+t3 o=0
+b0..12 row 14 88 6
+b0 h=1
+b1 h=4
+b2 h=13
+b3 h=27
+b4 h=40
+b5 h=48
+b6 h=48 c=#ffd166
+b7 h=41
+b8 h=31
+b9 h=21
+b10 h=12
+b11 h=7
+b12 h=3
+x6 50 94
+
+@@ Variável contínua e densidade
+::cena Quanto tempo até o ônibus passar?
++ b1..20 bar #4aa3ff 4.3
++ pt box #ff7b7b 0.4 70
++ ze "exatamente 7,000… min → chance 0" 2.8 #ff7b7b
++ ar "entre 5 e 10 min = a ÁREA amarela" 3 #ffd166
++ t0 "0 min" 2.4
++ t20 "20 min" 2.4
++ bus 🚌 7
+> O tempo esperando o ônibus pode ser 7 min, 7,3 min, 7,31 min… infinitos valores possíveis.
+b1..20 row 7 88 4.5
+b1 h=60
+b2 h=55
+b3 h=50
+b4 h=46
+b5 h=42
+b6 h=38
+b7 h=35
+b8 h=32
+b9 h=29
+b10 h=26
+b11 h=24
+b12 h=22
+b13 h=20
+b14 h=18
+b15 h=16
+b16 h=14
+b17 h=12
+b18 h=11
+b19 h=10
+b20 h=9
+t0 7 94
+t20 92 94
+bus 88 58 a=bounce
+> A chance de ser EXATAMENTE 7,000… minutos é zero: um ponto não tem largura.
+pt 38.5 53
+ze 50 10
+> O que faz sentido é perguntar: qual a chance de esperar ENTRE 5 e 10 minutos? É a ÁREA embaixo da curva nesse trecho.
+pt o=0
+ze o=0
+b6..10 c=#ffd166
+ar 50 10 a=pop
+> A altura da curva (a densidade) não é a probabilidade; a ÁREA é. E a área total vale 1 (100%).
+b1..20 a=-
+
+@@ Distribuição normal e escore z
+::cena Quem foi melhor na prova?
++ eu 🙋 8 "8 (média 6, desvio 1)"
++ am 🧑 8 "80 (média 70, desvio 10)"
++ q "8 ou 80? 🤔" 4
++ b1..9 bar #4aa3ff 8.6
++ z0 "z = 0" 2.6
++ z1 "z = 1" 2.6
++ z2 "z = 2" 2.6
++ zz "você: z = (8 − 6) ÷ 1 = 2" 2.8 #ffd166
++ zy "amigo: z = (80 − 70) ÷ 10 = 1" 2.8 #ffd166
++ tr 🏆 7
+> Você tirou 8 numa prova (média da turma 6, desvio 1). Seu amigo tirou 80 em outra (média 70, desvio 10).
+eu 25 40
+am 75 40
+> Quem foi melhor? Não dá para comparar 8 com 80 direto: as réguas são diferentes.
+q 50 40 a=pulse
+> O escore z conta QUANTOS DESVIOS cada um ficou acima da média da sua turma.
+q o=0 a=-
+eu o=0
+am o=0
+zz 30 10
+zy 70 10
+b1 14 86 h=3
+b2 23 86 h=8
+b3 32 86 h=20
+b4 41 86 h=36
+b5 50 86 h=46
+b6 59 86 h=36
+b7 68 86 h=20
+b8 77 86 h=8
+b9 86 86 h=3
+z0 50 93
+z1 61 93
+z2 72 93
+> Na mesma régua (a normal padrão), você está mais longe da média: z = 2 contra z = 1. Você foi melhor!
+eu 72 30 o=1 s=0.8 l="você"
+am 61 44 o=1 s=0.8 l="amigo"
+tr 86 34 a=bounce
+
+@@ Funções d, p, q e r do R
+::cena Quatro perguntas sobre a fila do banco
++ b0..10 bar #4aa3ff 6.6
++ x0 "0" 2.4
++ x5 "5 pessoas" 2.4
++ x10 "10" 2.4
++ cd "d: chance de EXATAMENTE 5?" 3 #ffd166
++ cp "p: chance de ATÉ 5?" 3 #7ee07e
++ cq "q: que tamanho de fila só é passado 10% das vezes?" 3 #ff9f43
++ cr "r: simule 100 dias de fila!" 3 #b48cff
++ lq box #ff9f43 0.6 70
++ r1..6 🎲 4
+> Quantas pessoas há na fila do banco quando você chega? Este gráfico mostra a chance de cada tamanho de fila.
+b0..10 row 10 88 8
+b0 h=6
+b1 h=14
+b2 h=24
+b3 h=34
+b4 h=40
+b5 h=38
+b6 h=30
+b7 h=21
+b8 h=13
+b9 h=7
+b10 h=3
+x0 10 94
+x5 50 94
+x10 90 94
+> d (densidade): a chance de ter EXATAMENTE 5 pessoas → uma barra só.
+b5 c=#ffd166
+cd 50 10
+> p (probabilidade acumulada): a chance de ter ATÉ 5 pessoas → soma das barras de 0 a 5.
+cd o=0
+b0..5 c=#7ee07e
+cp 50 10
+> q (quantil): o caminho inverso, "a partir de que tamanho estão os 10% piores dias?".
+cp o=0
+b0..10 c=#4aa3ff
+lq 70 52
+b8..10 c=#ff9f43
+cq 50 10
+> r (aleatório): o R "sorteia" dias de fila de mentira, para simular e testar ideias.
+cq o=0
+lq o=0
+b8..10 c=#4aa3ff
+cr 50 10
+r1..6 row 25 30 10 a=spin
+
+@@ Parâmetro, estatística e inferência
+::cena A pesquisa eleitoral
++ p1..40 🧑 3.6
++ pais box #4aa3ff 50 70
++ am box #7ee07e 22 50
++ t1 "parâmetro: % real de votos em A = ❓" 2.8 #4aa3ff
++ t2 "estatística: p̂ = 42%" 3.2 #7ee07e
++ t3 "inferência: 42% ± 2 pontos" 3.2 #ffd166
+> O país tem milhões de eleitores. A porcentagem REAL que vota no candidato A é o PARÂMETRO: ninguém sabe exatamente.
+pais 30 50 l="POPULAÇÃO"
+p1..40 grid 10 25 5.7 12.5 8
+t1 50 6
+> A pesquisa SORTEIA uma amostra: algumas pessoas de todos os cantos.
+am 80 52 l="AMOSTRA"
+p3 75 36
+p12 85 36
+p17 75 52
+p25 85 52
+p30 75 68
+p38 85 68
+> Na amostra, 42% votam em A. Esse número calculado é a ESTATÍSTICA (p̂), a nossa estimativa.
+t2 80 90 a=pop
+> A INFERÊNCIA leva a conclusão de volta para o país, dizendo o quanto podemos confiar: "42%, com margem de 2 pontos".
+t3 30 93 a=pop
+
+@@ Teorema do Limite Central
+::cena As médias formam um sino
++ a1..8 bar #ff9f43 8
++ ta "tempo de cada entrega (torto)" 2.6 #ff9f43
++ m1..12 🧱 3.4
++ b1..9 bar #7ee07e 8
++ tb "médias de 30 entregas (sino!)" 2.6 #7ee07e
++ sac 🛵 6
+> O tempo de cada entrega é bem "torto": a maioria chega rápido, algumas demoram muito.
+a1..8 row 22 42 8
+a1 h=24
+a2 h=30
+a3 h=22
+a4 h=14
+a5 h=9
+a6 h=6
+a7 h=4
+a8 h=2
+ta 50 6
+sac 8 30 a=bounce
+> Agora pegamos 30 entregas e calculamos a MÉDIA delas. Depois outras 30, e mais outras...
+m1 50 60 a=pop
+m2 41 60 a=pop
+> Cada média vira um tijolinho no gráfico de baixo. A maioria cai no meio...
+m3 50 70
+m4 59 70
+m5 41 70
+m6 50 80
+m7 32 80
+m8 68 80
+m1 50 90
+m2 41 90
+m9 59 90
+m10 23 90
+m11 77 90
+m12 50 50
+> ...e as médias formam um SINO, mesmo com a população torta! É o Teorema do Limite Central.
+m1..12 o=0
+b1..9 row 18 96 8
+b1 h=2
+b2 h=5
+b3 h=12
+b4 h=22
+b5 h=28
+b6 h=22
+b7 h=12
+b8 h=5
+b9 h=2
+tb 50 54
+sac a=-
+
+@@ Distribuição t de Student
+::cena Medindo só 5 colegas
++ r1..5 🧍 7
++ regua 📏 7
++ n1..9 bar #4aa3ff 4
++ t1..9 bar #ff9f43 4
++ ln "normal" 2.6 #4aa3ff
++ lt "t: caudas mais grossas" 2.6 #ff9f43
++ ic "→ intervalo mais largo" 3 #ffd166
+> Para saber a altura média da turma, você mede só 5 colegas.
+r1..5 row 22 30 14
+regua 92 30
+> Com tão pouca gente, você também precisa ADIVINHAR quanto as alturas variam. Isso traz mais incerteza.
+r1..5 a=shake
+> A distribuição t é uma normal "mais cautelosa": suas caudas são mais grossas.
+r1..5 o=0 a=-
+regua o=0
+n1..9 row 16 92 8.5
+t1..9 row 19 92 8.5
+n1 h=2
+n2 h=7
+n3 h=20
+n4 h=38
+n5 h=50
+n6 h=38
+n7 h=20
+n8 h=7
+n9 h=2
+t1 h=6
+t2 h=11
+t3 h=21
+t4 h=33
+t5 h=40
+t6 h=33
+t7 h=21
+t8 h=11
+t9 h=6
+ln 30 14
+lt 70 14
+> Resultado: o intervalo de confiança fica mais largo. Medindo mais colegas, a t vai ficando igual à normal.
+t1 h=3
+t9 h=3
+ic 50 26 a=pop
+
+@@ Intervalo de confiança
+::cena A rede de pesca
++ alvo box #ffd166 0.5 80
++ peixe 🐟 7
++ i1..10 box #7ee07e 30 3.2
++ i11 box #ff7b7b 26 3.2
++ t1 "cada linha = uma amostra = uma rede" 2.8
++ t2 "95% das redes pegam o peixe" 3.2 #7ee07e
+> Existe um valor verdadeiro (o peixe 🐟), mas não sabemos onde ele está exatamente.
+alvo 50 56
+peixe 50 10 a=bounce
+> Cada amostra joga uma rede: o intervalo de confiança é o tamanho dessa rede.
+i1 46 22
+t1 50 94
+> Jogamos de novo, e de novo... cada amostra dá uma rede um pouco diferente.
+i2 55 28
+i3 43 34
+i4 51 40
+i5 58 46
+i6 47 52
+i7 40 58
+i8 53 64
+> Quase todas as redes pegam o peixe. Às vezes uma erra, como a vermelha: é o preço de não medir todo mundo.
+i9 49 70
+i10 57 76
+i11 76 82 a=shake
+> Com 95% de confiança, 95 em cada 100 redes pegam o peixe. A confiança é do MÉTODO, não de uma rede só.
+t1 o=0
+t2 50 94 a=pop
+i11 a=-
+
+@@ Margem de erro e tamanho da amostra
+::cena Precisão custa caro
++ r1 "30%" 2.6
++ r2 "42%" 2.6
++ r3 "55%" 2.6
++ eixo box #2a2f3d 80 1
++ iv box #ffd166 64 14
++ pp "👥 100 pessoas" 3.6
++ p2 "👥👥👥👥 400 pessoas" 3.6
++ p3 "👥 × 16 = 1.600 pessoas" 3.6
++ dica "metade da margem = 4 vezes mais gente" 3 #7ee07e
+> Pesquisa com 100 pessoas: o candidato tem 42%, mas a margem é de ±10 pontos. Uma faixa larga demais!
+eixo 50 66
+r1 10 76
+r2 50 76
+r3 90 76
+iv 50 58 l="32% a 52%"
+pp 50 20
+> Para cortar a margem pela metade (±5), não basta dobrar: é preciso QUADRUPLICAR a amostra.
+pp o=0
+p2 50 20 a=pop
+iv w=32 l="37% a 47%"
+> Com 1.600 pessoas, a margem cai para ±2,5 pontos.
+p2 o=0
+p3 50 20 a=pop
+iv w=16 l="±2,5"
+> Por isso pesquisas muito precisas são caras: a margem diminui com a RAIZ do tamanho da amostra.
+dica 50 92 a=pop
+
+@@ Distribuição qui-quadrado e IC da variância
+::cena Parafusos todos iguais?
++ a1..5 🔩 6
++ b1..5 🔩 6
++ la "lote bom ✅" 3 #7ee07e
++ lb "lote ruim ❌" 3 #ff7b7b
++ c1..10 bar #b48cff 7
++ tc "qui-quadrado: só positiva e torta para a direita" 2.8 #b48cff
+> Uma fábrica de parafusos quer que todos saiam quase do mesmo tamanho.
+a1..5 row 12 30 9
+la 30 14
+> Lote bom: todos parecidos (variância pequena). Lote ruim: uns curtos, outros compridos (variância grande).
+b1 58 30 s=0.6
+b2 67 30 s=1.4
+b3 76 30 s=0.8
+b4 85 30 s=1.7
+b5 93 30 s=0.5
+lb 75 14
+> Para medir e testar a variância usamos a QUI-QUADRADO: uma curva só com valores positivos e torta para a direita.
+c1..10 row 14 92 8
+c1 h=8
+c2 h=24
+c3 h=34
+c4 h=32
+c5 h=26
+c6 h=19
+c7 h=13
+c8 h=8
+c9 h=5
+c10 h=3
+tc 50 52
+> Como ela não é simétrica, o intervalo da variância tem os dois lados de tamanhos diferentes.
+c1 c=#ffd166
+c9..10 c=#ffd166
+
+@@ Hipóteses nula e alternativa
+::cena O julgamento
++ juiz 👩‍⚖️ 10
++ reu 🧑 9
++ h0 "H₀: inocente (até que se prove o contrário)" 2.8 #4aa3ff
++ h1 "H₁: culpado (o que a acusação quer mostrar)" 2.8 #ff7b7b
++ pv1..3 📁 6
++ v1 "provas fortes → rejeita H₀" 2.6 #ff7b7b
++ v2 "provas fracas → não rejeita H₀" 2.6 #7ee07e
+> No tribunal, todo réu começa INOCENTE. Essa é a hipótese nula, H₀: a situação "padrão".
+juiz 50 22
+reu 50 66
+h0 50 90
+> A acusação quer provar que ele é CULPADO: essa é a hipótese alternativa, H₁.
+h1 50 6
+> Se as provas forem FORTES, o juiz rejeita H₀ e condena.
+pv1..3 row 14 50 9 a=pop
+v1 72 46
+> Se as provas forem FRACAS, o juiz não diz "inocente comprovado", só "absolvido por falta de provas". Na estatística: "não rejeitamos H₀".
+pv2..3 o=0
+v1 o=0
+v2 72 46 a=pop
+
+@@ Estatística de teste, região crítica e valor crítico
+::cena O radar de velocidade
++ reg box #2a2f3d 80 8
++ zona box #ff7b7b 36.8 8
++ v40 "40" 2.4
++ v60 "60 (limite)" 2.4
++ v67 "67" 2.6 #ff7b7b
++ v90 "90 km/h" 2.4
++ c1 🚗 7
++ c2 🏎️ 7
++ ok "58 km/h: tudo certo ✅" 2.8 #7ee07e
++ mu "75 km/h: multa! 📸" 2.8 #ff7b7b
+> Numa rua de 60 km/h, o radar tem uma tolerância: só multa acima de uns 67 km/h.
+reg 50 70
+v40 10 82
+v60 42 82
+v90 90 82
+> 67 é o VALOR CRÍTICO. Tudo acima dele é a REGIÃO CRÍTICA (a zona vermelha).
+zona 71.6 70 l="região crítica"
+v67 53.2 82
+> Um carro passa a 58 km/h: fora da região crítica. Nada acontece (não rejeita H₀: "respeitou o limite").
+c1 38.8 52
+ok 38.8 32
+> Outro passa a 75 km/h: caiu na região crítica → multa (rejeita H₀). A velocidade medida é a ESTATÍSTICA DE TESTE.
+c2 66 52 a=shake
+mu 70 18
+
+@@ Valor-p
+::cena Dez caras seguidas
++ c1..10 🪙 5.6 "cara"
++ h0 "H₀: a moeda é honesta" 3 #4aa3ff
++ pv "se fosse honesta: 1 chance em 1.024 (≈ 0,1%)" 2.8 #ffd166
++ vp "valor-p ≈ 0,001 < α = 0,05 → rejeita H₀ 🤨" 3 #ff7b7b
+> Uma moeda dá cara... e cara... e cara... dez vezes seguidas!
+c1..10 row 9 48 9.2 a=pop
+> Partimos da hipótese de que ela é honesta (H₀).
+h0 50 14
+> Se fosse honesta, a chance de algo tão extremo seria de 1 em 1.024: cerca de 0,1%.
+pv 50 76
+> Esse 0,1% é o VALOR-P. Como é menor que α = 5%, rejeitamos H₀: desconfie da moeda!
+vp 50 90 a=pop
+c1..10 a=shake
+
+@@ Erros tipo I e II
+::cena O alarme de incêndio
++ al 🚨 10
++ fogo 🔥 10
++ ok1 😴 8
++ e1 "sem fogo, mas o alarme tocou: ERRO TIPO I (α)" 2.8 #ffd166
++ e2 "fogo, mas o alarme ficou quieto: ERRO TIPO II (β)" 2.8 #ff7b7b
++ sen "alarme mais sensível: menos tipo II, mais tipo I" 2.8 #4aa3ff
++ mel "sensor melhor (amostra maior): menos dos dois ✅" 2.8 #7ee07e
+> O alarme de incêndio pode errar de dois jeitos.
+al 50 40 a=pulse
+> Não há fogo nenhum, mas o alarme toca: falso alarme. É o ERRO TIPO I.
+al 30 40 a=shake
+ok1 70 40
+e1 50 80
+> Há fogo de verdade, mas o alarme fica quieto: é o ERRO TIPO II, o mais perigoso aqui.
+al a=- o=0.4
+ok1 o=0
+fogo 70 40 a=shake
+e1 o=0
+e2 50 80
+> Deixar o alarme mais sensível diminui o tipo II, mas aumenta os falsos alarmes (tipo I).
+fogo a=-
+al o=1 a=pulse
+e2 o=0
+sen 50 80
+> Para diminuir os DOIS ao mesmo tempo, só com um sensor melhor. Na estatística: aumentar a amostra.
+sen o=0
+mel 50 80 a=pop

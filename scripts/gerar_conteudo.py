@@ -93,6 +93,8 @@ def parse_extras(txt):
         if fx is None: PROBS.append('extras: linha solta ' + ln[:50]); continue
         if ln.startswith('\\tex '): fx['tex'] = ln[5:].strip(); continue
         if ln.startswith('::nota '): fx['nota'] = (fx['nota'] + ' ' + ln[7:]).strip(); continue
+        if ln.startswith('::pic '):
+            e_, _, t_ = ln[6:].partition(' | '); fx.setdefault('pic', []).append({'e': e_.strip(), 't': t_.strip()}); continue
         m = re.match(r'^\.(\d+)\s+(.*)$', ln)
         if m:
             cols = [c.strip() for c in m.group(2).split(' | ')]
@@ -118,7 +120,9 @@ def parse_simbolos(txt):
         if ln.startswith('@@ '):
             p = [x.strip() for x in ln[3:].split(' | ')]
             while len(p) < 3: p.append('')
-            e = {'tex': p[0], 'nome': p[1], 'ler': p[2], 's': '', 'x': '', 'c': [], 'r': ''}; g['items'].append(e); continue
+            e = {'tex': p[0], 'nome': p[1], 'ler': p[2], 's': '', 'x': '', 'c': [], 'r': '', 'pic': []}; g['items'].append(e); continue
+        if ln.startswith('::pic ') and e is not None:
+            e_, _, t_ = ln[6:].partition(' | '); e['pic'].append({'e': e_.strip(), 't': t_.strip()}); continue
         m = re.match(r'^::([sxcr])\s?(.*)$', ln)
         if m and e is not None:
             k, v = m.groups()
@@ -127,6 +131,97 @@ def parse_simbolos(txt):
             continue
         PROBS.append('símbolos: linha não reconhecida ' + ln[:60])
     return groups
+
+
+def expande(tok):
+    m = re.match(r'^([A-Za-z_]+)(\d+)\.\.(\d+)$', tok)
+    if m: return ['%s%d' % (m.group(1), i) for i in range(int(m.group(2)), int(m.group(3)) + 1)]
+    return [tok]
+
+
+def toks(s):
+    return re.findall(r'\w+="[^"]*"|"[^"]*"|\S+', s)
+
+
+def parse_cenas(txt):
+    """@@ conceito / ::cena título / + id glifo [tam] ["rótulo"] / + id bar #cor [larg] / + id box #cor w h / > legenda / alvo [row x y dx|col x y dy|at x y|x y] [k=v ...]"""
+    out = {}; cur = None; nome = None
+    for n, ln in enumerate(txt.replace('\r', '').split('\n'), 1):
+        s = ln.strip()
+        if not s or s.startswith('#'): continue
+        if s.startswith('@@ '):
+            nome = s[3:].strip(); cur = None; continue
+        if s.startswith('::cena'):
+            cur = {'t': s[6:].strip(), 'objs': [], 'steps': []}; out[nome] = cur; continue
+        if cur is None: PROBS.append('cenas linha %d solta' % n); continue
+        if s.startswith('+ '):
+            tk = toks(s[2:]); ids = expande(tk[0]); g = tk[1] if len(tk) > 1 else '?'
+            for i, id_ in enumerate(ids):
+                o = {'id': id_}
+                if g == 'bar': o.update(k='bar', c=tk[2] if len(tk) > 2 else '#4aa3ff'); o['w'] = float(tk[3]) if len(tk) > 3 else 6
+                elif g == 'box': o.update(k='box', c=tk[2], w=float(tk[3]), h=float(tk[4]))
+                elif g.startswith('"'):
+                    o.update(k='txt', g=g.strip('"'))
+                    rest = tk[2:]
+                    if rest and re.match(r'^[\d.]+$', rest[0]): o['sz'] = float(rest.pop(0))
+                    if rest and rest[0].startswith('#'): o['c'] = rest.pop(0)
+                else:
+                    o.update(k='g', g=g); rest = tk[2:]
+                    if rest and re.match(r'^[\d.]+$', rest[0]): o['sz'] = float(rest.pop(0))
+                    if rest and rest[0].startswith('"'): o['l0'] = rest[0].strip('"')
+                cur['objs'].append(o)
+            continue
+        if s.startswith('> '):
+            cur['steps'].append({'cap': s[2:].strip(), 'cmd': []}); continue
+        if not cur['steps']: PROBS.append('cena %s: comando antes do primeiro passo (linha %d)' % (nome, n)); continue
+        cur['steps'][-1]['cmd'].append((n, toks(s)))
+    res = {}
+    for nome, c in out.items():
+        objs = {o['id']: o for o in c['objs']}
+        estado = {}; frames = []
+        for st in c['steps']:
+            for n, tk in st['cmd']:
+                ids = expande(tk[0]); rest = tk[1:]
+                for i_ in ids:
+                    if i_ not in objs: PROBS.append('cena %s linha %d: objeto "%s" não definido' % (nome, n, i_))
+                pos = {}
+                if rest and rest[0] in ('row', 'col', 'at', 'grid'):
+                    kind = rest[0]; nums = []
+                    rest = rest[1:]
+                    while rest and re.match(r'^-?[\d.]+$', rest[0]): nums.append(float(rest.pop(0)))
+                    for j, i_ in enumerate(ids):
+                        if kind == 'row': pos[i_] = (nums[0] + j * nums[2], nums[1])
+                        elif kind == 'col': pos[i_] = (nums[0], nums[1] + j * nums[2])
+                        elif kind == 'at': pos[i_] = (nums[0], nums[1])
+                        elif kind == 'grid':  # x y dx dy cols
+                            cols = int(nums[4]); pos[i_] = (nums[0] + (j % cols) * nums[2], nums[1] + (j // cols) * nums[3])
+                elif len(rest) >= 2 and re.match(r'^-?[\d.]+$', rest[0]) and re.match(r'^-?[\d.]+$', rest[1]):
+                    for i_ in ids: pos[i_] = (float(rest[0]), float(rest[1]))
+                    rest = rest[2:]
+                props = {}
+                for kv in rest:
+                    if '=' not in kv: PROBS.append('cena %s linha %d: "%s" não entendido' % (nome, n, kv)); continue
+                    k, v = kv.split('=', 1); v = v.strip('"')
+                    props[k] = float(v) if k in ('s', 'o', 'h', 'w', 'r') else v
+                for i_ in ids:
+                    e = dict(estado.get(i_, {}))
+                    if i_ in pos: e['x'], e['y'] = pos[i_]
+                    e.update(props)
+                    if 'a' in props and props['a'] == '-': e.pop('a', None)
+                    if 'l' not in e and objs.get(i_, {}).get('l0'): e['l'] = objs[i_]['l0']
+                    if 'l' in props and props['l'] == '-': e.pop('l', None)
+                    if 'x' not in e: PROBS.append('cena %s linha %d: "%s" sem posição' % (nome, n, i_)); continue
+                    estado[i_] = e
+            frames.append({'cap': st['cap'], 'st': {k: dict(v) for k, v in estado.items()}})
+            for k in list(estado):  # animações de um passo só não continuam
+                if estado[k].get('a') == 'pop': estado[k].pop('a')
+        for f in frames:
+            for k, e in f['st'].items():
+                o = objs.get(k, {})
+                if o.get('k') in ('g', 'txt') and (e['x'] < 2 or e['x'] > 98 or e['y'] < 3 or e['y'] > 97): PROBS.append('cena %s: "%s" fora do quadro (%s, %s)' % (nome, k, e['x'], e['y']))
+        if len(frames) < 2: PROBS.append('cena %s com menos de 2 passos' % nome)
+        res[nome] = {'t': c['t'], 'objs': [{k: v for k, v in o.items() if k != 'l0'} for o in c['objs']], 'frames': frames}
+    return res
 
 
 def main():
@@ -139,6 +234,7 @@ def main():
     exer = json.load(open(os.path.join(FONTES, 'exercicios.json'), encoding='utf-8'))
     extras = parse_extras(rd('extras_conceitos.txt')) if os.path.exists(os.path.join(FONTES, 'extras_conceitos.txt')) else {}
     simb = parse_simbolos(rd('simbolos.txt')) if os.path.exists(os.path.join(FONTES, 'simbolos.txt')) else []
+    cenas = parse_cenas(rd('cenas.txt')) if os.path.exists(os.path.join(FONTES, 'cenas.txt')) else {}
 
     # ---- slugs ----
     us = set()
@@ -219,11 +315,21 @@ def main():
                 for m in re.finditer(r'C:([^.,;()]+?)(?= para| \(|[.,;]|$)', a):
                     o['alinks'].append(link('C:' + m.group(1).strip(), 'r'))
             o['v'] = [link(v, 'r') for v in e['v']]
+            if e['name'] in cenas: o['cena'] = cenas[e['name']]
             ex = extras.get(e['name'])
             if ex:
                 usados_extras.add(e['name']); o['cot'] = ex['cot']; o['fx'] = ex['fx']
             items.append(o)
         conceitos.append({'title': g['title'], 'slug': g['slug'], 'color': g['color'], 'intro': g['intro'], 'items': items})
+    for n in cenas:
+        if n not in cmap: PROBS.append('cena para conceito inexistente: ' + n)
+    if cenas:
+        f1 = [n for n in cmap if n not in cenas]
+        if f1: PROBS.append('conceitos sem cena (%d): %s' % (len(f1), ', '.join(f1)))
+        f2 = ['%s / %s' % (n, f['t']) for n, d in extras.items() for f in d['fx'] if not f.get('pic')]
+        if f2: PROBS.append('fórmulas sem historinha (%d): %s' % (len(f2), '; '.join(f2[:8])))
+        f3 = [s['nome'] for g in simb for s in g['items'] if not s['pic']]
+        if f3: PROBS.append('símbolos sem historinha (%d): %s' % (len(f3), ', '.join(f3[:8])))
     for n in extras:
         if n not in usados_extras: PROBS.append('extras para conceito inexistente: ' + n)
     falt = [e['name'] for g in conc for e in g['items'] if e['name'] not in extras]

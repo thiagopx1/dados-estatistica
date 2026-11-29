@@ -1,3 +1,4 @@
+import type { CenaT, Quadro } from '@/components/Cena';
 // Acesso ao conteúdo (gerado por scripts/gerar_conteudo.py a partir de scripts/fontes).
 import conceitosJson from '@/content/conceitos.json';
 import comandosJson from '@/content/comandos.json';
@@ -8,10 +9,10 @@ import simbolosJson from '@/content/simbolos.json';
 
 export type Link = { t: string; h: string; k?: string };
 export type Parte = { k: number; sym: string; ler: string; sig: string; ex: string };
-export type Formula = { t: string; tex: string; parts: Parte[]; nota: string };
+export type Formula = { t: string; tex: string; parts: Parte[]; nota: string; pic?: Quadro[] };
 export type Conceito = {
   name: string; slug: string; f?: string; o?: string; q?: string; w?: string; i?: string; s?: string; x?: string; e?: string; r?: string;
-  p: [string, string][]; a: string[]; alinks: Link[]; v: Link[]; cot?: string; fx?: Formula[];
+  p: [string, string][]; a: string[]; alinks: Link[]; v: Link[]; cot?: string; fx?: Formula[]; cena?: CenaT;
 };
 export type GrupoC = { title: string; slug: string; color: string; intro: string; items: Conceito[] };
 export type Comando = {
@@ -28,7 +29,7 @@ export type CmdEx = { name: string; o: string; s?: string; slug: string; ref?: s
 export type GrupoEx = { lang: 'r' | 'sql'; title: string; color: string; cmds: CmdEx[] };
 export type Etapa = { stage: string; x: string; dd?: string; s: string; z?: string; a: string; out?: string; m?: string; pk?: string[]; sql?: { c: string[]; v: any[][] } };
 export type Desafio = { id: string; emoji: string; title: string; level: string; lang: string; u: string[]; f: string[]; p: string; i: string; c: string; steps: Etapa[] };
-export type Simbolo = { tex: string; nome: string; ler: string; s: string; x: string; c: Link[]; r: string };
+export type Simbolo = { tex: string; nome: string; ler: string; s: string; x: string; c: Link[]; r: string; pic: Quadro[] };
 export type GrupoS = { title: string; intro: string; items: Simbolo[] };
 
 export const CONCEITOS = conceitosJson as unknown as GrupoC[];

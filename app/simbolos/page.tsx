@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { SIMBOLOS } from '@/lib/conteudo';
 import { Tex } from '@/components/Formula';
+import { Historinha } from '@/components/Cena';
 import { norm } from '@/lib/util';
 
 export const metadata = { title: 'Letras e símbolos', description: 'O que significa cada letra grega e símbolo da estatística: μ, σ, α, β, Δ, Σ, x̄, p̂ e outros.' };
@@ -21,6 +22,7 @@ export default function Simbolos() {
               <div key={s.nome} className="sc" id={ancora(s.nome)}>
                 <div className="top"><span className="big"><Tex t={s.tex} /></span><div><h3>{s.nome}</h3>{s.ler && <span className="ler">lê-se “{s.ler}”</span>}</div></div>
                 <p>{s.s}</p>
+                {s.pic.length > 0 && <Historinha q={s.pic} />}
                 {s.x && <div className="ex">🏠 <b>Exemplo:</b> {s.x}</div>}
                 {s.r && <div className="rr">💻 No R: {s.r.split(/\s+·\s+/).map((it, k) => { const m = it.match(/^(.+?\))\s+((?:calcula|dá|=)\s.+)$/); return <span key={k}>{k > 0 && ' · '}{m ? <><code>{m[1]}</code> {m[2]}</> : <code>{it}</code>}</span>; })}</div>}
                 {s.c.length > 0 && <div className="see" style={{ marginTop: 8 }}>{s.c.map((l) => <Link key={l.h} className="cl" href={l.h}>💡 {l.t}</Link>)}</div>}

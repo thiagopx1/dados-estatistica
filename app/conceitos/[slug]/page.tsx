@@ -6,6 +6,7 @@ import Widget from '@/components/Widget';
 import { CodeBlock } from '@/components/Codigo';
 import { Visita } from '@/components/Progresso';
 import { esc } from '@/lib/util';
+import { Cena } from '@/components/Cena';
 
 export function generateStaticParams() {
   return todosConceitos().map(({ e }) => ({ slug: e.slug }));
@@ -37,7 +38,7 @@ export default async function Conceito({ params }: { params: Promise<{ slug: str
       {e.q && <div className="think">💡 <b>Pense assim:</b> {e.q}</div>}
 
       {e.cot && (
-        <div className="blk"><div className="lb">{N()} No dia a dia</div><div className="cot" dangerouslySetInnerHTML={{ __html: '🏠 ' + esc(e.cot).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>') }} /></div>
+        <div className="blk"><div className="lb">{N()} No dia a dia</div>{e.cena && <Cena cena={e.cena} />}<div className={'cot' + (e.cena ? ' cot-txt' : '')} dangerouslySetInnerHTML={{ __html: '🏠 ' + esc(e.cot).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>') }} /></div>
       )}
       {e.w && (
         <div className="blk"><div className="lb">{N()} Mexa e veja</div><Widget nome={e.w} /></div>

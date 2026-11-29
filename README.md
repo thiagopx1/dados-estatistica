@@ -4,9 +4,10 @@ Conceitos, comandos e exercícios das aulas de Análise de Dados e Estatística 
 
 Plataforma de estudo com:
 
-- **💡 Conceitos** (55): ideia em uma frase, analogia, exemplo do dia a dia, figura interativa, fórmula peça por peça, exemplo resolvido, código R que roda no navegador, interpretação e cuidados.
-- **Σ Fórmulas** (78): cada fórmula em LaTeX com as partes coloridas e explicadas (como se lê, o que significa, valor no exemplo).
-- **α Letras e símbolos** (53): μ, σ, α, β, Δ, Σ, x̄, p̂… com leitura, significado, exemplo e onde aparecem.
+- **💡 Conceitos** (55): ideia em uma frase, analogia, animação do dia a dia, figura interativa, fórmula peça por peça, exemplo resolvido, código R que roda no navegador, interpretação e cuidados.
+- **Σ Fórmulas** (78): cada fórmula em LaTeX com uma historinha em desenhos e as partes coloridas e explicadas (como se lê, o que significa, valor no exemplo).
+- **α Letras e símbolos** (53): μ, σ, α, β, Δ, Σ, x̄, p̂… com leitura, significado, historinha em desenhos, exemplo e onde aparecem.
+- **Menu secundário** em cada seção, com todos os itens agrupados e um filtro.
 - **📘 Comandos** R e SQL (259), **🧩 Como fazer…** (117 problemas resolvidos) e **📖 Glossário** (61 termos).
 - **🏋️ Exercícios** (777) e **🏆 Desafios** (8) com R ([webR](https://docs.r-wasm.org/webr/)) e SQL ([sql.js](https://sql.js.org)) rodando no navegador, com correção automática.
 - **📈 Progresso** salvo no navegador e, com login Google opcional, no banco Neon.
@@ -43,7 +44,7 @@ saída esperada
 ::v veja também | C:Nome de um conceito
 ```
 
-Fórmulas e exemplos do dia a dia ficam em `scripts/fontes/extras_conceitos.txt`; os símbolos em `scripts/fontes/simbolos.txt` (o formato está explicado no topo de cada arquivo).
+Fórmulas, exemplos do dia a dia e as historinhas ilustradas das fórmulas (`::pic`) ficam em `scripts/fontes/extras_conceitos.txt`; os símbolos em `scripts/fontes/simbolos.txt`; as animações "No dia a dia" de cada conceito em `scripts/fontes/cenas.txt` (o formato está explicado no topo de cada arquivo).
 
 Depois de editar, rode:
 

@@ -1,8 +1,6 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { EXERCICIOS, todosCmdEx } from '@/lib/conteudo';
-import { ExSide } from '@/components/ExIndice';
-import { indiceEx } from '@/lib/exindice';
 import { ListaEx, Motor } from '@/components/Exercicios';
 import { Visita } from '@/components/Progresso';
 
@@ -24,11 +22,10 @@ export default async function Pratica({ params }: { params: Promise<{ lang: 'r' 
   const prev = list[i - 1], next = list[i + 1];
   const h = `/exercicios/${lang}/${slug}`;
   return (
-    <div className="content wide">
+    <div className="content">
       <Visita h={h} t={'Exercícios: ' + c.name} />
       <div className="crumbs"><Link href={'/exercicios?lang=' + lang}>Exercícios {lang === 'r' ? 'R' : 'SQL'}</Link> › <span>{g.title}</span><span style={{ marginLeft: 'auto' }}><Motor /></span></div>
-      <div className="ex-layout">
-        <ExSide grupos={indiceEx().filter((x) => x.lang === lang)} atual={h} />
+      <div>
         <section>
           <div className="cmdh" style={{ ['--a' as any]: g.color }}>
             <div className="grp">{g.title} · {lang === 'r' ? 'R' : 'SQL'}</div>

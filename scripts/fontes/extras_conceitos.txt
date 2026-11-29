@@ -17,6 +17,10 @@
 .4 s | ésse | desvio padrão calculado na amostra. Estima σ. | variação da altura dessas 1.000 pessoas
 ::nota A seta mostra a direção da inferência: usamos o que medimos na amostra para estimar o que não conseguimos medir na população.
 
+::pic 👥👥👥👥👥 | população: todos (μ, σ)
+::pic 🎲 | sorteio
+::pic 👥 | amostra: alguns (x̄, s)
+::pic 🔍 x̄ ≈ μ | a amostra estima a população
 @@ Tipos de variável
 ::cot Pense no cadastro de um aplicativo de delivery: **bairro** (qualitativa nominal: não tem ordem), **avaliação de 1 a 5 estrelas** (qualitativa ordinal: tem ordem, mas "5 estrelas" não é exatamente o dobro de "2,5"), **número de pedidos no mês** (quantitativa discreta: se conta) e **tempo de entrega em minutos** (quantitativa contínua: se mede, pode ser 32,7 min).
 
@@ -29,12 +33,20 @@
 .3 n | ene | o contador vai até o último valor (n = quantidade de valores). | n = 5
 .4 x_i | x índice i | o i-ésimo valor da lista: x₁ é o primeiro, x₂ o segundo… | x₁=3, x₂=6, x₃=5, x₄=7, x₅=9
 ::nota No exemplo: Σx = 3 + 6 + 5 + 7 + 9 = 30.
+::pic 3 · 6 · 5 · 7 · 9 | os valores x₁ … x₅
+::pic Σ | a ordem: some todos!
+::pic ➕➕➕➕ | 3 + 6 + 5 + 7 + 9
+::pic 30 | Σx = 30
 ::fx Soma dos quadrados × quadrado da soma
 \tex [[1|\sum x_i^2]] \neq [[2|\left(\sum x_i\right)^2]]
 .1 \sum x_i^2 | soma de x ao quadrado | primeiro eleva CADA valor ao quadrado, depois soma. | 9 + 36 + 25 + 49 + 81 = 200
 .2 (\sum x_i)^2 | soma de x, ao quadrado | primeiro soma tudo, depois eleva o total ao quadrado. | 30² = 900
 ::nota A ordem das operações muda o resultado: preste atenção em onde está o parêntese.
 
+::pic 3² 6² 5² 7² 9² | eleva cada um
+::pic ➕ = 200 | depois soma: Σx²
+::pic (3+6+5+7+9)² | soma primeiro…
+::pic 30² = 900 | …depois eleva: (Σx)²
 @@ Valores ignorados (NA e o código 99)
 ::cot Imagine uma planilha de idades em que quem não respondeu ficou com "99". Se você calcular a média assim, é como se várias pessoas tivessem 99 anos: a média dispara. É igual a colocar um "0" na nota de quem faltou à prova e dizer que a turma foi mal: o zero não é uma nota de verdade, é falta de informação. No R, o certo é trocar o código por NA (Not Available, "não disponível").
 ::fx Média só com os valores válidos
@@ -43,6 +55,10 @@
 .2 n | ene válidos | conta só os valores válidos, não o total de linhas. | 6 (e não 8)
 ::nota Resultado: 167 ÷ 6 = 27,8 anos. Com os 99 dentro, daria 365 ÷ 8 = 45,6 anos (absurdo). No R: mean(x, na.rm = TRUE).
 
+::pic 🧑🧑❓🧑🧑❓🧑🧑 | 8 respostas, 2 com código 99
+::pic 🚫99 → NA | tira quem não respondeu
+::pic ➕ 167 | soma só os válidos
+::pic ➗ 6 = 27,8 | divide só pelos válidos
 @@ Frequências: absoluta, relativa e acumulada
 ::cot Numa sala de 40 alunos, 10 vieram de ônibus. Isso é a frequência **absoluta** (10 pessoas). Dizer que 25% vieram de ônibus é a frequência **relativa** (10 ÷ 40). Agora some na ordem "a pé, bicicleta, ônibus, carro": a **acumulada** responde perguntas como "quantos gastaram no máximo uma passagem?".
 ::fx Frequência relativa
@@ -50,24 +66,40 @@
 .1 fr_i | éfe-erre i | a fração (de 0 a 1) dos dados que está na categoria i. Multiplique por 100 para ter %. | 3 ÷ 10 = 0,3 (30%)
 .2 f_i | éfe i (frequência absoluta) | quantas vezes a categoria i aparece. | 3 mulheres com 2 filhos
 .3 n | ene | o total de observações. | 10 mulheres
+::pic 🚌🚌🚌🚌 | f = 4 vieram de ônibus
+::pic 👥 ×10 | n = 10 alunos
+::pic 4 ➗ 10 | fr = f ÷ n
+::pic 0,4 = 40% | a fração do total
 ::fx Frequência acumulada
 \tex [[1|F_i]] = [[2|f_1 + f_2 + \cdots + f_i]]
 .1 F_i | éfe maiúsculo i | quantos dados há até a categoria i (inclusive). | F do "2 filhos" = 7
 .2 f_1 + \cdots + f_i | soma das frequências até i | some as contagens desde a primeira linha até a linha atual. | 2 + 2 + 3 = 7
 ::nota Dividindo por n: 7 ÷ 10 = 70% das mulheres têm até 2 filhos. A última linha sempre dá n (100%).
 
+::pic 🚶🚶🚶 | f₁ = 3
+::pic + 🚲🚲 | f₂ = 2 → F₂ = 5
+::pic + 🚌🚌🚌🚌 | f₃ = 4 → F₃ = 9
+::pic 🎯 10 | no fim, F = n (100%)
 @@ Classes (intervalos de classe)
 ::cot Uma loja de roupas não tem um cabide para cada altura exata de cliente: ela agrupa em P, M, G e GG. Classes fazem o mesmo com números: em vez de listar 60 pesos diferentes, você cria faixas (2000 a 2500 g, 2500 a 3000 g…) e conta quantos caem em cada uma.
 ::fx Número de classes (critério da raiz)
 \tex [[1|k]] \approx [[2|\sqrt{n}]]
 .1 k | cá | quantas classes (faixas) usar. Arredonde para cima. | 4 classes
 .2 \sqrt{n} | raiz de ene | raiz quadrada do número de dados. | √10 = 3,16 → 4
+::pic 📋 ×10 | n = 10 dados
+::pic √ | tira a raiz
+::pic 3,16 ⬆️ 4 | arredonda para cima
+::pic 🗂️🗂️🗂️🗂️ | k = 4 classes
 ::fx Amplitude de cada classe
 \tex [[1|h]] = \frac{[[2|\max - \min]]}{[[3|k]]}
 .1 h | agá | a largura de cada faixa. Costuma-se arredondar para um número "redondo". | 1675 → 2000
 .2 \max - \min | máximo menos mínimo | a amplitude total dos dados. | 7900 − 1200 = 6700
 .3 k | cá | o número de classes escolhido. | 4
 
+::pic ⬇️1200 ⬆️7900 | menor e maior valor
+::pic 📏 6700 | amplitude total
+::pic ➗ 4 | divide pelas k classes
+::pic h ≈ 2000 | largura de cada faixa
 @@ Escolha do gráfico
 ::cot Escolher o gráfico é como escolher o recipiente: sopa vai no prato fundo, bife vai no prato raso. **Pizza ou barras** servem para categorias ("qual app de transporte você usa?"); **histograma ou box-plot** para medidas ("quanto tempo você espera o ônibus?"); **dispersão** para ver se duas medidas andam juntas ("horas de estudo × nota").
 
@@ -80,6 +112,10 @@
 .3 \text{largura} | largura da classe | o tamanho da faixa (limite superior − inferior). | 400 g
 ::nota Assim, a ÁREA de cada barra (densidade × largura) é exatamente a proporção de dados da classe, e a área total do histograma é 1.
 
+::pic 🧺 20% | proporção na classe
+::pic ↔️ 400 g | largura da classe
+::pic ➗ | altura = proporção ÷ largura
+::pic ▭ área = 20% | a área é a proporção
 @@ Ogiva (frequência acumulada)
 ::cot No aplicativo do banco, o gráfico "quanto já gastei no mês" só sobe: dia 5 você gastou R$ 300, dia 15 já são R$ 900, dia 30 chegou a R$ 2.000. A ogiva é esse mesmo gráfico para dados: em cada ponto ela mostra quanto já foi acumulado até ali.
 ::fx Ponto da ogiva
@@ -88,6 +124,10 @@
 .2 F_i/n | acumulada relativa | a proporção de dados até o fim da classe (no eixo y). | 8 ÷ 10 = 80%
 ::nota Leitura: "80% dos salários são menores que 5000".
 
+::pic 🗂️ até 5000 | fim da classe (eixo x)
+::pic 🧮 8 de 10 | acumulado até ali
+::pic 📍 (5000; 80%) | marca o ponto
+::pic 📈 | liga os pontos: só sobe
 @@ Média
 ::cot Cinco amigos racham uma pizza de R$ 90 com mais uma de R$ 60: o total é R$ 150 e cada um paga R$ 30. Isso é a média: "se todo mundo pagasse igual, quanto daria?". Também é a sua média de consumo de combustível no carro, a média de gols por jogo do seu time e a média que define se você passa na disciplina.
 ::fx Média amostral
@@ -95,6 +135,10 @@
 .1 \bar{x} | x barra | a média da amostra: o resultado da conta. | 6
 .2 \sum x_i | soma de x i | some todos os valores. | 3 + 6 + 5 + 7 + 9 = 30
 .3 n | ene | quantos valores existem. | 5
+::pic 🍕🍕🍕 🍕🍕🍕🍕🍕🍕 … | cada um tem um tanto (x₁, x₂, …)
+::pic 🧺 = 30 🍕 | junta tudo: Σx = 30
+::pic ➗ 🧒👧👦👩🧑 | divide pelo número de pessoas: n = 5
+::pic 🍕×6 para cada | x̄ = 6
 ::fx Média da população
 \tex [[1|\mu]] = \frac{[[2|\sum x_i]]}{[[3|N]]}
 .1 \mu | mi | a média de TODA a população (letra grega = população). | média de todos os bebês nascidos no ano
@@ -102,23 +146,39 @@
 .3 N | ene maiúsculo | o tamanho da população inteira. |
 ::nota A conta é a mesma; o que muda é o "de quem": amostra (x̄, n) ou população (μ, N).
 
+::pic 🌎👥👥👥👥 | TODOS: tamanho N
+::pic ➕ | soma de todos
+::pic ➗ N | divide por N
+::pic μ | a média verdadeira (quase nunca conhecida)
 @@ Mediana
 ::cot Cinco pessoas numa mesa de bar ganham R$ 2 mil, 2,5 mil, 3 mil, 3,5 mil e 4 mil. Entra um jogador de futebol que ganha R$ 1 milhão. A média vai para mais de R$ 169 mil (ninguém ali ganha isso!), mas a mediana, o salário "do meio" da fila, muda pouco: vai de 3 mil para 3,25 mil. É por isso que se fala em "renda mediana" do país.
 ::fx Posição da mediana (n ímpar)
 \tex \text{Md} = x_{\left( [[1|\frac{n+1}{2}]] \right)}
 .1 \frac{n+1}{2} | ene mais um sobre dois | a posição do valor do meio, depois de ORDENAR os dados. | (5 + 1) ÷ 2 = 3ª posição → 5
+::pic 7 2 9 4 5 | dados soltos
+::pic 2 4 5 7 9 | ordena!
+::pic (5 + 1) ÷ 2 = 3ª | posição do meio
+::pic 👉 5 | mediana = 5
 ::fx Mediana (n par)
 \tex \text{Md} = \frac{[[1|x_{(n/2)}]] + [[2|x_{(n/2+1)}]]}{2}
 .1 x_{(n/2)} | x na posição ene sobre dois | o valor que fica logo antes do meio. | 3ª posição → 5
 .2 x_{(n/2+1)} | x na posição seguinte | o valor logo depois do meio. | 4ª posição → 7
 ::nota No exemplo par (2, 4, 5, 7, 9, 12): (5 + 7) ÷ 2 = 6. O parêntese no índice, x₍ᵢ₎, quer dizer "o i-ésimo valor depois de ordenar".
 
+::pic 2 4 5 7 9 12 | n = 6 (par)
+::pic 5 · 7 | os dois do meio
+::pic (5 + 7) ÷ 2 | média dos dois
+::pic 6 | mediana = 6
 @@ Moda
 ::cot A moda é o "mais pedido": o sabor de pizza que mais sai na pizzaria, o tamanho de tênis que a loja mais vende (por isso tem mais estoque dele), a música que mais tocou no seu ano. Funciona até com coisas que não são números, como cores ou nomes.
 ::fx Moda
 \tex \text{Mo} = \text{valor com a maior } [[1|f_i]]
 .1 f_i | frequência | quantas vezes cada valor aparece. A moda é o que tem a maior contagem. | o 3 aparece 3 vezes → moda = 3
 
+::pic 🍅🧀🍅🌶️🍅 | os pedidos
+::pic 🍅×3 🧀×1 🌶️×1 | conta cada um
+::pic 👑🍅 | o que mais aparece
+::pic Mo = 🍅 | é a moda
 @@ Média × Mediana: qual usar?
 ::cot Ao procurar apartamento, o site diz "preço médio do bairro: R$ 1,2 milhão". Mas basta uma cobertura de R$ 15 milhões para puxar essa média. A mediana diz quanto custa o apartamento "do meio": se ela for R$ 600 mil, você sabe que metade dos imóveis custa menos que isso. Com valores extremos, desconfie da média.
 ::fx Efeito de um valor extremo
@@ -126,6 +186,10 @@
 .1 \bar{x} | média | usa o VALOR de todos, então um número gigante muda tudo. | sem o 40: 6 · com o 40: 9,4
 .2 \text{Md} | mediana | só olha a POSIÇÃO do meio, então o extremo quase não muda nada. | sem o 40: 6 · com o 40: 6,5
 
+::pic 🏠🏠🏠🏠🏠 | média = mediana
+::pic + 🏰 | chega um valor gigante
+::pic ⚖️💥 | a média dispara
+::pic 📍 | a mediana quase não se mexe
 @@ Assimetria
 ::cot Pense no tempo que as pessoas levam para chegar ao trabalho: a maioria leva 20 a 40 minutos, mas alguns levam 2 horas. Esses poucos "esticam" o gráfico para a direita (cauda à direita) e puxam a média para cima. Já a idade de aposentadoria tem o contrário: quase todo mundo se aposenta perto dos 60, e poucos bem antes (cauda à esquerda).
 ::fx Comparando média e mediana
@@ -134,18 +198,30 @@
 .2 \text{Md} | mediana | fica no meio da fila, longe da influência da cauda. | 2 750
 ::nota Se x̄ ≈ Md, a distribuição é aproximadamente simétrica; se x̄ < Md, a cauda é à esquerda.
 
+::pic ⛰️➡️〰️ | cauda longa à direita
+::pic 🔴 → | a média vai atrás da cauda
+::pic 🔵 | a mediana fica perto do monte
+::pic 🔴 > 🔵 | média > mediana: à direita
 @@ Quartis
 ::cot Numa corrida de rua com 1.000 participantes, os quartis cortam a lista de chegada em 4 grupos de 250. Se você chegou no tempo do Q1, ficou entre os 25% mais rápidos; no Q2 (a mediana), exatamente no meio; depois do Q3, entre os 25% mais lentos.
 ::fx Posição do quartil (método do curso)
 \tex [[1|n]] \cdot [[2|p]] \;\Rightarrow\; \begin{cases} \text{não inteiro: arredonde para cima} \\ \text{inteiro: média dessa posição e da seguinte} \end{cases}
 .1 n | ene | quantos dados há (já ordenados). | 10
 .2 p | pê | a proporção do quartil: 0,25 para Q1, 0,5 para Q2 e 0,75 para Q3. | Q1: 10 · 0,25 = 2,5 → posição 3 → Q1 = 4
+::pic 🔢 ×10 | n = 10, ordenados
+::pic 10 × 0,25 = 2,5 | n · p
+::pic ⬆️ 3ª posição | quebrado: arredonda para cima
+::pic Q1 = 4 | o valor dessa posição
 ::fx Distância interquartílica
 \tex [[1|DI]] = [[2|Q_3]] - [[3|Q_1]]
 .1 DI | dê-í | a largura dos 50% de dados do meio. | 5
 .2 Q_3 | quê três | deixa 75% dos dados abaixo. | 9
 .3 Q_1 | quê um | deixa 25% dos dados abaixo. | 4
 
+::pic Q1 = 4 | 25% abaixo
+::pic Q3 = 9 | 75% abaixo
+::pic ↔️ | a distância entre eles
+::pic DI = 5 | largura do miolo
 @@ Percentil
 ::cot Na consulta do pediatra, o médico diz: "seu bebê está no percentil 80 de altura". Significa que ele é mais alto que 80% dos bebês da mesma idade (e mais baixo que 20%). No vestibular é igual: ficar no percentil 95 é ter nota maior que 95% dos candidatos.
 ::fx Percentil k
@@ -154,6 +230,10 @@
 .2 n \cdot k/100 | ene vezes cá sobre cem | a posição (mesma regra dos quartis: inteiro → média com a seguinte; quebrado → arredonde para cima). | 60 · 0,9 = 54 → média do 54º e do 55º
 ::nota P25 = Q1, P50 = mediana, P75 = Q3.
 
+::pic 👶👶👶👶👶👶👶👶👶👶 | ordena o grupo
+::pic k = 90 | qual percentil?
+::pic 60 × 0,9 = 54 | posição
+::pic 🎯 P90 | 90% ficam abaixo
 @@ Amplitude total
 ::cot A previsão do tempo diz "mínima de 14 °C e máxima de 31 °C": a amplitude térmica é 17 graus. Ela diz o tamanho do "esticão" entre o menor e o maior valor, mas não conta nada sobre o que acontece no meio. E basta um dia atípico para mudá-la.
 ::fx Amplitude
@@ -162,6 +242,10 @@
 .2 x_{\max} | x máximo | o maior valor. | 9
 .3 x_{\min} | x mínimo | o menor valor. | 3
 
+::pic ❄️ 3 | o menor
+::pic ☀️ 9 | o maior
+::pic 9 − 3 | maior menos menor
+::pic ↕️ 6 | amplitude
 @@ Variância e desvio padrão
 ::cot Dois ônibus chegam, em média, às 8h. A linha A chega sempre entre 7h58 e 8h02; a linha B chega às vezes 7h40, às vezes 8h25. A média é a mesma, mas na linha B você nunca sabe quando sair de casa: ela tem **desvio padrão** maior. O desvio padrão mede "o quanto, tipicamente, cada valor se afasta da média".
 ::fx Variância amostral
@@ -170,10 +254,18 @@
 .2 \sum | somatório | some para todos os valores. | 9 + 0 + 1 + 1 + 9 = 20
 .3 (x_i - \bar{x}) | x i menos x barra | o desvio: quanto cada valor está acima (+) ou abaixo (−) da média. Elevado ao quadrado para o sinal sumir. | −3, 0, −1, 1, 3
 .4 n - 1 | ene menos um | divisor da amostra (correção de Bessel): compensa o fato de x̄ ter sido calculada com os próprios dados. | 5 − 1 = 4
+::pic 📍 x̄ = 6 | a média
+::pic ↔️ −3 0 −1 1 3 | quanto cada um se afasta
+::pic ² → 9 0 1 1 9 | ao quadrado (some o sinal)
+::pic ➕ 20 ➗ 4 = 5 | soma e divide por n − 1
 ::fx Desvio padrão
 \tex [[1|s]] = [[2|\sqrt{s^2}]]
 .1 s | ésse | o desvio padrão, na MESMA unidade dos dados (anos, reais, kg). | 2,236
 .2 \sqrt{s^2} | raiz da variância | a raiz desfaz o "ao quadrado" da variância. | √5 = 2,236
+::pic s² = 5 | variância (unidade²)
+::pic √ | tira a raiz
+::pic s ≈ 2,24 | volta para a unidade dos dados
+::pic 🚌↔️ | o afastamento típico da média
 ::fx Na população
 \tex [[1|\sigma^2]] = \frac{\sum (x_i - [[2|\mu]])^2}{[[3|N]]}
 .1 \sigma^2 | sigma ao quadrado | a variância da população. |
@@ -181,6 +273,10 @@
 .3 N | ene maiúsculo | o tamanho da população: aqui se divide por N, não por N − 1. |
 ::nota O R (var e sd) usa sempre a fórmula da amostra, com n − 1.
 
+::pic 🌎👥👥👥 | todos os valores
+::pic μ | média de todos
+::pic ➕ (x − μ)² | desvios ao quadrado
+::pic ➗ N | divide por N: σ²
 @@ Coeficiente de variação (CV)
 ::cot Um elefante que varia 5 kg de peso por semana está estável; um gato que varia 5 kg está muito doente. Os mesmos 5 kg significam coisas diferentes conforme o tamanho do bicho. O CV resolve isso: ele mede a variação **em relação à média**, em porcentagem.
 ::fx Coeficiente de variação
@@ -190,6 +286,10 @@
 .3 \bar{x} | média | o "tamanho" típico dos dados. | 3200 g
 ::nota Regra prática de muitos livros: CV até ~15% = pouca variação; 15% a 30% = média; acima de 30% = grande.
 
+::pic 🐈 ± 5 kg | quanto varia (s)
+::pic ⚖️ 5 kg | tamanho típico (x̄)
+::pic ➗ × 100 | divide e vira %
+::pic 😱 100% | variação relativa
 @@ Regra empírica (68-95-99,7)
 ::cot A altura de homens adultos tem forma de sino, com média perto de 1,75 m e desvio de uns 7 cm. Então cerca de 68% dos homens têm entre 1,68 e 1,82 m, 95% entre 1,61 e 1,89 m, e quase todos (99,7%) entre 1,54 e 1,96 m. Por isso alguém com 2,10 m chama tanta atenção: está muito além de 3 desvios.
 ::fx Faixas da regra empírica
@@ -200,6 +300,10 @@
 .4 68/95/99{,}7\% | porcentagens | a fração aproximada dos dados dentro de 1, 2 e 3 desvios. | 2300 a 4100 g → ~95% dos bebês
 ::nota Só vale para distribuições em forma de sino (aproximadamente normais).
 
+::pic 🔔 | dados em forma de sino
+::pic ± 1 s → 68% | 2 de cada 3
+::pic ± 2 s → 95% | quase todos
+::pic ± 3 s → 99,7% | praticamente todos
 @@ Distância interquartílica (DI)
 ::cot Para saber o preço "normal" de um pão francês na sua cidade, você descarta a padaria gourmet caríssima e a promoção relâmpago, e olha a faixa onde estão as padarias do meio. A DI é exatamente isso: o tamanho da faixa dos 50% de valores centrais, ignorando os extremos.
 ::fx Distância interquartílica
@@ -209,6 +313,10 @@
 .3 Q_1 | primeiro quartil | o valor que deixa 25% abaixo. | 4
 ::nota Com o 40 nos dados, a amplitude seria 38, mas a DI continua 5: ela é resistente a valores extremos.
 
+::pic 🥖🥖🥖🥖🥖🥖🥖🥖🥖 | preços ordenados
+::pic ✂️ ✂️ | corta as pontas
+::pic 📦 Q1 … Q3 | a metade do meio
+::pic DI = Q3 − Q1 | a largura dela
 @@ Box-plot
 ::cot O box-plot é o "resumo de 5 segundos" de uma lista de preços: a caixa mostra onde está a metade do meio (os preços normais), o traço dentro é o preço do meio, os bigodes vão até os preços ainda razoáveis, e os pontinhos soltos são os absurdos (o produto em promoção relâmpago ou o importado caríssimo).
 ::fx Limites dos bigodes
@@ -219,12 +327,20 @@
 .4 LS | limite superior | acima dele, o valor é outlier. | 9 + 7,5 = 16,5
 .5 Q_3 | terceiro quartil | a borda de cima da caixa. | 9
 
+::pic 📦 Q1 a Q3 | a caixa
+::pic DI × 1,5 | a folga permitida
+::pic ⬅️ Q1 − folga · Q3 + folga ➡️ | os limites
+::pic ● fora = outlier | o que passar deles
 @@ Outliers (valores atípicos)
 ::cot No extrato do cartão, todo mês você gasta entre R$ 1.500 e R$ 2.500. Aparece um mês de R$ 12.000: é um outlier. Pode ser um erro (cobrança indevida), um fato real e importante (viagem de férias) ou fraude. Por isso outlier não se apaga automaticamente: primeiro se investiga.
 ::fx Regra do 1,5 · DI
 \tex [[1|x]] < Q_1 - 1{,}5\,DI \quad \text{ou} \quad [[1|x]] > Q_3 + 1{,}5\,DI
 .1 x | x | qualquer valor dos dados que caia fora dos limites é chamado de outlier. | 40 > 16,5 → outlier
 
+::pic 📏 limites | Q1 − 1,5·DI e Q3 + 1,5·DI
+::pic 💳💳💳 | valores dentro: normais
+::pic 💥 12.000 | passou do limite
+::pic 🔎 | outlier: investigue!
 @@ Tabela cruzada
 ::cot Uma pesquisa pergunta o time do coração e a cidade de cada pessoa. Uma tabela cruzada põe as cidades nas linhas e os times nas colunas: cada célula diz quantas pessoas de tal cidade torcem para tal time. As margens (totais) mostram cada variável sozinha.
 ::fx Célula e margens
@@ -233,6 +349,10 @@
 .2 n_{i\cdot} | total da linha i | soma da linha: quantos há na categoria i, qualquer que seja a coluna. | total de mulheres = 5
 .3 n | total geral | todas as pessoas da tabela. | 8
 
+::pic ▦ | linhas × colunas
+::pic 🔲 3 | célula: uma combinação
+::pic ➡️ 5 · ⬇️ 4 | margens: totais
+::pic Σ 8 | total geral
 @@ Percentual por linha, coluna ou total
 ::cot "Entre os gaúchos, quantos % são gremistas?" divide pelo total de gaúchos (linha). "Entre os gremistas, quantos % são gaúchos?" divide pelo total de gremistas (coluna). Mesma célula, perguntas diferentes, respostas diferentes. A palavra "entre" diz qual total usar.
 ::fx Os três percentuais
@@ -242,6 +362,10 @@
 .3 n_{\cdot j} | total da coluna | use quando a pergunta é "entre os da coluna…". | 4 fumantes → 75%
 .4 n | total geral | use para "do conjunto todo…". | 8 pessoas → 37,5%
 
+::pic 30 | a célula
+::pic ➡️ ÷ 50 = 60% | entre os da LINHA
+::pic ⬇️ ÷ 40 = 75% | entre os da COLUNA
+::pic 🌐 ÷ 100 = 30% | do TOTAL
 @@ Comparar grupos com box-plots
 ::cot Para decidir entre dois caminhos para o trabalho, você anota o tempo de cada um por um mês e desenha um box-plot de cada. Um caminho pode ter mediana menor (mais rápido em geral) mas caixa larguíssima (imprevisível); o outro pode ser um pouco mais lento, mas sempre igual. Ver os dois lado a lado ajuda a escolher.
 ::fx O que comparar
@@ -249,12 +373,20 @@
 .1 \text{Md} | mediana de cada grupo | a POSIÇÃO: qual grupo tem valores maiores. | F = 3,1 kg · M = 3,4 kg
 .2 DI | distância interquartílica de cada grupo | a DISPERSÃO: qual grupo é mais variável (caixa mais larga). | caixas parecidas → dispersão parecida
 
+::pic 🚗📦 🚌📦 | um box-plot por grupo
+::pic 📍 vs 📍 | medianas: quem é maior?
+::pic ↔️ vs ↔️ | caixas: quem varia mais?
+::pic 🏁 | decida olhando os dois
 @@ Gráfico de dispersão
 ::cot Anote, para cada dia do mês, a temperatura máxima e quantos sorvetes a sorveteria vendeu. Cada dia vira um ponto. Se os pontos sobem da esquerda para a direita, dias mais quentes têm mais vendas: as duas variáveis andam juntas.
 ::fx Cada ponto é um par
 \tex [[1|(x_i,\ y_i)]]
 .1 (x_i, y_i) | x i, y i | uma observação: x é a posição no eixo horizontal e y no vertical. | (30 °C, 120 sorvetes)
 
+::pic 🌡️ 30 °C | x: temperatura
+::pic 🍦 120 | y: sorvetes
+::pic 📍 (30; 120) | vira um ponto
+::pic 📍📍📍↗️ | todos os dias juntos
 @@ Correlação
 ::cot Horas de estudo e nota na prova costumam ter correlação positiva: quem estuda mais tende a tirar nota maior. Tempo de tela antes de dormir e horas de sono costumam ter correlação negativa. Mas atenção: número de bombeiros num incêndio e prejuízo têm correlação positiva, e ninguém acha que bombeiro causa prejuízo. Correlação não é causa.
 ::fx Coeficiente de correlação de Pearson
@@ -265,6 +397,10 @@
 .4 \sum (y_i-\bar{y})^2 | soma dos desvios de y ao quadrado | o quanto y varia. | 6
 ::nota O denominador "padroniza" o resultado: por isso r não tem unidade e fica entre −1 e 1. No exemplo: 6 ÷ √(10 · 6) = 0,775.
 
+::pic 📈📉 | desvios de x e de y
+::pic ✖️ | multiplica os desvios
+::pic ➕ ➗ | soma e padroniza
+::pic r = 0,78 | entre −1 e +1
 @@ Espaço amostral e eventos
 ::cot Ao sortear o amigo secreto da família com 8 pessoas, o espaço amostral (Ω) é a lista de todos os nomes que você pode tirar. "Tirar alguém da família da minha mãe" é um evento: um pedaço dessa lista. Se essa família tem 3 pessoas, o evento tem 3 resultados.
 ::fx Espaço amostral e evento
@@ -272,6 +408,10 @@
 .1 \Omega | ômega | o espaço amostral: TODOS os resultados possíveis do experimento. | as 6 faces do dado
 .2 A | evento A | um subconjunto de Ω, um "pedaço" dos resultados que nos interessa. | "sair número par"
 
+::pic 🎲 | lança o dado
+::pic Ω = {1, 2, 3, 4, 5, 6} | todos os resultados
+::pic A = {2, 4, 6} | só os pares
+::pic A ⊂ Ω | o evento é um pedaço
 @@ Probabilidade: clássica e frequentista
 ::cot Clássica: numa rifa com 200 números, se você comprou 5, sua chance é 5/200 = 2,5% (dá para calcular sem sortear nada). Frequentista: a chance de chover em novembro na sua cidade sai de olhar muitos anos de registros: "choveu em 12 de cada 30 dias", então ≈ 40%.
 ::fx Probabilidade clássica
@@ -279,12 +419,20 @@
 .1 A | evento A | o que queremos que aconteça. | "nº ≥ 2"
 .2 m | eme | quantos resultados são favoráveis a A. | 5 (2, 3, 4, 5, 6)
 .3 N | ene maiúsculo | quantos resultados possíveis, todos igualmente prováveis. | 6
+::pic 🎲 6 faces | N = 6 possíveis
+::pic 2️⃣3️⃣4️⃣5️⃣6️⃣ | m = 5 favoráveis
+::pic 5 ÷ 6 | m ÷ N
+::pic 0,83 | P(A)
 ::fx Probabilidade frequentista
 \tex P(A) \approx \frac{[[1|n(A)]]}{[[2|n]]}
 .1 n(A) | ene de A | quantas vezes A aconteceu nas repetições. | 5.915 acertos
 .2 n | ene | quantas repetições foram feitas (quanto mais, melhor). | 6.679 lances → ≈ 0,886
 ::nota Sempre: 0 ≤ P(A) ≤ 1. Impossível = 0; certo = 1.
 
+::pic 🏀 ×6.679 | muitas tentativas
+::pic ✅ ×5.915 | acertos
+::pic 5.915 ÷ 6.679 | conta e divide
+::pic ≈ 0,886 | P(acerto)
 @@ Lei dos Grandes Números
 ::cot Um cassino pode perder numa noite para um jogador sortudo, mas em milhões de apostas ele sempre ganha a porcentagem prevista pela matemática. Com poucas jogadas manda a sorte; com muitas, a frequência se aproxima da probabilidade. Por isso a seguradora consegue calcular o preço do seguro do seu carro.
 ::fx Frequência relativa tende à probabilidade
@@ -294,6 +442,10 @@
 .3 P(A) | probabilidade de A | o valor para onde a frequência vai se aproximando. | 0,5
 ::nota Não existe "compensação": depois de 5 caras seguidas, a próxima jogada continua tendo 50% de chance.
 
+::pic 🪙 ×4 → 25% | poucas: pula muito
+::pic 🪙 ×100 → 54% | mais perto
+::pic 🪙 ×10.000 → 50,3% | quase lá
+::pic 🎯 50% | chega na probabilidade
 @@ União, interseção e complementar
 ::cot Numa festa, A = "quem bebe refrigerante" e B = "quem come salgado". **A ∪ B** (união) é quem consome pelo menos uma das duas coisas; **A ∩ B** (interseção) é quem faz as duas; **Ā** (complementar) é quem não toma refrigerante. Ao contar quem consome alguma coisa, quem faz as duas não pode ser contado duas vezes.
 ::fx Regra da adição
@@ -302,10 +454,18 @@
 .2 P(A) | P de A | probabilidade de A. | 3/6
 .3 P(B) | P de B | probabilidade de B. | 2/6
 .4 P(A \cap B) | P de A interseção B | probabilidade de A E B juntos: é subtraída porque foi somada duas vezes. | 1/6 → total 4/6
+::pic 🥤 A | P(A)
+::pic 🥟 B | P(B)
+::pic ➕ | soma os dois
+::pic ➖ 🥤🥟 | tira quem foi contado duas vezes
 ::fx Complementar
 \tex P([[1|\overline{A}]]) = 1 - P(A)
 .1 \overline{A} | A barra (complementar de A) | "A NÃO acontece": tudo de Ω que não está em A. | não sair nº ≥ 2 → {1}: 1 − 5/6 = 1/6
 
+::pic ☔ 30% | P(chover)
+::pic 1 − | o resto do total
+::pic ☀️ 70% | P(não chover)
+::pic ☔ + ☀️ = 100% | sempre soma 1
 @@ Probabilidade condicional
 ::cot A chance de um dia qualquer ser chuvoso pode ser 20%. Mas se você já sabe que o céu amanheceu cheio de nuvens escuras, a chance muda, talvez para 70%. Isso é P(chuva | nuvens): a probabilidade de chover DADO que há nuvens. A barra vertical "|" significa "sabendo que".
 ::fx Probabilidade condicional
@@ -315,6 +475,10 @@
 .3 P(A \cap B) | P de A e B | chance de acontecerem os dois juntos. | 1/6
 .4 P(A) | P de A | chance da condição: vira o novo "total". | 3/6 → resultado 1/3
 
+::pic 📅 ×10 | todos os dias
+::pic ☁️ ×3 | sabendo que estava nublado
+::pic 🌧️ ×2 | desses, choveu
+::pic 2 ÷ 3 | P(chuva | nuvens)
 @@ Eventos independentes
 ::cot A chance de chover amanhã não depende de você ter tirado cara na moeda hoje: eventos independentes. Já "estar chovendo" e "o trânsito estar ruim" são dependentes: saber de um muda a chance do outro.
 ::fx Independência
@@ -323,6 +487,10 @@
 .2 P(B) | P de B | chance de B sozinho. | 1/3 → produto 1/6 = P(A ∩ B): independentes
 ::nota Equivalente: P(A | B) = P(A). Saber que B ocorreu não muda nada na chance de A.
 
+::pic 🪙 1/2 | P(cara)
+::pic 🎲 1/6 | P(seis)
+::pic ✖️ | multiplica
+::pic 1/12 | P(cara e seis)
 @@ Teorema de Bayes
 ::cot Seu celular avisa "possível golpe" num SMS. O detector acerta muito, mas golpes são raros entre todas as mensagens. Bayes mostra que, mesmo com um detector bom, boa parte dos alertas pode ser alarme falso, porque existem muito mais mensagens normais do que golpes. É o mesmo raciocínio de um exame médico positivo para uma doença rara.
 ::fx Teorema de Bayes
@@ -334,12 +502,20 @@
 .5 \sum_j P(A \mid C_j)P(C_j) | probabilidade total de A | chance de A somando todos os caminhos possíveis. | 0,20 + 0,25 + 0,05 = 0,50
 ::nota Resultado (a posteriori): 0,20 · 0,25 ÷ 0,50 = 0,10.
 
+::pic 🦹 raro | a priori: P(causa)
+::pic 🚨 | o que observamos
+::pic 🧮 acerto × raridade ÷ total | Bayes
+::pic 🎯 | a posteriori: P(causa | alerta)
 @@ Métodos de contagem
 ::cot Você tem 3 camisetas e 2 calças: são 3 × 2 = 6 combinações de roupa (princípio multiplicativo). A senha de 4 dígitos do celular, podendo repetir, tem 10 × 10 × 10 × 10 = 10.000 possibilidades. Já para escolher 2 sabores de sorvete entre 10, a ordem não importa: C(10, 2) = 45 jeitos.
 ::fx Arranjo (ordem importa, sem reposição)
 \tex A_{[[1|N]],[[2|n]]} = \frac{N!}{(N-n)!}
 .1 N | ene maiúsculo | quantos itens estão disponíveis. | 10 dígitos
 .2 n | ene | quantos são escolhidos, em ordem. | 4 dígitos distintos → 10·9·8·7 = 5.040
+::pic 🔢 10 | dígitos disponíveis
+::pic 10 × 9 × 8 × 7 | sem repetir
+::pic 🔐 5.040 | senhas possíveis
+::pic 1-2-3-4 ≠ 4-3-2-1 | a ordem importa
 ::fx Combinação (ordem não importa)
 \tex [[1|\binom{N}{n}]] = \frac{[[2|N!]]}{[[3|n!]]\,(N-n)!}
 .1 \binom{N}{n} | N escolhe n | de quantos jeitos dá para escolher n itens entre N, sem ligar para a ordem. | Mega-Sena: C(60, 6) = 50.063.860
@@ -347,6 +523,10 @@
 .3 n! | ene fatorial | divide para "esquecer" a ordem dentro do grupo escolhido. | 6! = 720
 ::nota Com reposição e ordem importando: Nⁿ (10⁴ = 10.000).
 
+::pic 🍨 ×10 | sabores
+::pic ✌️ | escolha 2
+::pic 🍫🍓 = 🍓🍫 | ordem não importa
+::pic 45 | C(10, 2)
 @@ Problema de Monty Hall
 ::cot Você escolhe uma porta entre três; uma esconde um carro. O apresentador, que sabe onde está o carro, abre outra porta com um bode e pergunta se você quer trocar. Parece 50/50, mas trocar ganha 2 vezes em cada 3. A informação que o apresentador deu (ele nunca abre a porta do carro) muda as chances.
 ::fx Chances de ganhar
@@ -354,6 +534,10 @@
 .1 \text{ficar} | ficar | você só ganha se acertou de primeira: 1 chance em 3. | carro na porta 1
 .2 \text{trocar} | trocar | você ganha sempre que errou de primeira, o que acontece 2 vezes em 3. | carro na porta 2 ou 3
 
+::pic 🚪🚪🚪 | 1 carro, 2 bodes
+::pic 👉🚪 1/3 | sua escolha
+::pic 🐐 | apresentador abre um bode
+::pic 🔄 2/3 | trocar ganha mais
 @@ Variável aleatória
 ::cot Ao lançar dois dados num jogo de tabuleiro, o que importa é a SOMA (quantas casas andar). A variável aleatória é essa regra que transforma o resultado ("saiu 3 e 5") num número (8). Antes de jogar ela é X, uma incógnita; depois de jogar vira x = 8, um valor observado.
 ::fx Variável aleatória
@@ -362,17 +546,29 @@
 .2 \Omega | ômega | o espaço amostral (os resultados possíveis). | {BBB, BBD, …, DDD}
 .3 x | xis minúsculo | um valor específico que X pode assumir. | X = 1 → P = 12/27
 
+::pic 🎲🎲 | o experimento
+::pic 3 e 5 | o resultado
+::pic ➡️ soma | a regra X
+::pic 8 | o número x
 @@ Função de probabilidade e função acumulada
 ::cot Pense na tabela de chances de um jogo de dados: para cada resultado, a chance dele (função de probabilidade). A acumulada responde "qual a chance de tirar ATÉ tal número?", como "qual a chance de andar no máximo 4 casas?".
 ::fx Função de probabilidade
 \tex [[1|p(x)]] = P(X = x), \quad [[2|\textstyle\sum p(x) = 1]]
 .1 p(x) | pê de x | a chance de X ser exatamente x. | p(1) = 12/27
 .2 \sum p(x) = 1 | soma das probabilidades igual a 1 | somando todos os valores possíveis, dá 100%. | 8 + 12 + 6 + 1 = 27/27
+::pic 🎲 | os valores possíveis
+::pic 📊 1/6 cada | a chance de cada um
+::pic ➕ | soma tudo
+::pic = 1 | 100%
 ::fx Função acumulada
 \tex [[1|F(x)]] = P(X \le x) = [[2|\textstyle\sum_{t \le x} p(t)]]
 .1 F(x) | éfe de x | a chance de X ser MENOR OU IGUAL a x. Só sobe, em degraus. | F(1) = 20/27
 .2 \sum_{t \le x} p(t) | soma até x | some as probabilidades de todos os valores até x. | 8/27 + 12/27
 
+::pic ▁ 1/6 | até 1
+::pic ▃ 3/6 | até 3
+::pic ▇ 6/6 | até 6
+::pic 📶 | uma escada que só sobe
 @@ Esperança e variância de uma variável aleatória
 ::cot Uma rifa custa R$ 10 e tem 1 prêmio de R$ 500 em 100 números. A esperança do prêmio é 500 × 1/100 = R$ 5: "em média, por bilhete, você recebe R$ 5 de volta". Como pagou R$ 10, perde R$ 5 por bilhete, em média. É assim que loterias e cassinos garantem lucro.
 ::fx Esperança (valor esperado)
@@ -380,12 +576,20 @@
 .1 E(X) | esperança de X | a média "de longo prazo" da variável, ponderada pelas chances. | dado: 3,5
 .2 x | cada valor | cada resultado possível. | 1, 2, 3, 4, 5, 6
 .3 p(x) | probabilidade de x | o peso de cada valor. | 1/6 cada
+::pic 1️⃣…6️⃣ | cada valor
+::pic ✖️ 1/6 | vezes a sua chance
+::pic ➕ | soma tudo
+::pic 3,5 | E(X): a média de longo prazo
 ::fx Variância
 \tex [[1|\text{Var}(X)]] = \sum [[2|(x - E(X))^2]]\, p(x) = [[3|E(X^2) - [E(X)]^2]]
 .1 \text{Var}(X) | variância de X | o espalhamento esperado em torno da esperança. | ≈ 2,92
 .2 (x - E(X))^2 | desvio ao quadrado | o quanto cada valor se afasta da esperança. | (−2,5)², …, 2,5²
 .3 E(X^2) - [E(X)]^2 | atalho | média dos quadrados menos o quadrado da média: dá o mesmo resultado. | 15,17 − 12,25 = 2,92
 
+::pic 📍 3,5 | a esperança
+::pic ↔️² | distância de cada valor, ao quadrado
+::pic ✖️ chance ➕ | pondera e soma
+::pic ≈ 2,92 | Var(X)
 @@ Distribuições de Bernoulli e binomial
 ::cot Um jogador acerta 70% dos pênaltis. Cada cobrança é um ensaio de Bernoulli (gol ou não). Se ele bate 5 pênaltis, o número de gols segue uma binomial b(5; 0,7): dá para calcular a chance de ele fazer exatamente 3, ou pelo menos 4.
 ::fx Binomial
@@ -394,12 +598,20 @@
 .2 \binom{n}{x} | n escolhe x | de quantas maneiras os x sucessos podem se distribuir nos n ensaios. | C(5, 3) = 10
 .3 p^x | p elevado a x | chance de x sucessos. | 0,8³ = 0,512
 .4 (1-p)^{n-x} | um menos p elevado a n menos x | chance dos fracassos restantes. | 0,2² = 0,04 → total 0,2048
+::pic ⚽⚽❌⚽⚽ | 5 tentativas, 70% cada
+::pic C(5, 4) | jeitos de ter 4 gols
+::pic 0,7⁴ × 0,3¹ | chance de cada jeito
+::pic ≈ 36% | P(4 gols)
 ::fx Média e variância da binomial
 \tex [[1|E(X) = np]] \qquad [[2|\text{Var}(X) = np(1-p)]]
 .1 E(X) = np | ene pê | número esperado de sucessos. | 5 · 0,8 = 4
 .2 \text{Var}(X) | ene pê vezes um menos pê | variância do número de sucessos. | 5 · 0,8 · 0,2 = 0,8
 ::nota Bernoulli é a binomial com n = 1: P(X = 1) = p, E = p, Var = p(1 − p).
 
+::pic ⚽ ×5 | n = 5
+::pic 🎯 0,7 | p
+::pic 5 × 0,7 = 3,5 | média de gols
+::pic 5 × 0,7 × 0,3 = 1,05 | variância
 @@ Distribuição de Poisson
 ::cot Uma pizzaria recebe, em média, 6 pedidos por hora num domingo. O número de pedidos na próxima hora segue uma Poisson com λ = 6: pode vir 3, pode vir 10, mas valores perto de 6 são os mais prováveis. Serve para qualquer contagem de eventos num intervalo: ligações, acidentes, buracos por km de estrada.
 ::fx Poisson
@@ -410,24 +622,40 @@
 .4 x! | xis fatorial | corrige pela ordem das ocorrências. | 4! = 24 → 0,09
 ::nota Na Poisson, média e variância são iguais: E(X) = Var(X) = λ.
 
+::pic 📞 λ = 2 | média por intervalo
+::pic ❓ x = 4 | quantos queremos
+::pic e⁻²·2⁴ ÷ 4! | a fórmula
+::pic ≈ 0,09 | P(4)
 @@ Variável contínua e densidade
 ::cot O tempo que o ônibus leva para passar é contínuo: pode ser 7 min, 7,3 min, 7,31 min… A chance de ser EXATAMENTE 7,000 min é zero. O que faz sentido é perguntar a chance de esperar "entre 5 e 10 minutos", que é a área embaixo da curva nesse trecho.
 ::fx Probabilidade = área
 \tex P(a \le X \le b) = [[1|\int_a^b]] [[2|f(x)]]\,dx
 .1 \int_a^b | integral de a até b | a área embaixo da curva entre a e b. | de 51,5 a 52
 .2 f(x) | densidade | a altura da curva; ela NÃO é uma probabilidade, a área é. | 1/2
+::pic 〰️ | a curva de densidade
+::pic ⏱️ a … b | o trecho que interessa
+::pic 🟨 | a área embaixo
+::pic = probabilidade | área total = 1
 ::fx Uniforme
 \tex [[1|f(x)]] = \frac{1}{[[2|\beta - \alpha]]} \qquad P(a \le X \le b) = \frac{b - a}{\beta - \alpha}
 .1 f(x) | densidade da uniforme | a mesma altura em todo o intervalo. | 1/2
 .2 \beta - \alpha | beta menos alfa | a largura do intervalo [α, β]. | 52 − 50 = 2
 ::nota Exemplo: P(aula > 51,5) = (52 − 51,5) ÷ 2 = 0,25.
 
+::pic ▬▬▬ | mesma altura em tudo
+::pic ↔️ 50 a 52 | largura 2
+::pic altura 1/2 | 1 ÷ largura
+::pic ▭ ½ do trecho = 0,5 | área = chance
 @@ Distribuição normal e escore z
 ::cot Você tirou 8 numa prova em que a média da turma foi 6 com desvio 1, e seu amigo tirou 80 numa prova de média 70 e desvio 10. Quem foi melhor? Transformando em escore z: você ficou 2 desvios acima da média (z = 2) e ele 1 (z = 1). O z coloca tudo na mesma régua.
 ::fx Normal
 \tex X \sim N([[1|\mu]],\ [[2|\sigma^2]])
 .1 \mu | mi | a média: o centro do sino. | 120
 .2 \sigma^2 | sigma ao quadrado | a variância. Atenção: N(120, 25) tem σ = 5. | 25
+::pic 🔔 | o sino
+::pic 📍 μ = 120 | o centro
+::pic ↔️ σ = 5 | a largura
+::pic N(120, 25) | 25 = variância!
 ::fx Escore z (padronização)
 \tex [[1|Z]] = \frac{[[2|X - \mu]]}{[[3|\sigma]]}
 .1 Z | zê | quantos desvios padrão o valor está acima (+) ou abaixo (−) da média. Segue N(0, 1). | 1,8
@@ -435,6 +663,10 @@
 .3 \sigma | sigma | o desvio padrão: a "régua". | 5 → z = 9 ÷ 5 = 1,8
 ::nota P(X ≤ 129) = P(Z ≤ 1,8) = 0,9641. No R: pnorm(129, 120, 5).
 
+::pic 🙋 129 | o valor
+::pic ➖ 120 | tira a média
+::pic ➗ 5 | divide pelo desvio
+::pic z = 1,8 | desvios acima da média
 @@ Funções d, p, q e r do R
 ::cot As quatro letras são como quatro perguntas diferentes sobre a fila do banco: **d** "qual a chance de ter exatamente 5 pessoas?", **p** "qual a chance de ter até 5?", **q** "qual o tamanho de fila que só é ultrapassado 10% das vezes?" e **r** "simule 100 dias de fila para eu ver".
 ::fx As quatro funções
@@ -444,17 +676,29 @@
 .3 \texttt{q} | quantil | o caminho inverso: o valor que deixa área p à esquerda. | qnorm(0.975) = 1,96
 .4 \texttt{r} | random (aleatório) | sorteia n valores da distribuição. | rnorm(100)
 
+::pic 🎯 d | exatamente x
+::pic 📏 p | até q (área)
+::pic 🔍 q | o ponto de uma área
+::pic 🎲 r | sorteia valores
 @@ Parâmetro, estatística e inferência
 ::cot Numa pesquisa de intenção de voto, ninguém entrevista os 150 milhões de eleitores. Entrevistam 2.000 e dizem "candidato A tem 42% (margem de 2 pontos)". Os 42% são uma estatística (da amostra); a porcentagem real entre todos os eleitores é o parâmetro (desconhecido); a margem de erro é a inferência dizendo o quanto podemos confiar.
 ::fx Estimador e parâmetro
 \tex [[1|\hat{\theta}]] \;\approx\; [[2|\theta]]
 .1 \hat{\theta} | teta chapéu | a estimativa calculada na amostra (x̄, s, p̂…). O chapéu quer dizer "estimativa de". | x̄ = 20,8 anos
 .2 \theta | teta | o parâmetro da população (μ, σ, p…) que queremos conhecer. | idade média de todos os alunos
+::pic 🌎 θ | o valor real (escondido)
+::pic 🧪 amostra | medimos alguns
+::pic θ̂ | o chapéu = estimativa
+::pic θ̂ ≈ θ | chute bem informado
 ::fx Média e desvio da amostra
 \tex [[1|\bar{x}]] = \frac{\sum x_i}{n} \qquad [[2|s]] = \sqrt{\frac{\sum (x_i - \bar{x})^2}{n-1}}
 .1 \bar{x} | x barra | estima μ. | 208 ÷ 10 = 20,8
 .2 s | ésse | estima σ. | √(91,6 ÷ 9) = 3,19
 
+::pic 👥 ×10 | idades da turma
+::pic ➕ ➗ 10 = 20,8 | x̄
+::pic ↔️² ➗ 9 √ = 3,19 | s
+::pic 🎯 μ? σ? | estimam a população
 @@ Teorema do Limite Central
 ::cot Pense no tempo de cada entrega de um aplicativo: a distribuição é bem torta (a maioria rápida, algumas demoradíssimas). Mas se você calcular a MÉDIA de 30 entregas por dia, durante muitos dias, essas médias formam um sino bonito. Esse é o "milagre" do TLC, e é ele que permite fazer intervalos de confiança e testes.
 ::fx Distribuição da média amostral
@@ -462,11 +706,19 @@
 .1 \bar{X} | xis barra maiúsculo | a média amostral vista como variável aleatória (muda de amostra para amostra). | média de 30 contagens
 .2 \mu | mi | as médias ficam centradas na média da população. | λ = 10
 .3 \sigma^2/n | sigma ao quadrado sobre n | a variância das médias: diminui quando n cresce. | 10 ÷ 30
+::pic 〰️ torta | a população
+::pic 🧺 ×30 → x̄ | médias de amostras
+::pic 🧱🧱🧱 | junta muitas médias
+::pic 🔔 | viram um sino!
 ::fx Erro padrão e padronização
 \tex Z = \frac{\bar{X} - \mu}{[[1|\sigma / \sqrt{n}]]}
 .1 \sigma/\sqrt{n} | sigma sobre raiz de n | o erro padrão: o desvio típico das médias. Para cortá-lo pela metade, é preciso quadruplicar n. | √10 ÷ √30 ≈ 0,577
 ::nota Regra prática: n ≥ 30 costuma bastar. Se a população já é normal, vale para qualquer n.
 
+::pic σ | variação dos indivíduos
+::pic ➗ √n | divide pela raiz de n
+::pic σ/√n | variação das médias
+::pic n ×4 → erro ÷2 | mais dados, mais precisão
 @@ Distribuição t de Student
 ::cot Tentar adivinhar a média de altura da turma medindo só 5 colegas é arriscado: você também não sabe o quanto as alturas variam e precisa estimar isso com os mesmos 5. A t de Student é a normal "com mais cautela": tem caudas mais grossas, o que deixa os intervalos mais largos quando a amostra é pequena.
 ::fx Estatística t
@@ -475,6 +727,10 @@
 .2 s/\sqrt{n} | ésse sobre raiz de n | o erro padrão estimado com o desvio da amostra. |
 .3 n - 1 | graus de liberdade | define o formato da t: quanto maior, mais parecida com a normal. | n = 23 → 22 gl → t = 2,07 (contra 1,96)
 
+::pic x̄ − μ | distância da média
+::pic ➗ s/√n | erro padrão estimado
+::pic T | a estatística
+::pic 🔔⬆️ gl = n − 1 | caudas grossas
 @@ Intervalo de confiança
 ::cot A previsão do tempo diz "amanhã entre 18 °C e 24 °C" em vez de "21 °C". O intervalo admite a incerteza. Um IC de 95% funciona como uma rede de pesca: em 95 de cada 100 vezes que você joga a rede (amostra), ela pega o peixe (o valor verdadeiro).
 ::fx IC para a média (σ desconhecido)
@@ -483,12 +739,20 @@
 .2 t_{\alpha/2} | tê alfa sobre dois | o valor crítico: quantos erros padrão andar para cada lado (com 95%, perto de 2). | 2,07
 .3 s/\sqrt{n} | erro padrão | o desvio típico da média amostral. | 7,22 ÷ √23 = 1,506 → E = 3,12
 ::nota IC: 46,96 ± 3,12 = 43,83 a 50,08. Com σ conhecido, troque t por z e s por σ.
+::pic 📍 46,96 | x̄ (o centro)
+::pic t ≈ 2,07 | valor crítico
+::pic × 1,51 | erro padrão
+::pic ↔️ 43,8 a 50,1 | x̄ ± 3,12
 ::fx IC para a proporção
 \tex [[1|\hat{p}]] \pm [[2|z_{\alpha/2}]] \sqrt{\frac{[[1|\hat{p}]]\,[[3|\hat{q}]]}{n}}
 .1 \hat{p} | pê chapéu | a proporção observada na amostra. | 123 ÷ 280 = 0,439
 .2 z_{\alpha/2} | zê alfa sobre dois | 1,645 (90%), 1,96 (95%) ou 2,575 (99%). | 1,96
 .3 \hat{q} | quê chapéu | 1 − p̂. | 0,561 → IC 0,381 a 0,497
 
+::pic 😀 123 de 280 | p̂ = 0,439
+::pic 1,96 | z de 95%
+::pic √(p̂q̂/n) | erro padrão
+::pic ↔️ 38% a 50% | p̂ ± 5,8 pontos
 @@ Margem de erro e tamanho da amostra
 ::cot Quando o jornal diz "42%, com margem de 2 pontos para mais ou para menos", a margem de erro diz o tamanho da incerteza. Para cortar a margem pela metade, não basta dobrar as entrevistas: é preciso quadruplicar. Por isso pesquisas muito precisas são caras.
 ::fx Margem de erro (proporção)
@@ -497,6 +761,10 @@
 .2 z_{\alpha/2} | zê | o valor crítico do nível de confiança. | 1,96
 .3 \hat{p}(1-\hat{p}) | pê chapéu vezes um menos pê chapéu | é máximo quando p̂ = 0,5 (o pior caso). | 0,439 · 0,561
 .4 n | ene | o tamanho da amostra: está na raiz, por isso o efeito é lento. | 280
+::pic 1,96 | confiança 95%
+::pic p̂(1 − p̂) | variação da resposta
+::pic ➗ n | divide pelo tamanho
+::pic √ → E | margem de erro
 ::fx Tamanho de amostra para uma margem desejada
 \tex [[1|n]] = \frac{[[2|z^2]] \cdot [[3|0{,}25]]}{[[4|E^2]]}
 .1 n | ene | quantas entrevistas são necessárias. | ≈ 2.401
@@ -504,6 +772,10 @@
 .3 0{,}25 | zero vírgula vinte e cinco | p(1 − p) no pior caso (p = 0,5). | 0,25
 .4 E^2 | margem ao quadrado | a margem desejada, ao quadrado. | 0,02² = 0,0004
 
+::pic 🎯 E = 2 pontos | margem que quero
+::pic 1,96² × 0,25 | pior caso
+::pic ➗ 0,02² | divide pela margem²
+::pic 👥 ≈ 2.401 | entrevistas
 @@ Distribuição qui-quadrado e IC da variância
 ::cot Uma fábrica de parafusos não quer só que a média do comprimento esteja certa: quer que os parafusos sejam todos parecidos (pouca variação). Para estimar e testar a variância, usa-se a qui-quadrado, uma curva que só tem valores positivos e é torta para a direita.
 ::fx IC para a variância
@@ -511,11 +783,19 @@
 .1 (n-1)s^2 | ene menos um vezes ésse ao quadrado | a soma dos desvios ao quadrado da amostra. | 21 · 98,398 = 2.066,4
 .2 \chi^2_D | qui-quadrado da direita | o valor crítico maior (área α/2 à direita): gera o limite INFERIOR. | 35,479 → 58,24
 .3 \chi^2_E | qui-quadrado da esquerda | o valor crítico menor: gera o limite SUPERIOR. | 10,283 → 200,95
+::pic 🔩 s² = 98,4 | variância da amostra
+::pic × 21 | vezes (n − 1)
+::pic ➗ 35,5 e ➗ 10,3 | os dois χ² críticos
+::pic ↔️ 58 a 201 | IC de σ²
 ::fx Estatística do teste da variância
 \tex [[1|\chi^2]] = \frac{(n-1)s^2}{[[2|\sigma_0^2]]}
 .1 \chi^2 | qui-quadrado | a estatística de teste, com n − 1 graus de liberdade. | 13,45
 .2 \sigma_0^2 | sigma zero ao quadrado | a variância que H0 afirma. |
 
+::pic (n − 1)s² | variação observada
+::pic ➗ σ₀² | a afirmada por H₀
+::pic χ² | a estatística
+::pic 📏 vs crítico | decide
 @@ Hipóteses nula e alternativa
 ::cot No tribunal, o réu é inocente até que se prove o contrário. "Inocente" é a H0: a situação padrão, que só abandonamos com provas fortes. "Culpado" é a H1: o que a acusação quer mostrar. Se as provas são fracas, o juiz não declara "inocente comprovado", só "absolvido por falta de provas". Na estatística é igual: "não rejeitamos H0".
 ::fx As duas hipóteses
@@ -525,6 +805,10 @@
 .3 \mu | mi | o parâmetro testado (pode ser μ, p ou σ). | temperatura média do corpo
 .4 \mu_0 | mi zero | o valor de referência afirmado. | 37
 
+::pic ⚖️ H₀: = | nada mudou (igualdade)
+::pic ⚡ H₁: ≠ < > | o que quero mostrar
+::pic 🎯 μ₀ = 37 | o valor de referência
+::pic 📁 dados | decidem entre os dois
 @@ Estatística de teste, região crítica e valor crítico
 ::cot Num radar de velocidade numa via de 60 km/h, a multa só vem acima de uns 67 km/h (há uma tolerância). A sua velocidade é a estatística de teste; 67 é o valor crítico; tudo acima é a região crítica. Se você caiu nela, a "hipótese de que você respeitou o limite" é rejeitada.
 ::fx Estatística de teste (proporção)
@@ -532,15 +816,27 @@
 .1 z | zê | quantos erros padrão o resultado está longe do que H0 afirma. | 5,83
 .2 \hat{p} - p_0 | pê chapéu menos pê zero | a diferença entre o observado e o afirmado. | 0,61 − 0,5 = 0,11
 .3 \sqrt{p_0 q_0/n} | erro padrão sob H0 | a variação esperada SE H0 fosse verdade. | √(0,25 ÷ 703) = 0,0189
+::pic 😀 p̂ = 0,61 | o observado
+::pic ➖ 0,5 | o que H₀ afirma
+::pic ➗ 0,019 | erro padrão sob H₀
+::pic z = 5,83 | quantos erros longe
 ::fx Estatística de teste (média)
 \tex [[1|t]] = \frac{\bar{x} - [[2|\mu_0]]}{s / \sqrt{n}}, \quad gl = n - 1
 .1 t | tê | a estatística da média com σ desconhecido. | 0,626
 .2 \mu_0 | mi zero | o valor da média afirmado por H0. |
+::pic 📍 x̄ | média da amostra
+::pic ➖ μ₀ | média afirmada
+::pic ➗ s/√n | erro padrão
+::pic t | com n − 1 gl
 ::fx Decisão
 \tex |[[1|z]]| > [[2|z_c]] \;\Rightarrow\; \text{rejeita } H_0
 .1 z | estatística | o valor calculado com os dados. | 5,83
 .2 z_c | valor crítico | a fronteira da região crítica (1,645 unilateral; 1,96 bilateral, com α = 5%). | 1,645 → rejeita
 
+::pic 📏 1,645 | valor crítico
+::pic 🚗 z = 5,83 | a estatística
+::pic 🟥 passou! | caiu na região crítica
+::pic ❌ H₀ | rejeita
 @@ Valor-p
 ::cot Você joga uma moeda 10 vezes e saem 10 caras. Se a moeda fosse honesta, a chance de algo tão extremo seria cerca de 0,1%. Esse "0,1%" é o valor-p: quão surpreendente seria o seu resultado se a H0 (moeda honesta) fosse verdade. Valor-p pequeno = resultado muito estranho para H0 = desconfie da moeda.
 ::fx Valor-p (unilateral à direita)
@@ -548,19 +844,36 @@
 .1 \text{valor-}p | valor-pê | a probabilidade de um resultado tão ou mais extremo que o observado. | 0,272
 .2 Z \ge z_{obs} | tão ou mais extremo | "no mínimo tão longe quanto o que vimos". | P(t₁₂ > 0,626)
 .3 H_0 | supondo H0 verdadeira | a conta é feita imaginando que H0 é verdade. |
+::pic 🪙×10 | o que aconteceu
+::pic 🤔 se H₀ fosse verdade… | moeda honesta
+::pic 🎲 tão ou mais extremo? | a chance disso
+::pic 0,1% | valor-p
 ::fx Regra de decisão
 \tex [[1|\text{valor-}p]] \le [[2|\alpha]] \;\Rightarrow\; \text{rejeita } H_0
 .1 \text{valor-}p | valor-pê | o que os dados dizem. | 0,058
 .2 \alpha | alfa | o nível de significância escolhido antes (risco aceito de erro tipo I). | 0,05 → não rejeita (por pouco)
 ::nota Bilateral: valor-p = 2 · (1 − pnorm(|z|)).
 
+::pic p = 0,058 | valor-p
+::pic α = 0,05 | o limite escolhido
+::pic 0,058 > 0,05 | maior que α
+::pic 🙅 não rejeita H₀ | por pouco!
 @@ Erros tipo I e II
 ::cot O alarme de incêndio do prédio pode errar de dois jeitos: tocar sem fogo (erro tipo I, falso alarme) ou ficar quieto com fogo (erro tipo II, falso negativo). Deixar o alarme mais sensível diminui o tipo II, mas aumenta os alarmes falsos. Para diminuir os dois ao mesmo tempo, só melhorando o sensor (na estatística: aumentando a amostra).
 ::fx As probabilidades dos erros
 \tex [[1|\alpha]] = P(\text{rejeitar } H_0 \mid H_0 \text{ verdadeira}) \qquad [[2|\beta]] = P(\text{não rejeitar } H_0 \mid H_0 \text{ falsa})
 .1 \alpha | alfa | chance do erro tipo I (falso positivo). É escolhida pelo pesquisador. | 5%
 .2 \beta | beta | chance do erro tipo II (falso negativo). | concluir que o remédio não funciona quando funciona
+::pic 🚨 sem 🔥 | tipo I: falso alarme (α)
+::pic 🔥 sem 🚨 | tipo II: deixou passar (β)
+::pic 🎚️ | um sobe quando o outro desce
+::pic 👥⬆️ | amostra maior reduz os dois
 ::fx Poder do teste
 \tex [[1|\text{poder}]] = 1 - [[2|\beta]]
 .1 \text{poder} | poder | chance de detectar um efeito que existe de verdade. | 0,9
 .2 \beta | beta | chance de deixar o efeito passar. | 0,1
+
+::pic 🔥 existe | efeito real
+::pic 🚨 tocou | detectou
+::pic 1 − β | chance de detectar
+::pic 💪 0,9 | poder de 90%
