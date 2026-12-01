@@ -1,0 +1,439 @@
+# Animações "No dia a dia" dos conceitos do Módulo III em diante (mesmo formato de cenas.txt).
+
+@@ Distribuição F de Snedecor
+::cena Duas padarias e a razão das variâncias
++ a1..5 🥖 7
++ b1..5 🥖 7
++ pa "A: pães iguais" 2.8 #7ee07e
++ pb "B: tamanhos variados" 2.8 #ff9f43
++ va "s² = 4" 3.2 #7ee07e
++ vb "s² = 36" 3.2 #ff9f43
++ ra "F = 36 ÷ 4 = 9: muito longe de 1!" 3 #ffd166
++ um "se fossem iguais, F ficaria perto de 1 😌" 2.8 #4aa3ff
+> A padaria A faz pães quase do mesmo tamanho.
+a1..5 row 12 30 9
+pa 30 14
+> A padaria B faz pães de todos os tamanhos.
+b1 58 30 s=0.5
+b2 67 30 s=1.4
+b3 76 30 s=0.8
+b4 85 30 s=1.7
+b5 94 30 s=0.6
+pb 74 14
+> Medimos a variação de cada uma: a variância de B é bem maior.
+va 30 48
+vb 76 48
+> Dividindo uma variância pela outra, a razão daria perto de 1 se as padarias fossem igualmente caprichosas.
+um 50 66
+> Deu 9! A distribuição F diz que isso é raro demais para ser só sorte: B é mais irregular.
+ra 50 82 a=pop
+b1..5 a=shake
+
+@@ Teste de hipótese para a variância
+::cena A máquina de café prometida
++ m ☕ 12
++ pr "promessa: variação σ₀² pequena" 2.8 #4aa3ff
++ c1 🥤 6 "198"
++ c2 🥤 6 "170"
++ c3 🥤 6 "235"
++ c4 🥤 6 "205"
++ c5 🥤 6 "180"
++ c6 🥤 6 "214"
++ s2 "variação medida: s² bem maior" 2.8 #ff9f43
++ q "Q = (n − 1)s² ÷ σ₀² muito grande" 3 #ffd166
++ vd "valor-p pequeno: a promessa não vale ❌" 3 #ff7b7b
+> A máquina promete servir copos quase sempre com 200 ml (pouca variação).
+m 50 24 a=pulse
+pr 50 8
+> Medimos seis copos.
+c1..6 row 15 56 14
+> A média até fica perto de 200, mas os copos variam muito.
+c2 a=shake
+c3 a=shake
+s2 50 74
+> A estatística Q compara a variação medida com a prometida.
+q 50 84
+> Q ficou longe do esperado: rejeitamos a variância prometida.
+vd 50 94 a=pop
+
+@@ Teste de normalidade (Shapiro-Wilk)
+::cena Cabe na forma de sino?
++ f 🔔 10
++ b1..7 bar #4aa3ff 9
++ ok "valor-p alto: tem formato de sino ✅ pode usar t ou ANOVA" 2.6 #7ee07e
++ ruim "valor-p baixo: não é sino ⚠️ procure outro caminho" 2.6 #ff7b7b
+> Testes t e ANOVA são como uma forma de bolo em sino. Antes, conferimos o formato dos dados.
+f 50 14 a=pulse
+> Estes dados sobem até o meio e descem igual dos dois lados.
+b1 20 80 h=6
+b2 30 80 h=16
+b3 40 80 h=30
+b4 50 80 h=40
+b5 60 80 h=30
+b6 70 80 h=16
+b7 80 80 h=6
+> O Shapiro-Wilk dá valor-p alto: os dados cabem na forma.
+ok 50 90
+> Já estes dados são tortos: muitos valores baixos e uma cauda longa.
+ok o=0
+b1 h=40 c=#ff9f43
+b2 h=32 c=#ff9f43
+b3 h=18 c=#ff9f43
+b4 h=10 c=#ff9f43
+b5 h=6 c=#ff9f43
+b6 h=4 c=#ff9f43
+b7 h=3 c=#ff9f43
+> O teste dá valor-p baixo: não é sino. Com n pequeno, use outra ferramenta.
+ruim 50 90 a=pop
+
+@@ Teste t pareado (dados pareados)
+::cena Antes e depois do treino
++ p1..4 🧍 7
++ t1 "antes" 3 #9aa1b4
++ t2 "depois" 3 #9aa1b4
++ a1 "60" 3
++ a2 "95" 3
++ a3 "72" 3
++ a4 "110" 3
++ d1 "58" 3
++ d2 "91" 3
++ d3 "69" 3
++ d4 "106" 3
++ f1 "−2" 3.2 #ffd166
++ f2 "−4" 3.2 #ffd166
++ f3 "−3" 3.2 #ffd166
++ f4 "−4" 3.2 #ffd166
++ res "d̄ = −3,25 kg: todos perderam peso!" 3 #7ee07e
+> Pesamos quatro alunos ANTES do treino.
+p1..4 row 20 18 20
+t1 6 40
+a1 20 40
+a2 40 40
+a3 60 40
+a4 80 40
+> Depois de um mês, pesamos os MESMOS quatro de novo.
+t2 6 56
+d1 20 56
+d2 40 56
+d3 60 56
+d4 80 56
+> O que importa é quanto CADA UM mudou: a diferença do par.
+f1 20 72 a=pop
+f2 40 72 a=pop
+f3 60 72 a=pop
+f4 80 72 a=pop
+> O teste pareado olha só para as diferenças: a média delas é bem diferente de zero.
+res 50 88 a=pop
+
+@@ Teste F: comparação de duas variâncias
+::cena Duas linhas de ônibus
++ la "Linha A" 3 #7ee07e
++ lb "Linha B" 3 #ff9f43
++ a1..5 🚌 6
++ b1..5 🚌 6
++ ma "38 a 42 min: sempre igual" 2.6 #7ee07e
++ mb "25 a 70 min: imprevisível" 2.6 #ff9f43
++ fr "F = s²_B ÷ s²_A ≫ 1 → variâncias diferentes" 3 #ffd166
+> As duas linhas levam, em média, 40 minutos.
+la 10 30
+lb 10 62
+> Na linha A, cada viagem chega quase no mesmo tempo.
+a1 46 30
+a2 49 30
+a3 51 30
+a4 53 30
+a5 55 30
+ma 50 42
+> Na linha B, as chegadas se espalham muito.
+b1 22 62
+b2 35 62
+b3 50 62
+b4 70 62
+b5 92 62
+mb 55 74
+> O teste F divide a variância maior pela menor: a razão ficou enorme.
+fr 50 88 a=pop
+b1..5 a=shake
+
+@@ Teste t para duas amostras independentes
+::cena Duas turmas, dois métodos
++ ca "Turma A" 3 #4aa3ff
++ cb "Turma B" 3 #f72585
++ a1..6 🧑‍🎓 5.5
++ b1..6 🧑‍🎓 5.5
++ ma "x̄_A = 7,2" 3 #4aa3ff
++ mb "x̄_B = 6,5" 3 #f72585
++ dist "distância 0,7 ÷ ruído dos grupos = t" 3 #ffd166
++ vd "t pequeno: pode ser só sorte de quem caiu em cada turma 🤷" 2.6 #9aa1b4
+> Duas turmas DIFERENTES aprenderam com métodos diferentes.
+ca 25 10
+cb 75 10
+a1..6 grid 12 26 9 14 3
+b1..6 grid 62 26 9 14 3
+> A turma A teve média 7,2 e a turma B, 6,5.
+ma 25 58
+mb 75 58
+> O teste compara a distância entre as médias com a variação dentro das turmas.
+dist 50 74
+> Como as notas variam muito dentro de cada turma, a diferença de 0,7 não convence.
+a1..6 a=shake
+b1..6 a=shake
+vd 50 88
+
+@@ Teste z para duas proporções
+::cena Duas lojas e um cupom
++ la "Loja A: 6 de 10 usaram 🎟️" 2.8 #7ee07e
++ lb "Loja B: 4 de 10 usaram 🎟️" 2.8 #ff9f43
++ a1..6 🎟️ 5
++ a7..10 🛒 5
++ b1..4 🎟️ 5
++ b5..10 🛒 5
++ pb "juntando: p̄ = 10 ÷ 20 = 50% (o que H₀ supõe)" 2.8 #4aa3ff
++ z "z compara 60% × 40% com o ruído de p̄" 2.8 #ffd166
+> Na loja A, 6 de cada 10 clientes usaram o cupom (🎟️); os outros só compraram (🛒).
+a1..6 row 8 24 9
+a7..10 row 62 24 9
+la 50 12
+> Na loja B, 4 de cada 10.
+b1..4 row 8 52 9
+b5..10 row 44 52 9
+lb 50 40
+> H₀ diz que as lojas são iguais: juntamos todo mundo para estimar a proporção comum.
+pb 50 70
+> O teste z mede se 60% × 40% é diferença demais para essa proporção comum.
+a1..6 a=pulse
+b1..4 a=pulse
+z 50 84 a=pop
+
+@@ Teste de aderência (qui-quadrado)
+::cena A sorveteria dos 4 sabores
++ s1 🍫 7
++ s2 🍓 7
++ s3 🍋 7
++ s4 🍦 7
++ b1..4 bar #4aa3ff 12
++ esp "esperado: 50 de cada" 2.8 #9aa1b4
++ o1 "80" 3
++ o2 "55" 3
++ o3 "20" 3
++ o4 "45" 3
++ qq "χ² = Σ (O − E)² ÷ E = 37 → valor-p minúsculo" 2.8 #ffd166
++ vd "os sabores NÃO vendem igual ❌" 3 #ff7b7b
+> A sorveteria diz que vende igualmente os 4 sabores. Em 200 sorvetes, esperamos 50 de cada.
+s1..4 row 20 90 20
+b1..4 row 20 82 20 h=25 c=#9aa1b4
+esp 50 10
+> Mas o que foi vendido de verdade foi bem diferente.
+b1 h=40 c=#4aa3ff
+b2 h=27 c=#4aa3ff
+b3 h=10 c=#4aa3ff
+b4 h=22 c=#4aa3ff
+o1 20 36
+o2 40 50
+o3 60 66
+o4 80 56
+> Somamos as distâncias entre observado e esperado, relativas ao esperado.
+qq 50 20
+> A soma deu grande demais: a promessa não se sustenta.
+vd 50 28 a=pop
+
+@@ Teste de independência (qui-quadrado)
+::cena Café e madrugada têm a ver?
++ hd1 "gosta ☕" 2.8 #9aa1b4
++ hd2 "não gosta" 2.8 #9aa1b4
++ r1 "madrugada 🌙" 2.8 #9aa1b4
++ r2 "dia 🌞" 2.8 #9aa1b4
++ o11 "40" 4
++ o12 "10" 4
++ o21 "20" 4
++ o22 "30" 4
++ e11 "(30)" 3 #4aa3ff
++ e12 "(20)" 3 #4aa3ff
++ e21 "(30)" 3 #4aa3ff
++ e22 "(20)" 3 #4aa3ff
++ ex "esperado = linha × coluna ÷ total: 50 × 60 ÷ 100 = 30" 2.6 #4aa3ff
++ vd "observado longe do esperado → associação!" 3 #ffd166
+> Perguntamos a 100 pessoas: trabalha de madrugada? gosta de café?
+hd1 50 14
+hd2 78 14
+r1 18 36
+r2 18 62
+o11 50 36
+o12 78 36
+o21 50 62
+o22 78 62
+> Se fossem independentes, cada célula teria o valor "esperado" (entre parênteses).
+e11 50 46
+e12 78 46
+e21 50 72
+e22 78 72
+ex 50 86
+> Os madrugadores gostam de café bem mais do que o esperado...
+o11 a=pulse c=#ffd166
+o22 a=pulse c=#ffd166
+> O χ² soma essas distâncias: deu grande, então café e madrugada estão associados.
+ex o=0
+vd 50 88 a=pop
+
+@@ Teste de homogeneidade
+::cena O lanche preferido em três turnos
++ t1 🌅 8 "manhã"
++ t2 🌞 8 "tarde"
++ t3 🌙 8 "noite"
++ m1..3 🧀 4.5
++ m4..5 🍎 4.5
++ n1..3 🧀 4.5
++ n4..5 🍎 4.5
++ k1..3 🧀 4.5
++ k4..5 🍎 4.5
++ am "uma amostra de CADA turno" 2.8 #9aa1b4
++ vd "proporções parecidas: turnos homogêneos ✅" 3 #7ee07e
+> A escola sorteia alunos de CADA turno: três amostras separadas.
+t1 20 14
+t2 50 14
+t3 80 14
+am 50 30
+> Cada aluno diz o lanche preferido: pão de queijo ou fruta.
+m1..5 row 12 48 4.5
+n1..5 row 42 48 4.5
+k1..5 row 72 48 4.5
+> Nos três turnos, a proporção é parecida: 3 pães de queijo para 2 frutas.
+m1..3 a=pulse
+n1..3 a=pulse
+k1..3 a=pulse
+> O χ² fica pequeno: não há evidência de diferença entre os turnos.
+vd 50 74 a=pop
+
+@@ Correção de Yates e frequências esperadas pequenas
+::cena Degraus e rampa
++ d1..4 bar #9aa1b4 14
++ rp "a curva lisa (χ²) passa por cima dos degraus" 2.8 #4aa3ff
++ r1..9 "●" 1.6 #4aa3ff
++ cr "Yates: |O − E| − 0,5 → χ² menor, mais prudente" 2.8 #ffd166
++ cc "esperado < 5? junte categorias ⚠️" 2.8 #ff7b7b
+> Contagens são como degraus: 0, 1, 2, 3... sem valores no meio.
+d1..4 row 25 80 15
+d1 h=10
+d2 h=20
+d3 h=30
+d4 h=40
+> O qui-quadrado é contínuo, como uma rampa lisa. Com poucos degraus, a rampa erra bastante.
+r1 18.0 80
+r2 25.4 75
+r3 32.8 70
+r4 40.2 65
+r5 47.6 60
+r6 55.0 55
+r7 62.4 50
+r8 69.8 45
+r9 77.2 40
+rp 50 12
+> A correção de Yates encolhe cada diferença em 0,5 para não exagerar a evidência.
+cr 50 22 a=pop
+> E com frequências esperadas muito pequenas, o melhor é agrupar categorias.
+cc 50 92 a=pop
+
+@@ ANOVA de um fator
+::cena Três receitas de bolo
++ r1 "receita 1" 2.6 #9aa1b4
++ r2 "receita 2" 2.6 #9aa1b4
++ r3 "receita 3" 2.6 #9aa1b4
++ a1..4 🎂 5
++ b1..4 🎂 5
++ c1..4 🎂 5
++ dentro "↕️ dentro: bolos da mesma receita variam pouco" 2.6 #4aa3ff
++ entre "↔️ entre: as receitas diferem muito" 2.6 #ffd166
++ vd "entre ≫ dentro → F grande → a receita importa!" 3 #7ee07e
+> Assamos 4 bolos de cada receita e medimos a altura.
+r1 18 94
+r2 50 94
+r3 82 94
+a1..4 row 10 82 5.5
+b1..4 row 42 68 5.5
+c1..4 row 74 52 5.5
+> Dentro de cada receita, os bolos variam um pouquinho.
+a2 15.5 78
+a4 26.5 85
+b1 42 71
+b3 53 65
+c2 79.5 49
+c4 90.5 55
+dentro 50 10
+> Mas as alturas médias das receitas são bem diferentes.
+entre 50 18
+> A ANOVA compara as duas variações: a de "entre" é muito maior.
+vd 50 28 a=pop
+
+@@ Tabela da ANOVA: somas de quadrados e estatística F
+::cena Repartindo a bagunça
++ tot box #9aa1b4 60 14
++ ent box #ffd166 50 14
++ den box #4aa3ff 9 14
++ t1 "SQT = 755,9 (bagunça total)" 3
++ t2 "entre: SQTrat = 697,3" 2.6 #ffd166
++ t3 "dentro: 58,6" 2.4 #4aa3ff
++ q1 "QMTrat = 697,3 ÷ 2 = 348,6" 2.8 #ffd166
++ q2 "QME = 58,6 ÷ 27 = 2,17" 2.8 #4aa3ff
++ f "F = 348,6 ÷ 2,17 = 160,6 🚀" 3.4 #7ee07e
+> Toda a variação das 30 reduções de pressão, em torno da média geral, é a SQT.
+tot 50 20
+t1 50 20
+> Ela se reparte em duas: a parte das diferenças ENTRE os exercícios...
+ent 40 44
+t2 40 44
+> ... e a parte que sobra DENTRO de cada exercício.
+den 77 44
+t3 84 54
+> Dividindo cada parte pelos seus graus de liberdade, temos os quadrados médios.
+q1 50 68
+q2 50 78
+> A razão entre eles é o F: 160 vezes mais variação entre do que dentro!
+f 50 92 a=pop
+
+@@ Homogeneidade das variâncias: Bartlett e Levene
+::cena Todos com o mesmo tênis?
++ c1 🏃 9
++ c2 🏃 9
++ c3 🏃 9
++ s1 👟 5
++ s2 👟 5
++ s3 🩴 5
++ ok "para comparar médias de forma justa, todos precisam da mesma variância" 2.4 #9aa1b4
++ bt "Bartlett: bom se os dados são normais 🔔" 2.8 #4aa3ff
++ lv "Levene: funciona mesmo sem normalidade 💪" 2.8 #7ee07e
++ wl "variâncias diferentes? ANOVA de Welch" 2.8 #ffd166
+> Uma corrida só é justa se todos largarem nas mesmas condições.
+c1..3 row 25 30 25
+ok 50 10
+> Dois corredores estão de tênis... e um de chinelo!
+s1 25 46
+s2 50 46
+s3 75 46 a=shake
+> Os testes de Bartlett e de Levene conferem se os grupos têm a mesma variância.
+bt 50 64
+lv 50 74
+> Se as variâncias forem diferentes, a saída é a ANOVA de Welch.
+wl 50 86 a=pop
+
+@@ Comparações múltiplas: Tukey e Games-Howell
+::cena O bombeiro de cômodo em cômodo
++ al 🚨 9
++ s 🛋️ 8 "sala"
++ k 🍳 8 "cozinha"
++ q 🛏️ 8 "quarto"
++ p1 "sala × cozinha ✅ diferente" 2.6 #7ee07e
++ p2 "sala × quarto ✅ diferente" 2.6 #7ee07e
++ p3 "cozinha × quarto ✅ diferente" 2.6 #7ee07e
++ k3 "3 grupos → 3 pares (k(k − 1)/2)" 2.8 #ffd166
+> O detector (ANOVA) apitou: há diferença em algum lugar, mas não diz onde.
+al 50 14 a=pulse
+> O bombeiro (Tukey) visita os cômodos...
+s 20 40
+k 50 40
+q 80 40
+> ... e compara TODOS os pares, com uma régua mais rigorosa.
+k3 50 58
+> No exemplo dos exercícios, os três pares diferem: natação > corrida > caminhada.
+p1 50 70
+p2 50 79
+p3 50 88

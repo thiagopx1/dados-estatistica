@@ -1,0 +1,373 @@
+@G Testes para duas ou mais populações | #00c2a8 | Funções do R para comparar grupos: distribuições χ² e F, teste para variância, testes t (pareado e independente), teste F, normalidade, proporções, qui-quadrado (aderência, independência, homogeneidade) e ANOVA com comparações múltiplas. Material: Análise estatística para várias populações, Aulas 1 a 4.
+@@ dchisq()
+::k base (stats)
+::f Várias populações · Aula 1 · Atividade 2
+::o Densidade da distribuição qui-quadrado: a altura da curva em cada ponto x, para k graus de liberdade. Usada para DESENHAR a curva.
+::q dchisq(x, df = 5) devolve a altura da curva χ²₅ em x. Junto com plot() e lines(), desenha várias curvas para comparar graus de liberdade.
+::s dchisq(x, df)
+::p x | valor(es) onde calcular a densidade (x ≥ 0).
+::p df | graus de liberdade (k).
+::e
+x <- c(1, 3, 5, 10)
+round(dchisq(x, df = 5), 4)
+x <- seq(0, 30, length.out = 100)
+plot(x, dchisq(x, df = 5), type = "l", col = "blue", ylim = c(0, 0.3),
+     xlab = "x", ylab = "Densidade", main = "Qui-quadrado")
+lines(x, dchisq(x, df = 10), col = "red")
+lines(x, dchisq(x, df = 20), col = "green")
+legend("topright", legend = paste("k =", c(5, 10, 20)), col = c("blue", "red", "green"), lty = 1)
+::r
+[1] 0.0807 0.1542 0.1220 0.0283
+::a Para probabilidades e valores-p use pchisq(); para valores críticos, qchisq(). dchisq() é só a altura da curva.
+::v qchisq() e pchisq() | df(), pf() e qf() | curve() | C:Distribuição qui-quadrado e IC da variância
+@@ df(), pf() e qf()
+::k base (stats)
+::f Várias populações · Aulas 1 e 2 · Atividades 2 e 6
+::o Funções da distribuição F de Snedecor: df() = densidade (altura da curva), pf() = probabilidade acumulada P(F ≤ x), qf() = quantil (valor crítico). Sempre com dois graus de liberdade: df1 (numerador) e df2 (denominador).
+::q Valor-p do teste F à mão: pf(f_obs, df1, df2, lower.tail = FALSE). Valor crítico com α = 5%: qf(0.95, df1, df2).
+::s df(x, df1, df2) ;  pf(q, df1, df2, lower.tail = TRUE) ;  qf(p, df1, df2, lower.tail = TRUE)
+::p df1 | graus de liberdade do numerador (m).
+::p df2 | graus de liberdade do denominador (n).
+::p lower.tail | TRUE: P(F ≤ x); FALSE: P(F > x) (cauda direita, a do valor-p).
+::e
+round(df(c(0.5, 1, 2), df1 = 5, df2 = 10), 4)
+pf(2, df1 = 19, df2 = 19, lower.tail = FALSE)
+qf(0.95, df1 = 2, df2 = 27)
+x <- seq(0, 5, length.out = 100)
+plot(x, df(x, 5, 10), type = "l", col = "blue", ylim = c(0, 1.5), ylab = "Densidade", main = "Distribuição F")
+lines(x, df(x, 10, 20), col = "red")
+lines(x, df(x, 20, 30), col = "green")
+::r
+[1] 0.6876 0.4955 0.1620
+[1] 0.06989098
+[1] 3.354131
+::a Cuidado com o nome: df() é a densidade da F, mas "df" também é o nome de argumento dos graus de liberdade em pt(), pchisq() etc. Evite chamar um data frame de df para não confundir.
+::v var.test() | aov() e summary() | C:Distribuição F de Snedecor | C:Teste F: comparação de duas variâncias
+@@ var.test()
+::k base (stats)
+::f Várias populações · Aula 2 · Atividade 6
+::o Teste F para comparar as variâncias de dois grupos independentes. Devolve F = var(x)/var(y), graus de liberdade, valor-p e o IC da razão das variâncias.
+::q var.test(grupo1, grupo2) é o "1º caso" da Aula 2: se não rejeitar, use t.test(..., var.equal = TRUE); se rejeitar, t.test(..., var.equal = FALSE).
+::s var.test(x, y, ratio = 1, alternative = "two.sided", conf.level = 0.95)
+::p x, y | vetores com os dados dos dois grupos.
+::p ratio | razão σ²_x/σ²_y sob H₀ (padrão 1 = variâncias iguais).
+::p alternative | "two.sided", "less" (σ²_x < σ²_y) ou "greater" (σ²_x > σ²_y).
+::e
+formosa <- c(29, 18, 15, 25, 45, 54, 52, 61, 0, 96, 69, 88, 94, 104, 77, 39, 102, 41, 84, 0)
+catalao <- c(17, 18, 27, 17, 29, 67, 69, 100, 214, 0, 364, 251, 214, 246, 226, 132, 149, 61, 144, 155)
+var.test(formosa, catalao)
+var.test(formosa, catalao, alternative = "less")$p.value
+::r
+	F test to compare two variances
+
+data:  formosa and catalao
+F = 0.11026, num df = 19, denom df = 19, p-value = 1.264e-05
+alternative hypothesis: true ratio of variances is not equal to 1
+95 percent confidence interval:
+ 0.04364323 0.27857276
+sample estimates:
+ratio of variances 
+         0.1102625 
+
+[1] 6.318722e-06
+::a A ordem importa para o unilateral: alternative = "greater" testa se a variância do PRIMEIRO grupo é maior.
+::a Também aceita fórmula: var.test(idade ~ parto, data = dados), desde que o fator tenha exatamente 2 níveis.
+::v t.test(var.equal = TRUE / FALSE) | df(), pf() e qf() | bartlett.test() | C:Teste F: comparação de duas variâncias
+@@ t.test(paired = TRUE)
+::k base (stats)
+::f Várias populações · Aula 1 · Atividade 4
+::o Teste t para dados pareados: calcula as diferenças x − y de cada par e testa se a média das diferenças é zero (equivale a um t.test de uma amostra nas diferenças).
+::q t.test(antes, depois, paired = TRUE). Os dois vetores precisam ter o MESMO tamanho e a mesma ordem dos pares.
+::s t.test(x, y, paired = TRUE, alternative = "two.sided", mu = 0)
+::p x, y | as duas medidas de cada par, na mesma ordem.
+::p paired | TRUE para dados pareados.
+::p alternative | "less": média de x − y < 0; "greater": média de x − y > 0.
+::e
+primeira <- c(135, 183, 771, 683, 609, 167, 636, 299, 617, 481)
+segunda  <- c(796, 873, 5818, 5924, 5813, 2089, 7875, 4597, 10808, 9514)
+t.test(primeira, segunda, paired = TRUE)
+t.test(primeira - segunda)$statistic
+::r
+	Paired t-test
+
+data:  primeira and segunda
+t = -4.8035, df = 9, p-value = 0.000969
+alternative hypothesis: true mean difference is not equal to 0
+95 percent confidence interval:
+ -7284.976 -2620.224
+sample estimates:
+mean difference 
+        -4952.6 
+
+        t 
+-4.803496 
+::a A professora também implementa à mão: d = x − y; t_obs = mean(d)/sqrt(var(d)/n); valor-p = 2*pt(abs(t_obs), n − 1, lower.tail = FALSE).
+::a Na versão nova do R, paired = TRUE não funciona com fórmula (y ~ grupo): passe os dois vetores.
+::v t.test() | shapiro.test() | t.test(var.equal = TRUE / FALSE) | C:Teste t pareado (dados pareados)
+@@ t.test(var.equal = TRUE / FALSE)
+::k base (stats)
+::f Várias populações · Aula 2 · Atividade 6
+::o Teste t para duas amostras independentes. var.equal = TRUE usa a variância ponderada (homocedástico, gl = n₁ + n₂ − 2); var.equal = FALSE (o padrão) faz o teste de Welch (heterocedástico, gl corrigidos).
+::q Depois do var.test(): variâncias iguais → t.test(x, y, var.equal = TRUE); diferentes → t.test(x, y, var.equal = FALSE).
+::s t.test(x, y, var.equal = FALSE, paired = FALSE, alternative = "two.sided")
+::p var.equal | TRUE: homocedástico; FALSE: Welch.
+::p paired | FALSE (amostras independentes), o padrão.
+::p alternative | "less" (μ_x < μ_y) ou "greater" (μ_x > μ_y) para o unilateral.
+::e
+com <- c(2.1, 5.3, 1.4, 4.6, 0.9)
+sem <- c(1.9, 0.5, 2.8, 3.1)
+t.test(com, sem, var.equal = TRUE)
+t.test(com, sem, var.equal = FALSE)$parameter
+::r
+	Two Sample t-test
+
+data:  com and sem
+t = 0.69899, df = 7, p-value = 0.5071
+alternative hypothesis: true difference in means is not equal to 0
+95 percent confidence interval:
+ -1.870604  3.440604
+sample estimates:
+mean of x mean of y 
+    2.860     2.075 
+
+      df 
+6.588432 
+::a Com fórmula: t.test(idade ~ parto, data = dados, var.equal = TRUE).
+::a Os "gl" do Welch não são inteiros (ex.: 383,84); à mão, a aula usa a parte inteira.
+::v var.test() | t.test(paired = TRUE) | t.test() | C:Teste t para duas amostras independentes
+@@ shapiro.test()
+::k base (stats)
+::f Várias populações · Aulas 1, 2 e 4
+::o Teste de normalidade de Shapiro-Wilk. H₀: os dados vêm de uma distribuição normal. Usado para conferir o pressuposto dos testes t e da ANOVA em amostras pequenas.
+::q shapiro.test(x)$p.value: se for maior que α, não rejeita a normalidade (bom sinal para usar t ou ANOVA).
+::s shapiro.test(x)
+::p x | vetor numérico com 3 a 5000 valores.
+::e
+diferenca <- c(-661, -690, -5047, -5241, -5204, -1922, -7239, -4298, -10191, -9033)
+shapiro.test(diferenca)
+shapiro.test(c(1, 1, 1, 2, 2, 3, 15, 40))$p.value
+::r
+	Shapiro-Wilk normality test
+
+data:  diferenca
+W = 0.93813, p-value = 0.5324
+
+[1] 0.0002162692
+::a Mais de 5000 valores dá erro ("sample size must be between 3 and 5000"). Para bases grandes, use histograma/QQ-plot e o TLC.
+::v qqnorm() e qqline() | hist() | C:Teste de normalidade (Shapiro-Wilk)
+@@ qqnorm() e qqline()
+::k base (stats/graphics)
+::f Várias populações · Aula 4 · Atividade 15
+::o Gráfico quantil-quantil normal (QQ-plot): compara os quantis dos dados com os da normal. Se os pontos ficarem perto da reta de qqline(), os dados são aproximadamente normais.
+::q Complemento visual do shapiro.test(): qqnorm(x); qqline(x, col = "red").
+::s qqnorm(y, main = "Normal Q-Q Plot") ;  qqline(y, col = ...)
+::p y | vetor numérico.
+::e
+corrida <- c(13, 15, 16, 14, 17, 13, 14, 16, 15, 17)
+qqnorm(corrida, main = "QQ-plot: corrida")
+qqline(corrida, col = "red")
+::a Curvas em "S" ou em "banana" indicam caudas pesadas ou assimetria.
+::v shapiro.test() | hist() | C:Teste de normalidade (Shapiro-Wilk)
+@@ prop.test() para duas proporções
+::k base (stats)
+::f Várias populações · Aula 2 · Atividade 8
+::o Compara as proporções de sucesso de dois (ou mais) grupos. Usa a estatística qui-quadrado (X-squared = z² do teste z) e, por padrão, a correção de continuidade de Yates.
+::q prop.test(x = c(sucessos1, sucessos2), n = c(total1, total2)). Para o teste z "puro" da aula, acrescente correct = FALSE.
+::s prop.test(x = c(x1, x2), n = c(n1, n2), alternative = "two.sided", correct = TRUE)
+::p x | vetor com o número de sucessos de cada grupo.
+::p n | vetor com o total de observações de cada grupo.
+::p alternative | "greater" testa p₁ > p₂ (com dois grupos).
+::p correct | TRUE (padrão) aplica a correção de Yates.
+::e
+vac <- c(494118, 327481); pop <- c(527796, 398869)
+prop.test(x = vac, n = pop)
+round(prop.test(c(60, 48), c(100, 120), correct = FALSE)$statistic, 3)
+::r
+	2-sample test for equality of proportions with continuity correction
+
+data:  vac out of pop
+X-squared = 29974, df = 1, p-value < 2.2e-16
+alternative hypothesis: two.sided
+95 percent confidence interval:
+ 0.1138050 0.1165297
+sample estimates:
+   prop 1    prop 2 
+0.9361913 0.8210239 
+
+X-squared 
+     8.73 
+::a O valor do X-squared é o quadrado do z da aula: 8,73 = 2,955².
+::v prop.test() | chisq.test(tabela) (independência e homogeneidade) | C:Teste z para duas proporções
+@@ chisq.test(x, p = ) (aderência)
+::k base (stats)
+::f Várias populações · Aula 2 · Atividade 8
+::o Teste qui-quadrado de aderência: compara as frequências observadas de UMA variável com as probabilidades esperadas p. Sem p, supõe distribuição uniforme.
+::q chisq.test(observados, p = probabilidades). As probabilidades precisam somar 1 (ou use rescale.p = TRUE).
+::s chisq.test(x, p = rep(1/length(x), length(x)), rescale.p = FALSE)
+::p x | vetor com as frequências observadas de cada classe.
+::p p | probabilidades esperadas de cada classe (somam 1).
+::p rescale.p | TRUE: o R divide p pela soma (útil quando você passa contagens da população).
+::e
+dado <- c(95, 110, 88, 102, 97, 108)
+chisq.test(dado)
+pop <- c(39973, 36087, 123735); vac <- c(8933, 12940, 88857)
+chisq.test(vac, p = pop / sum(pop))$p.value
+::r
+	Chi-squared test for given probabilities
+
+data:  dado
+X-squared = 3.46, df = 5, p-value = 0.6294
+
+[1] 0
+::a O R usa k − 1 graus de liberdade. Se você estimou parâmetros a partir dos dados (como p̂ na binomial), corrija: pchisq(teste$statistic, df = k − 1 − nº de parâmetros, lower.tail = FALSE).
+::v chisq.test(tabela) (independência e homogeneidade) | dbinom() | C:Teste de aderência (qui-quadrado)
+@@ chisq.test(tabela) (independência e homogeneidade)
+::k base (stats)
+::f Várias populações · Aula 3 · Atividades 10 e 12
+::o Teste qui-quadrado para uma tabela de contingência (matriz ou table()): serve tanto para independência (uma amostra, dois critérios) quanto para homogeneidade (várias amostras). Em tabelas 2×2 aplica Yates por padrão.
+::q Monte a tabela com matrix() ou table(var1, var2) e passe para chisq.test(). O resultado guarda $expected, $observed e $residuals.
+::s chisq.test(tabela, correct = TRUE)
+::p tabela | matriz ou table() com as contagens.
+::p correct | TRUE: correção de Yates (só em 2×2); FALSE: sem correção.
+::p $expected | frequências esperadas sob H₀.
+::e
+tab <- matrix(c(15, 25, 20, 40), nrow = 2,
+              dimnames = list(c("Vacinado", "Não vacinado"), c("Infectado", "Não infectado")))
+chisq.test(tab, correct = FALSE)
+chisq.test(tab)$expected
+::r
+	Pearson's Chi-squared test
+
+data:  tab
+X-squared = 0.18315, df = 1, p-value = 0.6687
+
+             Infectado Não infectado
+Vacinado            14            21
+Não vacinado        26            39
+::a Aviso "Chi-squared approximation may be incorrect" = alguma frequência esperada < 5. Agrupe categorias (com ifelse()) ou use fisher.test().
+::a Com dados brutos: chisq.test(table(dados$PARTO, dados$LOCNASC)).
+::v chisq.test(x, p = ) (aderência) | table() | matrix() | C:Teste de independência (qui-quadrado) | C:Teste de homogeneidade
+@@ bartlett.test()
+::k base (stats)
+::f Várias populações · Aula 4 · Atividade 14
+::o Teste de Bartlett para a homogeneidade das variâncias de 2 ou mais grupos. H₀: variâncias iguais. Supõe normalidade em cada grupo.
+::q bartlett.test(resposta ~ grupo, data = dados) antes da ANOVA.
+::s bartlett.test(formula, data)  ou  bartlett.test(x, g)
+::p formula | resposta ~ fator.
+::p data | data frame com as colunas.
+::e
+dados <- data.frame(grupo = rep(c("A", "B", "C"), each = 5),
+                    y = c(10, 12, 11, 13, 12, 20, 25, 18, 30, 22, 15, 16, 15, 17, 16))
+bartlett.test(y ~ grupo, data = dados)
+::r
+	Bartlett test of homogeneity of variances
+
+data:  y by grupo
+Bartlett's K-squared = 11.67, df = 2, p-value = 0.002924
+::a Se a normalidade falhar, prefira leveneTest() (car).
+::v leveneTest() (car) | aov() e summary() | oneway.test() | C:Homogeneidade das variâncias: Bartlett e Levene
+@@ leveneTest() (car)
+::k car
+::f Várias populações · Aula 4 · Atividade 16
+::o Teste de Levene para a homogeneidade das variâncias, mais robusto que o de Bartlett quando os dados não são normais. Por padrão (center = median) usa os desvios em relação à mediana.
+::q library(car); leveneTest(IDADEMAE ~ LOCNASC, data = dados). O fator precisa ser factor.
+::s leveneTest(formula, data, center = median)
+::p formula | resposta ~ fator (o fator deve ser do tipo factor).
+::p center | median (padrão, versão de Brown-Forsythe) ou mean (Levene original).
+::e
+library(car)
+dados <- data.frame(grupo = factor(rep(c("A", "B", "C"), each = 5)),
+                    y = c(10, 12, 11, 13, 12, 20, 25, 18, 30, 22, 15, 16, 15, 17, 16))
+leveneTest(y ~ grupo, data = dados)
+::r
+Levene's Test for Homogeneity of Variance (center = median)
+      Df F value  Pr(>F)  
+group  2  3.7347 0.05482 .
+      12                  
+---
+Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1
+::a Se aparecer "group coerced to factor", converta antes com factor(). A saída mostra F value e Pr(>F) (o valor-p).
+::v bartlett.test() | oneway.test() | factor() | C:Homogeneidade das variâncias: Bartlett e Levene
+@@ aov() e summary()
+::k base (stats)
+::f Várias populações · Aula 4 · Atividades 14 e 16
+::o aov() ajusta a ANOVA de um fator; summary() mostra a tabela: graus de liberdade (Df), somas de quadrados (Sum Sq), quadrados médios (Mean Sq), estatística F e valor-p (Pr(>F)).
+::q modelo <- aov(resposta ~ fator, data = dados); summary(modelo). Guarde o modelo: ele é usado depois no TukeyHSD().
+::s aov(formula, data) ;  summary(modelo)
+::p formula | resposta ~ fator (o fator deve ser factor; se for número, vire factor antes).
+::p Residuals | linha do erro (dentro dos grupos): SQE e QME.
+::e
+dados <- data.frame(exercicio = factor(rep(c("Caminhada", "Corrida", "Natacao"), each = 10)),
+  reducao = c(8, 10, 12, 9, 11, 10, 8, 9, 7, 11, 13, 15, 16, 14, 17, 13, 14, 16, 15, 17,
+              19, 20, 22, 21, 23, 20, 22, 21, 23, 22))
+modelo <- aov(reducao ~ exercicio, data = dados)
+summary(modelo)
+::r
+            Df Sum Sq Mean Sq F value   Pr(>F)    
+exercicio    2  697.3   348.6   160.6 1.02e-15 ***
+Residuals   27   58.6     2.2                     
+---
+Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1
+::a Se o fator estiver codificado como número (1, 2, 3, 4), aov() faz uma REGRESSÃO com 1 gl, não uma ANOVA. Converta: factor(LOCNASC, levels = 1:4, labels = c(...)).
+::v TukeyHSD() | bartlett.test() | oneway.test() | C:ANOVA de um fator | C:Tabela da ANOVA: somas de quadrados e estatística F
+@@ TukeyHSD()
+::k base (stats)
+::f Várias populações · Aula 4 · Atividades 14 e 16
+::o Teste de Tukey (diferença honestamente significativa) para comparar todos os pares de grupos após a ANOVA. Mostra diff, IC de 95% (lwr, upr) e o valor-p ajustado (p adj).
+::q TukeyHSD(modelo_aov). Pares com p adj < α (IC sem o zero) diferem.
+::s TukeyHSD(x, conf.level = 0.95)
+::p x | modelo criado por aov().
+::p conf.level | nível de confiança da família de intervalos.
+::e
+dados <- data.frame(grupo = factor(rep(c("A", "B", "C"), each = 5)),
+                    y = c(10, 12, 11, 13, 12, 20, 25, 18, 30, 22, 15, 16, 15, 17, 16))
+TukeyHSD(aov(y ~ grupo, data = dados))
+::r
+  Tukey multiple comparisons of means
+    95% family-wise confidence level
+
+Fit: aov(formula = y ~ grupo, data = dados)
+
+$grupo
+    diff         lwr      upr     p adj
+B-A 11.4   6.6275804 16.17242 0.0000973
+C-A  4.2  -0.5724196  8.97242 0.0870122
+C-B -7.2 -11.9724196 -2.42758 0.0044347
+::a plot(TukeyHSD(modelo)) desenha os intervalos: os que cruzam a linha do zero não são significativos.
+::v aov() e summary() | gamesHowellTest() (PMCMRplus) | C:Comparações múltiplas: Tukey e Games-Howell
+@@ oneway.test()
+::k base (stats)
+::f Várias populações · Aula 4 · Atividade 16
+::o ANOVA de um fator que permite variâncias diferentes (ANOVA de Welch) quando var.equal = FALSE (o padrão). Com var.equal = TRUE, reproduz a ANOVA clássica.
+::q oneway.test(resposta ~ fator, data = dados, var.equal = FALSE) quando Bartlett/Levene rejeitam a igualdade de variâncias.
+::s oneway.test(formula, data, var.equal = FALSE)
+::p var.equal | FALSE: Welch (gl do denominador corrigidos); TRUE: ANOVA clássica.
+::e
+dados <- data.frame(grupo = factor(rep(c("A", "B", "C"), each = 5)),
+                    y = c(10, 12, 11, 13, 12, 20, 25, 18, 30, 22, 15, 16, 15, 17, 16))
+oneway.test(y ~ grupo, data = dados, var.equal = FALSE)
+oneway.test(y ~ grupo, data = dados, var.equal = TRUE)$p.value
+::r
+	One-way analysis of means (not assuming equal variances)
+
+data:  y and grupo
+F = 27.774, num df = 2.0000, denom df = 7.0012, p-value = 0.0004685
+
+[1] 0.0001266283
+::a Depois da ANOVA de Welch, as comparações par a par devem usar Games-Howell, não Tukey.
+::v aov() e summary() | gamesHowellTest() (PMCMRplus) | leveneTest() (car) | C:Homogeneidade das variâncias: Bartlett e Levene
+@@ gamesHowellTest() (PMCMRplus)
+::k PMCMRplus
+::f Várias populações · Aula 4 · Atividade 16
+::o Teste de comparações múltiplas de Games-Howell: compara todos os pares de grupos sem supor variâncias iguais. É o "Tukey" da ANOVA de Welch.
+::q library(PMCMRplus); summary(gamesHowellTest(IDADEMAE ~ LOCNASC, data = dados)).
+::s gamesHowellTest(formula, data)
+::p formula | resposta ~ fator.
+::p summary() | mostra a tabela de pares com a estatística e o valor-p de cada comparação.
+::e
+library(PMCMRplus)
+dados <- data.frame(grupo = factor(rep(c("A", "B", "C"), each = 5)),
+                    y = c(10, 12, 11, 13, 12, 20, 25, 18, 30, 22, 15, 16, 15, 17, 16))
+summary(gamesHowellTest(y ~ grupo, data = dados))
+::a O pacote PMCMRplus tem dependências pesadas: no RStudio, instale com install.packages("PMCMRplus"). Pode não estar disponível para rodar aqui no navegador.
+::v oneway.test() | TukeyHSD() | C:Comparações múltiplas: Tukey e Games-Howell

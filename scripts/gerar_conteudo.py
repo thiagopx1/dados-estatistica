@@ -19,6 +19,11 @@ def rd(nome):
     return open(os.path.join(FONTES, nome), encoding='utf-8').read()
 
 
+def rds(*nomes):
+    """junta vários arquivos-fonte (os que não existem são ignorados)"""
+    return '\n'.join(rd(n) for n in nomes if os.path.exists(os.path.join(FONTES, n)))
+
+
 def parse(txt):
     groups = []; g = e = f = None
     for line in txt.replace('\r', '').split('\n'):
@@ -225,16 +230,16 @@ def parse_cenas(txt):
 
 
 def main():
-    conc = parse(rd('conc.txt') + '\n' + rd('conc_mod2.out.txt'))
-    rcmd = parse(rd('rcmd.txt') + '\n' + rd('rcmd_mod2.out.txt'))
-    qcmd = parse(rd('qcmd.txt'))
-    rprob = parse(rd('rprob.txt') + '\n' + rd('rprob_mod2.out.txt'))
-    qprob = parse(rd('qprob.txt'))
-    glos = parse(rd('glos.txt') + '\n' + rd('glos_mod2.txt'))
+    conc = parse(rds('conc.txt', 'conc_mod2.out.txt', 'conc_mod3.txt', 'conc_amostragem.txt', 'conc_bigdata.txt'))
+    rcmd = parse(rds('rcmd.txt', 'rcmd_mod2.out.txt', 'rcmd_mod3.txt'))
+    qcmd = parse(rds('qcmd.txt', 'qcmd_mod3.txt'))
+    rprob = parse(rds('rprob.txt', 'rprob_mod2.out.txt', 'rprob_mod3.txt'))
+    qprob = parse(rds('qprob.txt', 'qprob_mod3.txt'))
+    glos = parse(rds('glos.txt', 'glos_mod2.txt', 'glos_mod3.txt'))
     exer = json.load(open(os.path.join(FONTES, 'exercicios.json'), encoding='utf-8'))
-    extras = parse_extras(rd('extras_conceitos.txt')) if os.path.exists(os.path.join(FONTES, 'extras_conceitos.txt')) else {}
+    extras = parse_extras(rds('extras_conceitos.txt', 'extras_mod3.txt'))
     simb = parse_simbolos(rd('simbolos.txt')) if os.path.exists(os.path.join(FONTES, 'simbolos.txt')) else []
-    cenas = parse_cenas(rd('cenas.txt')) if os.path.exists(os.path.join(FONTES, 'cenas.txt')) else {}
+    cenas = parse_cenas(rds('cenas.txt', 'cenas_mod3.txt'))
 
     # ---- slugs ----
     us = set()

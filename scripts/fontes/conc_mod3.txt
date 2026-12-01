@@ -1,0 +1,476 @@
+@G Comparando duas populações | #00c2a8 | Testes para decidir se dois grupos têm a mesma variabilidade, a mesma média ou a mesma proporção: distribuição F, teste para variância, teste t pareado, teste F, teste t para amostras independentes e teste z para duas proporções. (Análise estatística para várias populações, Aulas 1 e 2)
+@@ Distribuição F de Snedecor
+::f Várias populações · Aula 1 · Atividades 1 e 2
+::o Distribuição contínua, só com valores positivos e assimétrica à direita, que surge da RAZÃO entre duas variâncias. Tem dois graus de liberdade: m (do numerador) e n (do denominador). É a base do teste F para comparar variâncias e da ANOVA.
+::q Divida a variância de um grupo pela de outro. Se as duas populações espalham igual, a razão fica perto de 1. A distribuição F diz o quanto essa razão pode "balançar" só por acaso: valores muito maiores (ou muito menores) que 1 levantam suspeita.
+::w fdist
+::p F(m, n) | distribuição F com m graus de liberdade no numerador e n no denominador.
+::p m e n | graus de liberdade: em comparação de variâncias, m = n₁ − 1 e n = n₂ − 1.
+::p Formato | só assume valores x ≥ 0; é assimétrica à direita e fica mais concentrada perto de 1 quando m e n crescem.
+::p Qui-quadrado (χ²) | a F nasce de duas qui-quadrado: F = (χ²ₘ/m) / (χ²ₙ/n).
+::s
+F = (χ²ₘ / m) / (χ²ₙ / n)  ~  F(m, n)
+Densidade: f(x; m, n) = Γ((m+n)/2) / [Γ(m/2) Γ(n/2)] · (m/n)^(m/2) · x^(m/2 − 1) · (1 + m x / n)^(−(m+n)/2),  x ≥ 0
+No R: df(x, df1 = m, df2 = n) (densidade) · pf() (probabilidade acumulada) · qf() (quantil)
+::x
+Gráficos da aula: F(5, 10), F(10, 20) e F(20, 30) para x de 0 a 5. Quanto maiores os graus de liberdade, mais o pico se aproxima de x = 1.
+Valor crítico com α = 5% (cauda direita) para F(19, 19): qf(0,95; 19, 19) ≈ 2,17.
+::e
+x <- seq(0, 5, by = 1)
+round(df(x, df1 = 5, df2 = 10), 4)
+qf(0.95, df1 = 19, df2 = 19)
+pf(1, df1 = 10, df2 = 20)
+::r
+[1] 0.0000 0.4955 0.1620 0.0558 0.0219 0.0096
+[1] 2.168252
+[1] 0.5244995
+::i Na prática, quase nunca se usa a densidade: usamos pf() para o valor-p e qf() para o valor crítico do teste F e da ANOVA.
+::a Os graus de liberdade têm ORDEM: F(5, 10) é diferente de F(10, 5). O primeiro é sempre o do numerador.
+::v df(), pf() e qf() | C:Teste F: comparação de duas variâncias | C:Distribuição qui-quadrado e IC da variância | C:Tabela da ANOVA: somas de quadrados e estatística F
+@@ Teste de hipótese para a variância
+::f Várias populações · Aula 1 · Atividades 1 e 2
+::o Testa se a variância σ² de UMA população é igual a um valor de referência σ₀². A estatística Q = (n − 1)s²/σ₀² segue uma qui-quadrado com n − 1 graus de liberdade quando H₀ é verdadeira.
+::q Uma fábrica promete que o peso dos pacotes varia pouco (σ₀² pequeno). Você pesa uma amostra: se a variância medida (s²) ficar muito acima do prometido, a promessa cai. O teste mede se o "excesso" é grande demais para ser acaso.
+::w chi
+::p σ² e σ₀² | variância da população e o valor que H₀ afirma.
+::p s² | variância amostral (calculada com var()).
+::p Q | estatística de teste: (n − 1)s²/σ₀² ~ χ² com n − 1 gl.
+::p Bilateral | valor-p = 2 · mín{P(χ² > Q), P(χ² < Q)}.
+::s
+H₀: σ² = σ₀²  contra  H₁: σ² ≠ σ₀²  (ou > / <)
+Q = (n − 1) s² / σ₀²  ~  χ²(n − 1)  sob H₀
+valor-p (bilateral) = 2 · mín{ P(χ² > Q), P(χ² < Q) }
+::x
+Exemplo 3 da aula: 3ª dose contra COVID-19 no Espírito Santo, de março a dezembro de 2023 (n = 267 dias), H₀: σ² = 1000.
+s² = 1093,4 → Q = 266 × 1093,4 / 1000 = 290,84 → valor-p = 0,283.
+Como 0,283 > 0,05, não rejeitamos H₀: a variância das doses diárias pode ser 1000.
+::e
+doses <- c(97, 92, 88, 130, 61, 75, 140, 102, 55, 118, 84, 99)
+n <- length(doses); s2 <- var(doses); sigma2_0 <- 500
+Q <- (n - 1) * s2 / sigma2_0
+valor_p <- 2 * min(pchisq(Q, n - 1, lower.tail = FALSE), pchisq(Q, n - 1))
+round(c(s2 = s2, Q = Q, valor_p = valor_p), 4)
+::r
+      s2        Q  valor_p 
+652.9924  14.3658   0.4268 
+::i Também dá para usar a função pronta sigma.test(x, sigma = √σ₀²) do pacote TeachingDemos. Atenção: ela recebe o DESVIO PADRÃO, não a variância.
+::a O teste da variância é muito sensível à falta de normalidade. Com dados bem assimétricos, desconfie do resultado.
+::v C:Distribuição qui-quadrado e IC da variância | sigma.test() (TeachingDemos) | qchisq() e pchisq() | C:Valor-p
+@@ Teste de normalidade (Shapiro-Wilk)
+::f Várias populações · Aulas 1, 2 e 4
+::o Teste usado para checar o pressuposto de que os dados vieram de uma população normal. H₀: os dados são normais. Valor-p pequeno = indício de que NÃO são normais. É usado antes dos testes t e da ANOVA, principalmente quando a amostra é pequena (n < 30).
+::q É o "exame de admissão" dos testes t e F: antes de usar uma ferramenta que supõe dados em forma de sino, você confere se o sino está lá. Se o teste rejeitar, procure uma alternativa (transformação, teste não paramétrico) ou apoie-se no TLC se n for grande.
+::w normal
+::p H₀ | os dados vieram de uma distribuição normal.
+::p W | estatística de Shapiro-Wilk: perto de 1 = parecido com a normal.
+::p Quando usar | amostras pequenas (n < 30). Com n grande, o TLC garante a normalidade da MÉDIA.
+::p Complementos | histograma e QQ-plot (qqnorm(), qqline()) ajudam a ver o formato.
+::s
+H₀: os dados seguem distribuição normal  ×  H₁: não seguem
+Rejeita H₀ se valor-p < α  →  pressuposto de normalidade violado
+::x
+Exemplo 7 (Aula 1): diferenças entre 1ª e 2ª dose da Pfizer em 28 dias de Goiânia: W = 0,938, valor-p = 0,097 → não rejeita normalidade a 5%.
+Exemplo 3 (Aula 2): Formosa (valor-p = 0,33) e Catalão (valor-p = 0,10): ambos podem ser considerados normais.
+Exemplo 1 (Aula 4): redução da pressão por exercício: valores-p 0,85 (caminhada), 0,34 (corrida) e 0,47 (natação).
+::e
+caminhada <- c(8, 10, 12, 9, 11, 10, 8, 9, 7, 11)
+shapiro.test(caminhada)
+::r
+	Shapiro-Wilk normality test
+
+data:  caminhada
+W = 0.96572, p-value = 0.8486
+::i Leia o teste ao contrário dos testes "comuns": aqui você QUER não rejeitar H₀, porque H₀ é "está tudo certo (é normal)".
+::a Com milhares de observações, o Shapiro-Wilk rejeita por qualquer desvio minúsculo (e o R só aceita até 5000 valores). Por isso a professora não o usa na base do SINASC, que é enorme: com n grande, vale o Teorema do Limite Central.
+::v shapiro.test() | C:Teorema do Limite Central | C:Distribuição normal e escore z | C:Teste t pareado (dados pareados)
+@@ Teste t pareado (dados pareados)
+::f Várias populações · Aula 1 · Atividades 3 e 4
+::o Compara duas médias quando cada valor de um grupo tem um "par" no outro (a mesma pessoa antes e depois, o mesmo município na 1ª e na 2ª dose). Calcula a diferença d de cada par e testa se a média das diferenças é zero.
+::q Pesar as mesmas 10 pessoas antes e depois de uma dieta. Não importa que umas pesem 50 kg e outras 120 kg: o que interessa é quanto CADA UMA mudou. O teste pareado olha só para essas mudanças.
+::w hipoteses
+::p dᵢ | diferença do par i: dᵢ = x₂ᵢ − x₁ᵢ (ou x₁ᵢ − x₂ᵢ, basta manter a ordem).
+::p d̄ | média das diferenças.
+::p s² | variância das diferenças.
+::p t_obs | d̄ / √(s²/n), com distribuição t de n − 1 graus de liberdade.
+::p Pressupostos | pares independentes entre si; diferenças aproximadamente normais (ou n ≥ 30).
+::s
+H₀: μ₁ = μ₂ (ou μ_d = 0)  contra  H₁: μ₁ ≠ μ₂
+dᵢ = x₁ᵢ − x₂ᵢ ;  d̄ = Σdᵢ / n ;  s² = Σ(dᵢ − d̄)² / (n − 1)
+t_obs = d̄ / √(s² / n)  ~  t(n − 1)
+valor-p (bilateral) = 2 · P(T > |t_obs|)
+::x
+Exemplo 6: 246 municípios de Goiás, 1ª × 2ª dose: d̄ = 3006,2 doses, t = 5,00, gl = 245, valor-p ≈ 0,000001 → a média da 1ª dose é maior.
+Exemplo 7: Goiânia, Pfizer, 28 dias de novembro/2021: d̄ = −5500,6, t = −9,04, gl = 27, valor-p ≈ 1,2 × 10⁻⁹. No teste unilateral à esquerda (H₁: μ₁ < μ₂) também rejeita: houve mais 2ª doses que 1ª.
+::e
+primeira <- c(135, 183, 771, 683, 609, 167, 636, 299, 617, 481)
+segunda  <- c(796, 873, 5818, 5924, 5813, 2089, 7875, 4597, 10808, 9514)
+d <- primeira - segunda
+t_obs <- mean(d) / sqrt(var(d) / length(d))
+round(c(d_barra = mean(d), t_obs = t_obs), 3)
+t.test(primeira, segunda, paired = TRUE)$p.value
+::r
+  d_barra     t_obs 
+-4952.600    -4.803 
+[1] 0.0009689872
+::i Pareado ou não? Pergunte: "dá para ligar cada valor de um grupo a UM valor do outro?" Se sim, é pareado. Mesmo indivíduo, mesmo dia, mesmo município, gêmeos... são pares.
+::a Tratar dados pareados como independentes joga fora a informação do par e quase sempre diminui o poder do teste. E o contrário (parear grupos sem ligação) é um erro grave.
+::v t.test(paired = TRUE) | C:Teste t para duas amostras independentes | C:Distribuição t de Student | shapiro.test()
+@@ Teste F: comparação de duas variâncias
+::f Várias populações · Aula 2 · Atividades 5 e 6
+::o Testa se duas populações independentes têm a mesma variância. A estatística é a razão entre as variâncias amostrais (a maior sobre a menor, no cálculo à mão), comparada com a distribuição F. É o "1º caso" antes de escolher o teste t para duas médias.
+::q Duas cidades vacinam em média parecido, mas uma vacina 3.000 num dia e 10 no outro, enquanto a outra mantém um ritmo estável. O teste F compara a "regularidade" (variabilidade) das duas.
+::w fdist
+::p s₁² e s₂² | variâncias amostrais dos dois grupos.
+::p f_obs | razão das variâncias: maior ÷ menor (no cálculo à mão).
+::p gl | (n₁ − 1) no numerador e (n₂ − 1) no denominador (do grupo que ficou em cima).
+::p Resultado | não rejeitar H₀ → teste t homocedástico; rejeitar → teste t heterocedástico (Welch).
+::s
+H₀: σ₁² = σ₂²  contra  H₁: σ₁² ≠ σ₂²
+f_obs = s₁² / s₂²  (com s₁² > s₂²)  ~  F(n₁ − 1, n₂ − 1)
+valor-p = 2 · mín{ P(F > f_obs), P(F < f_obs) }
+::x
+Exemplo 1: doses diárias em 2022 (n = 331): Goiânia (dp = 2736) × Aparecida de Goiânia (dp = 784): F = 12,18, valor-p < 2,2 × 10⁻¹⁶ → variâncias diferentes. Unilateral (H₁: σ²_G > σ²_AG) também rejeita: Goiânia oscila mais.
+Exemplo 2: idade das mães (SINASC-SP 2023): parto vaginal (n = 28.812) × cesário (n = 36.718): F = 1,022, valor-p = 0,047 → a 1%, não rejeita: variâncias iguais.
+Exemplo 3: Formosa × Catalão, 20 dias de novembro/2022: F = 0,110, valor-p = 0,00001 → Formosa varia menos.
+::e
+formosa <- c(29, 18, 15, 25, 45, 54, 52, 61, 0, 96, 69, 88, 94, 104, 77, 39, 102, 41, 84, 0)
+catalao <- c(17, 18, 27, 17, 29, 67, 69, 100, 214, 0, 364, 251, 214, 246, 226, 132, 149, 61, 144, 155)
+teste <- var.test(formosa, catalao)
+round(c(F = unname(teste$statistic), valor_p = teste$p.value), 6)
+::r
+       F  valor_p 
+0.110262 0.000013 
+::i var.test(x, y) calcula var(x)/var(y) na ordem em que você passou os grupos (pode dar menor que 1); o valor-p bilateral é o mesmo que no cálculo "maior ÷ menor".
+::a O teste F é muito sensível à falta de normalidade. Com dados assimétricos, prefira o teste de Levene (Aula 4).
+::v var.test() | C:Distribuição F de Snedecor | C:Teste t para duas amostras independentes | C:Homogeneidade das variâncias: Bartlett e Levene
+@@ Teste t para duas amostras independentes
+::f Várias populações · Aula 2 · Atividades 5 e 6
+::o Compara as médias de dois grupos independentes (pessoas diferentes em cada grupo). Há duas versões: se o teste F indicou variâncias iguais, usa-se a variância ponderada s²ₚ (homocedástico); se indicou variâncias diferentes, usa-se a versão de Welch, com graus de liberdade g corrigidos (heterocedástico).
+::q Comparar a idade média das mães de parto normal com a das mães de cesárea. São mulheres diferentes em cada grupo, então não há pares: olhamos a distância entre as duas médias e "descontamos" a variabilidade de cada grupo.
+::w hipoteses
+::p x̄₁ e x̄₂ | médias amostrais dos grupos.
+::p s²ₚ | variância ponderada (só no caso homocedástico): junta as duas variâncias, pesando pelos graus de liberdade.
+::p gl homocedástico | n₁ + n₂ − 2.
+::p g (Welch) | graus de liberdade corrigidos pela fórmula de Welch-Satterthwaite (usar a parte inteira à mão).
+::p var.equal | argumento do t.test(): TRUE (homocedástico) ou FALSE (Welch, o padrão do R).
+::s
+H₀: μ₁ = μ₂  contra  H₁: μ₁ ≠ μ₂
+Homocedástico:  s²ₚ = [(n₁ − 1)s₁² + (n₂ − 1)s₂²] / (n₁ + n₂ − 2)
+                t_obs = (x̄₁ − x̄₂) / √[(1/n₁ + 1/n₂) s²ₚ]   ~  t(n₁ + n₂ − 2)
+Heterocedástico (Welch):  t_obs = (x̄₁ − x̄₂) / √(s₁²/n₁ + s₂²/n₂)   ~  t(g)
+                g = (s₁²/n₁ + s₂²/n₂)² / [ (s₁²/n₁)²/(n₁ − 1) + (s₂²/n₂)²/(n₂ − 1) ]
+::x
+Exemplo 2 (variâncias iguais): idade média das mães 27,39 anos (vaginal) × 30,79 (cesário): t = −67,4, gl = 65.528, valor-p < 2,2 × 10⁻¹⁶. Unilateral (H₁: μ_V < μ_C) também rejeita: mães de cesárea são mais velhas, em média.
+Exemplo 1 (variâncias diferentes): Goiânia 3122 × Aparecida 964 doses/dia: t = 13,8, g = 383,8, valor-p < 2,2 × 10⁻¹⁶. Goiânia vacinou mais, porém com menos estabilidade.
+::e
+a <- c(2.1, 5.3, 1.4, 4.6, 0.9)   # ratos com tratamento (anos)
+b <- c(1.9, 0.5, 2.8, 3.1)        # sem tratamento
+n1 <- length(a); n2 <- length(b)
+sp2 <- ((n1 - 1) * var(a) + (n2 - 1) * var(b)) / (n1 + n2 - 2)
+t_obs <- (mean(a) - mean(b)) / sqrt((1/n1 + 1/n2) * sp2)
+round(c(sp2 = sp2, t_obs = t_obs), 4)
+round(t.test(a, b, var.equal = TRUE)$p.value, 4)
+round(t.test(a, b, var.equal = FALSE)$p.value, 4)
+::r
+   sp2  t_obs 
+2.8028 0.6990 
+[1] 0.5071
+[1] 0.4833
+::i Roteiro da aula: (1) teste F para as variâncias; (2) se não rejeitar, t.test(..., var.equal = TRUE); (3) se rejeitar, t.test(..., var.equal = FALSE). Depois do bilateral, um unilateral diz QUAL média é maior.
+::a O padrão do R é var.equal = FALSE (Welch). Se você esquecer o argumento, estará fazendo o teste heterocedástico.
+::v t.test(var.equal = TRUE / FALSE) | C:Teste F: comparação de duas variâncias | C:Teste t pareado (dados pareados) | C:ANOVA de um fator
+@@ Teste z para duas proporções
+::f Várias populações · Aula 2 · Atividades 7 e 8
+::o Testa se a proporção de "sucessos" é a mesma em duas populações, para amostras grandes. Usa a proporção combinada p̄ (todos os sucessos ÷ todos os observados) para calcular o erro padrão sob H₀. Para amostras pequenas, usa-se a correção de Yates ou o teste exato de Fisher.
+::q A proporção de vacinados em Aparecida de Goiânia é a mesma de Anápolis? Junte as duas cidades para estimar a proporção "comum" que H₀ supõe e veja se a diferença entre as cidades é grande demais para ser acaso.
+::w margem
+::p p̂₁ e p̂₂ | proporções amostrais: x₁/n₁ e x₂/n₂.
+::p p̄ | proporção combinada: (x₁ + x₂)/(n₁ + n₂).
+::p z_obs | aproximadamente N(0, 1) sob H₀.
+::p χ² = z² | no caso 2×2, o teste qui-quadrado de homogeneidade dá o MESMO valor-p: χ²_obs = z²_obs.
+::s
+H₀: p₁ = p₂  contra  H₁: p₁ ≠ p₂
+p̄ = (x₁ + x₂) / (n₁ + n₂)
+z_obs = (p̂₁ − p̂₂) / √[ p̄ (1 − p̄) (1/n₁ + 1/n₂) ]   ≈  N(0, 1)
+valor-p = 2 · P(Z > |z_obs|)
+::x
+Exemplo 4: 1ª dose em Aparecida de Goiânia (494.118 de 527.796 = 93,6%) × Anápolis (327.481 de 398.869 = 82,1%): rejeita H₀ (valor-p < 2,2 × 10⁻¹⁶). Unilateral: Aparecida tem proporção MAIOR.
+Exemplo 7 (Aula 3): n₁ = 100, p̂₁ = 0,60; n₂ = 120, p̂₂ = 0,40 → p̄ = 0,4909, z = 2,955, valor-p = 0,0031. Pelo qui-quadrado: χ² = 8,73 = 2,955².
+::e
+x <- c(60, 48); n <- c(100, 120)
+p1 <- x[1] / n[1]; p2 <- x[2] / n[2]; pbar <- sum(x) / sum(n)
+z <- (p1 - p2) / sqrt(pbar * (1 - pbar) * (1/n[1] + 1/n[2]))
+round(c(pbar = pbar, z = z, valor_p = 2 * pnorm(abs(z), lower.tail = FALSE)), 5)
+prop.test(x, n, correct = FALSE)$p.value
+::r
+   pbar       z valor_p 
+0.49091 2.95468 0.00313 
+[1] 0.003129892
+::i prop.test() usa a estatística qui-quadrado (X-squared = z²) e, por padrão, aplica a correção de continuidade de Yates. Para reproduzir o teste z "puro", use correct = FALSE.
+::a Para medidas do MESMO grupo em duas ocasiões (proporção antes × depois), o teste certo é o de McNemar (disciplina de Métodos não paramétricos), não este.
+::v prop.test() para duas proporções | prop.test() | C:Teste de homogeneidade | C:Correção de Yates e frequências esperadas pequenas
+
+@G Testes qui-quadrado: aderência e associação | #ff8c42 | Testes para dados categóricos (contagens): os dados seguem a distribuição esperada? Duas variáveis estão associadas? Grupos diferentes têm a mesma distribuição? Todos comparam frequências observadas com esperadas. (Análise estatística para várias populações, Aulas 2 e 3)
+@@ Teste de aderência (qui-quadrado)
+::f Várias populações · Aula 2 · Atividades 7 e 8
+::o Verifica se a distribuição observada de UMA variável categórica segue uma distribuição teórica esperada (uniforme, binomial, Poisson, proporções históricas ou populacionais). Compara, classe por classe, o observado Oᵢ com o esperado Eᵢ.
+::q Um dado é honesto? Jogue 600 vezes: esperamos 100 de cada face. Se aparecerem 160 seis e 60 uns, a "distância" entre observado e esperado fica grande demais, e o dado é suspeito.
+::w chiader
+::p k | número de classes (categorias).
+::p Oᵢ | frequência observada na classe i.
+::p Eᵢ | frequência esperada na classe i: n × pᵢ (pᵢ = probabilidade teórica).
+::p φ | graus de liberdade: k − 1 − p, sendo p o número de parâmetros estimados com os próprios dados.
+::p Regra | junte classes com frequência esperada muito pequena (menor que 1, na aula).
+::s
+H₀: os dados seguem a distribuição teórica  ×  H₁: não seguem
+χ² = Σ (Oᵢ − Eᵢ)² / Eᵢ   ~   χ²(φ),   φ = k − 1 − p
+valor-p = P(χ² > χ²_obs)
+::x
+Exemplo 5 (analgésico): 100 médicos, 25 pacientes cada; 500 de 2.500 preferem o novo → p̂ = 0,20. Esperados pela binomial(25; 0,2) × 100. A 1ª classe (0,38) é unida à 2ª.
+χ²_obs = 47,678 com nc = 10 classes e φ = 10 − 1 − 1 = 8 → valor-p = 1,1 × 10⁻⁷: os dados NÃO seguem a binomial.
+Exemplo 6: doses da 1ª dose em Goiânia por faixa etária × proporção da população: χ² = 43.552, gl = 17 → vacinas não distribuídas proporcionalmente à população.
+::e
+obs <- c(11, 8, 10, 10, 15, 17, 10, 10, 9, 0)   # classes 0-1, 2, ..., 9, 10+
+p <- c(pbinom(1, 25, 0.2), dbinom(2:9, 25, 0.2), 1 - pbinom(9, 25, 0.2))
+esp <- sum(obs) * p
+q_obs <- sum((obs - esp)^2 / esp)
+round(c(q_obs = q_obs, gl = length(obs) - 2, valor_p = pchisq(q_obs, length(obs) - 2, lower.tail = FALSE)), 8)
+::r
+      q_obs          gl     valor_p 
+47.67771851  8.00000000  0.00000011 
+::i chisq.test(obs, p = probs) faz a conta, mas usa sempre k − 1 graus de liberdade. Se você estimou algum parâmetro (como o p̂ da binomial), recalcule o valor-p com pchisq(teste$statistic, df = k − 1 − p, lower.tail = FALSE), como na aula.
+::a Sem o argumento p, o R supõe distribuição UNIFORME (todas as classes com proporção 1/k).
+::v chisq.test(x, p = ) (aderência) | C:Distribuição qui-quadrado e IC da variância | C:Distribuições de Bernoulli e binomial | C:Teste de independência (qui-quadrado)
+@@ Teste de independência (qui-quadrado)
+::f Várias populações · Aula 3 · Atividades 9 e 10
+::o Verifica se DUAS variáveis categóricas, medidas nos mesmos indivíduos (uma única amostra), são independentes. Monta-se a tabela de contingência r × c e compara-se cada célula observada Oᵢⱼ com a esperada sob independência: Eᵢⱼ = (total da linha × total da coluna) / total geral.
+::q Ser vacinado tem relação com pegar infecção respiratória? Se as duas coisas fossem independentes, a proporção de infectados seria a mesma entre vacinados e não vacinados. O teste mede se a tabela real se afasta demais dessa "tabela da independência".
+::w chiind
+::p Tabela de contingência | r linhas (níveis de uma variável) × c colunas (níveis da outra).
+::p Oᵢⱼ | frequência observada na linha i e coluna j.
+::p Eᵢⱼ | esperada sob H₀: (nᵢ. × n.ⱼ) / n.
+::p φ | graus de liberdade: (r − 1) × (c − 1).
+::p Por quê o produto | se A e B são independentes, P(A ∩ B) = P(A) · P(B).
+::s
+H₀: as duas variáveis são independentes  ×  H₁: não são
+Eᵢⱼ = (nᵢ. × n.ⱼ) / n
+χ² = Σᵢ Σⱼ (Oᵢⱼ − Eᵢⱼ)² / Eᵢⱼ   ~   χ²((r − 1)(c − 1))
+::x
+Exemplo 1: vacinado (15 infectados, 20 não) × não vacinado (25 e 40). E₁₁ = 35 × 40 / 100 = 14.
+χ² = (15−14)²/14 + (20−21)²/21 + (25−26)²/26 + (40−39)²/39 = 0,1831; gl = 1; valor-p = 0,669 → não rejeita: independentes (α = 1%).
+Exemplo 2: faixa etária × vacina (Pfizer/AstraZeneca) em Goiânia: χ² = 202.161, gl = 16 → há associação.
+Exemplos 3 e 4 (SINASC-SP): tipo de parto × local de nascimento, e raça/cor × escolaridade da mãe: ambos com associação (α = 1%).
+::e
+tab <- matrix(c(15, 25, 20, 40), nrow = 2,
+              dimnames = list(c("Vacinado", "Não vacinado"), c("Infectado", "Não infectado")))
+teste <- chisq.test(tab, correct = FALSE)
+teste$expected
+round(c(qui2 = unname(teste$statistic), valor_p = teste$p.value), 4)
+::r
+             Infectado Não infectado
+Vacinado            14            21
+Não vacinado        26            39
+   qui2 valor_p 
+ 0.1832  0.6687 
+::i O objeto do chisq.test() guarda $expected (esperados), $observed e $residuals: ótimos para mostrar ONDE está a diferença.
+::a Independência não é causalidade, e associação significativa com n enorme pode ser fraca na prática. Olhe as proporções, não só o valor-p.
+::v chisq.test(tabela) (independência e homogeneidade) | C:Tabela cruzada | C:Eventos independentes | C:Teste de homogeneidade | C:Correção de Yates e frequências esperadas pequenas
+@@ Teste de homogeneidade
+::f Várias populações · Aula 3 · Atividades 11 e 12
+::o Verifica se DUAS OU MAIS populações (amostras separadas, uma de cada) têm a mesma distribuição de uma variável categórica. A conta é idêntica à do teste de independência; o que muda é o desenho do estudo e a pergunta.
+::q Pessoas com narcolepsia têm enxaqueca na mesma proporção que pessoas saudáveis? Os pesquisadores escolheram 96 de cada grupo de propósito (amostras separadas) e compararam as distribuições.
+::w chiind
+::p Colunas | as populações amostradas (grupo 1, 2, 3...).
+::p Linhas | as categorias da variável (A, B, C...).
+::p Estimativa sob H₀ | proporção da categoria A na população comum = n_A. / n.
+::p Independência × homogeneidade | independência: UMA amostra classificada por dois critérios. Homogeneidade: VÁRIAS amostras, um critério.
+::s
+H₀: as populações são homogêneas (mesma distribuição)  ×  H₁: não são
+Eᵢⱼ = (nᵢ. × n.ⱼ) / n ;   χ² = Σ (Oᵢⱼ − Eᵢⱼ)² / Eᵢⱼ   ~   χ²((r − 1)(c − 1))
+Caso 2×2: χ²_obs = z²_obs do teste z para duas proporções
+::x
+Exemplo 5: enxaqueca sim/não em narcolépticos (21 e 75) e saudáveis (19 e 77). Esperados: 20, 20, 76, 76.
+χ² = 0,126, gl = 1, valor-p = 0,723 → não rejeita (α = 1%): os dois grupos podem ser homogêneos.
+Exemplo 6: doses por faixa etária em Niquelândia, Padre Bernardo e Posse: χ² = 1378,3, gl = 32, valor-p < 2,2 × 10⁻¹⁶ → as distribuições diferem entre os municípios.
+::e
+dados <- matrix(c(21, 75, 19, 77), nrow = 2,
+                dimnames = list(c("Tem enxaqueca", "Não tem"), c("Narcolépticos", "Saudáveis")))
+t1 <- chisq.test(dados, correct = FALSE)
+t2 <- chisq.test(dados, correct = TRUE)
+round(c(sem_Yates = t1$p.value, com_Yates = t2$p.value), 4)
+::r
+sem_Yates com_Yates 
+   0.7223    0.8590 
+::i Resumo da aula: aderência compara com uma distribuição teórica; independência avalia se duas variáveis se relacionam; homogeneidade compara distribuições entre grupos.
+::a As regras de frequências esperadas pequenas (Cochran) valem igualmente aqui.
+::v chisq.test(tabela) (independência e homogeneidade) | C:Teste de independência (qui-quadrado) | C:Teste z para duas proporções | C:Teste de aderência (qui-quadrado)
+@@ Correção de Yates e frequências esperadas pequenas
+::f Várias populações · Aula 3 · Atividades 9 a 12
+::o O χ² calculado com contagens (discretas) é aproximado por uma distribuição contínua. Com frequências esperadas pequenas, a aproximação piora. Cochran (1954) dá regras de uso; Yates (1934) propôs uma correção para tabelas 2×2: subtrair 0,5 de cada |Oᵢⱼ − Eᵢⱼ| antes de elevar ao quadrado.
+::q É como medir uma escada com uma rampa: com muitos degraus (n grande) a rampa acompanha bem; com poucos degraus a diferença aparece, e a correção "arredonda" para não exagerar a significância.
+::w chiind
+::p Regra de Cochran | não usar o χ² se n < 20, ou se 20 < n < 40 e alguma frequência esperada for menor que 5. Com n = 40, tolera-se esperada tão pequena quanto 1.
+::p Yates | só para tabelas 2×2; deixa o teste mais conservador (χ² menor, valor-p maior).
+::p correct | argumento do chisq.test(): TRUE (padrão em 2×2) aplica Yates; FALSE não aplica.
+::p Saída pelo agrupamento | em tabelas maiores, junte categorias com contagens baixas (como na aula, unindo Amarela e Indígena).
+::s
+χ²_Yates = Σ ( |Oᵢⱼ − Eᵢⱼ| − 0,5 )² / Eᵢⱼ
+::x
+Exemplo 1 (vacinação × infecção): sem correção χ² = 0,183 (valor-p 0,669); com Yates χ² = 0,046 (valor-p 0,831).
+Exemplo 4 (raça/cor × escolaridade): a tabela tinha células zero e o R avisou "Chi-squared approximation may be incorrect". A professora uniu categorias (Amarela + Indígena; Nenhuma + 1 a 3 anos) e, como ainda havia uma célula com 3, reagrupou de novo antes de concluir.
+::e
+tab <- matrix(c(15, 25, 20, 40), nrow = 2)
+E <- chisq.test(tab)$expected
+qy <- sum((abs(tab - E) - 0.5)^2 / E)
+round(c(Yates_a_mao = qy, chisq_test = unname(chisq.test(tab, correct = TRUE)$statistic)), 5)
+::r
+Yates_a_mao  chisq_test 
+    0.04579     0.04579 
+::i Mensagem "Chi-squared approximation may be incorrect" = alguma esperada < 5. Agrupe categorias ou use o teste exato de Fisher (fisher.test(), visto em Métodos não paramétricos).
+::a Agrupe categorias que façam sentido juntas (faixas vizinhas, categorias parecidas), e decida isso pelo esperado, não para "conseguir" significância.
+::v chisq.test(tabela) (independência e homogeneidade) | C:Teste de independência (qui-quadrado) | C:Teste de homogeneidade
+
+@G Análise de variância (ANOVA) | #5aa9e6 | Como comparar três ou mais médias de uma só vez: a ANOVA de um fator separa a variação total em "entre grupos" e "dentro dos grupos", checa pressupostos e, se rejeitar H₀, aponta quais grupos diferem. (Análise estatística para várias populações, Aula 4)
+@@ ANOVA de um fator
+::f Várias populações · Aula 4 · Atividades 13 e 14
+::o Método para testar a igualdade de três ou mais médias populacionais analisando variâncias. Um fator (tratamento) é a característica que separa os grupos; seus valores são os níveis. É a extensão do teste t para mais de dois grupos.
+::q Três turmas fizeram exercícios diferentes (caminhada, corrida, natação). Se a diferença ENTRE as médias das turmas for grande comparada à variação DENTRO de cada turma, o tipo de exercício faz diferença.
+::w anova
+::p Fator (tratamento) | característica que distingue as populações (tipo de exercício).
+::p Níveis | valores do fator (caminhada, corrida, natação): k grupos.
+::p H₀ | μ₁ = μ₂ = ... = μₖ (todas as médias iguais).
+::p H₁ | pelo menos uma média é diferente (sem dizer qual).
+::p Pressupostos | normalidade em cada grupo; variâncias iguais; amostras aleatórias (AAS); independência dentro e entre grupos (não pareados).
+::s
+H₀: μ₁ = μ₂ = ... = μₖ   ×   H₁: μᵢ ≠ μⱼ para pelo menos um par i ≠ j
+Variação total = variação entre grupos (efeito do fator) + variação dentro dos grupos (acaso)
+::x
+Exemplo 1: redução da pressão sistólica (mmHg) após um mês, 10 pacientes por exercício. Médias: caminhada 9,5; corrida 15,0; natação 21,3.
+Pressupostos OK (Shapiro: valores-p 0,85, 0,34, 0,47; Bartlett: valor-p 0,886). ANOVA: F = 160,6, valor-p ≈ 10⁻¹⁵ → rejeita H₀: o tipo de exercício influencia a redução.
+Exemplo 3 (SINASC-SP): idade da mãe × local de nascimento (hospital, outros estabelecimentos, domicílio, outros): rejeita H₀ a 1%.
+::e
+dados <- data.frame(
+  exercicio = factor(rep(c("Caminhada", "Corrida", "Natacao"), each = 10)),
+  reducao = c(8, 10, 12, 9, 11, 10, 8, 9, 7, 11,
+              13, 15, 16, 14, 17, 13, 14, 16, 15, 17,
+              19, 20, 22, 21, 23, 20, 22, 21, 23, 22))
+tapply(dados$reducao, dados$exercicio, mean)
+summary(aov(reducao ~ exercicio, data = dados))
+::r
+Caminhada   Corrida   Natacao 
+      9.5      15.0      21.3 
+            Df Sum Sq Mean Sq F value   Pr(>F)    
+exercicio    2  697.3   348.6   160.6 1.02e-15 ***
+Residuals   27   58.6     2.2                     
+---
+Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1
+::i Por que não fazer vários testes t (A×B, A×C, B×C)? Porque cada teste tem 5% de chance de erro tipo I e as chances se acumulam. A ANOVA faz UM teste global com α controlado.
+::a Rejeitar H₀ na ANOVA só diz que "alguma média difere". Para saber quais, faça comparações múltiplas (Tukey ou Games-Howell).
+::v aov() e summary() | C:Tabela da ANOVA: somas de quadrados e estatística F | C:Comparações múltiplas: Tukey e Games-Howell | C:Teste t para duas amostras independentes
+@@ Tabela da ANOVA: somas de quadrados e estatística F
+::f Várias populações · Aula 4 · Atividade 13
+::o A variabilidade total (SQT) se divide em soma de quadrados do tratamento (SQTrat, entre grupos) e soma de quadrados do erro (SQE, dentro dos grupos). Divididas pelos graus de liberdade, viram quadrados médios (QM), duas estimativas de σ². A razão F = QMTrat/QME segue F(k − 1, k(n − 1)) sob H₀.
+::q Imagine a "bagunça" total das notas de três turmas. Parte dela existe porque as turmas são diferentes (entre); parte existe porque alunos da mesma turma são diferentes (dentro). Se a parte "entre" for muitas vezes maior que a "dentro", as turmas realmente diferem.
+::w anova
+::p yᵢⱼ | j-ésima observação do i-ésimo tratamento.
+::p ȳᵢ. e ȳ.. | média do tratamento i e média geral de todas as nk observações.
+::p SQT, SQTrat, SQE | somas de quadrados total, do tratamento (entre) e do erro (dentro): SQT = SQTrat + SQE.
+::p QMTrat e QME | quadrados médios: SQTrat/(k − 1) e SQE/[k(n − 1)].
+::p Graus de liberdade | tratamento k − 1; erro k(n − 1); total kn − 1 (k grupos de n observações).
+::s
+SQT = ΣᵢΣⱼ (yᵢⱼ − ȳ..)²     SQTrat = n Σᵢ (ȳᵢ. − ȳ..)²     SQE = ΣᵢΣⱼ (yᵢⱼ − ȳᵢ.)²
+SQT = SQTrat + SQE
+QMTrat = SQTrat / (k − 1)      QME = SQE / [k(n − 1)]
+f_obs = QMTrat / QME   ~   F(k − 1, k(n − 1));   valor-p = P(F > f_obs)
+Tabela: Fonte | SQ | gl | QM | f_obs | valor-p  (Tratamentos, Erro, Total)
+::x
+Exemplo 1 (k = 3, n = 10): SQTrat = 697,3 (gl 2) → QMTrat = 348,6; SQE = 58,6 (gl 27) → QME = 2,17.
+f_obs = 348,6 / 2,17 = 160,6; valor-p = P(F(2, 27) > 160,6) ≈ 1,0 × 10⁻¹⁵.
+::e
+y <- list(cam = c(8, 10, 12, 9, 11, 10, 8, 9, 7, 11),
+          cor = c(13, 15, 16, 14, 17, 13, 14, 16, 15, 17),
+          nat = c(19, 20, 22, 21, 23, 20, 22, 21, 23, 22))
+k <- length(y); n <- 10; todos <- unlist(y); media_geral <- mean(todos)
+SQT <- sum((todos - media_geral)^2)
+SQTrat <- n * sum((sapply(y, mean) - media_geral)^2)
+SQE <- sum(sapply(y, function(g) sum((g - mean(g))^2)))
+f_obs <- (SQTrat / (k - 1)) / (SQE / (k * (n - 1)))
+round(c(SQT = SQT, SQTrat = SQTrat, SQE = SQE, f_obs = f_obs), 3)
+pf(f_obs, k - 1, k * (n - 1), lower.tail = FALSE)
+::r
+    SQT  SQTrat     SQE   f_obs 
+755.867 697.267  58.600 160.633 
+[1] 1.017672e-15
+::i Na saída do summary(aov()), a linha do fator traz SQTrat ("Sum Sq"), QMTrat ("Mean Sq"), F e valor-p; a linha "Residuals" traz SQE e QME.
+::a As fórmulas da aula supõem grupos do mesmo tamanho n. Com tamanhos diferentes, troca-se n por nᵢ dentro da soma e o gl do erro vira N − k (o aov() já faz isso).
+::v aov() e summary() | df(), pf() e qf() | C:Distribuição F de Snedecor | C:Variância e desvio padrão | C:ANOVA de um fator
+@@ Homogeneidade das variâncias: Bartlett e Levene
+::f Várias populações · Aula 4 · Atividades 15 e 16
+::o Antes da ANOVA, testa-se se os grupos têm a mesma variância. O teste de Bartlett é bom quando os dados são normais (mas é sensível a desvios de normalidade); o de Levene exige menos da normalidade. Se as variâncias forem diferentes, usa-se a ANOVA de Welch, que ajusta os graus de liberdade.
+::q Comparar médias de grupos com "ruídos" muito diferentes é injusto: um grupo bagunçado pode esconder ou inventar diferenças. Bartlett e Levene conferem se o "nível de ruído" é parecido antes da comparação.
+::w anova
+::p H₀ (Bartlett e Levene) | as variâncias dos grupos são iguais.
+::p Bartlett | supõe normalidade em cada grupo: bartlett.test(y ~ grupo).
+::p Levene | robusto a não normalidade: leveneTest(y ~ grupo) (pacote car).
+::p ANOVA de Welch | versão robusta que não exige variâncias iguais: oneway.test(y ~ grupo, var.equal = FALSE).
+::p Independência | não tem teste direto: é garantida no desenho da amostragem.
+::p Box | com grupos do mesmo tamanho, a ANOVA tolera variâncias que difiram até 9 vezes (a maior sobre a menor).
+::s
+H₀: σ₁² = σ₂² = ... = σₖ²   ×   H₁: pelo menos uma variância difere
+Normalidade OK → Bartlett;  normalidade violada → Levene
+Variâncias iguais → ANOVA clássica (aov) + Tukey;  diferentes → ANOVA de Welch (oneway.test) + Games-Howell
+::x
+Exemplo 1: Bartlett K² = 0,243, gl = 2, valor-p = 0,886 → variâncias homogêneas; segue a ANOVA.
+Exemplo 3 (SINASC-SP): Levene não rejeita a 1% (rejeitaria a 5%). A professora mostra também a ANOVA de Welch, que leva à mesma conclusão (rejeita H₀ a 1%).
+::e
+dados <- data.frame(
+  exercicio = factor(rep(c("Caminhada", "Corrida", "Natacao"), each = 10)),
+  reducao = c(8, 10, 12, 9, 11, 10, 8, 9, 7, 11, 13, 15, 16, 14, 17, 13, 14, 16, 15, 17,
+              19, 20, 22, 21, 23, 20, 22, 21, 23, 22))
+round(bartlett.test(reducao ~ exercicio, data = dados)$p.value, 4)
+oneway.test(reducao ~ exercicio, data = dados, var.equal = FALSE)
+::r
+[1] 0.8857
+
+	One-way analysis of means (not assuming equal variances)
+
+data:  reducao and exercicio
+F = 159.31, num df = 2.000, denom df = 17.911, p-value = 3.907e-12
+::i O leveneTest() vem do pacote car: library(car) antes. Aqui na plataforma, o pacote é instalado sozinho quando você roda o código.
+::a Não confunda: teste F de duas variâncias (var.test) é para 2 grupos; Bartlett e Levene servem para 2 ou mais.
+::v bartlett.test() | leveneTest() (car) | oneway.test() | C:Teste F: comparação de duas variâncias | C:ANOVA de um fator
+@@ Comparações múltiplas: Tukey e Games-Howell
+::f Várias populações · Aula 4 · Atividades 14 a 16
+::o Quando a ANOVA rejeita H₀, as comparações múltiplas comparam TODOS os pares de grupos controlando o erro global. O teste de Tukey (HSD) supõe normalidade e variâncias iguais; o de Games-Howell é a alternativa quando as variâncias são diferentes (usado após a ANOVA de Welch).
+::q A ANOVA é o detector de fumaça que diz "há fogo em algum cômodo". Tukey é a vistoria cômodo por cômodo, que diz em quais pares de grupos a diferença está.
+::w anova
+::p diff | diferença entre as médias do par (grupo da esquerda menos grupo da direita).
+::p lwr e upr | limites do intervalo de confiança de 95% (família) para a diferença.
+::p p adj | valor-p ajustado para as múltiplas comparações.
+::p Leitura | IC que não contém 0 (p adj < α) → as médias do par diferem.
+::s
+Número de pares com k grupos: k(k − 1)/2
+Par diferente se p adj < α  ⇔  o IC [lwr; upr] não contém 0
+::x
+Exemplo 1: Corrida − Caminhada = 5,5 (IC 3,87 a 7,13); Natação − Caminhada = 11,8 (10,17 a 13,43); Natação − Corrida = 6,3 (4,67 a 7,93); todos com p adj ≈ 0. Natação parece a mais eficaz, seguida da corrida.
+Exemplo 3: apenas "Outros estabelecimentos de saúde" − "Hospital" difere (−1,28 ano, p = 0,002). Games-Howell confirmou o mesmo resultado.
+::e
+dados <- data.frame(
+  exercicio = factor(rep(c("Caminhada", "Corrida", "Natacao"), each = 10)),
+  reducao = c(8, 10, 12, 9, 11, 10, 8, 9, 7, 11, 13, 15, 16, 14, 17, 13, 14, 16, 15, 17,
+              19, 20, 22, 21, 23, 20, 22, 21, 23, 22))
+TukeyHSD(aov(reducao ~ exercicio, data = dados))
+::r
+  Tukey multiple comparisons of means
+    95% family-wise confidence level
+
+Fit: aov(formula = reducao ~ exercicio, data = dados)
+
+$exercicio
+                  diff       lwr       upr p adj
+Corrida-Caminhada  5.5  3.866453  7.133547     0
+Natacao-Caminhada 11.8 10.166453 13.433547     0
+Natacao-Corrida    6.3  4.666453  7.933547     0
+::i Games-Howell: library(PMCMRplus); summary(gamesHowellTest(y ~ grupo, data = dados)).
+::a Só faça comparações múltiplas se fizer sentido para a pergunta (e, tipicamente, depois de a ANOVA rejeitar H₀).
+::v TukeyHSD() | gamesHowellTest() (PMCMRplus) | C:ANOVA de um fator | C:Erros tipo I e II

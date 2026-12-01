@@ -1,0 +1,58 @@
+@G Várias populações (comparação de grupos e ANOVA) | #00c2a8 | Palavras de Análise estatística para várias populações.
+@@ Dados pareados × independentes
+::o Pareados: cada valor de um grupo tem um par no outro (mesma pessoa antes/depois, mesmo município em duas doses). Independentes (não pareados): grupos formados por indivíduos diferentes, sem ligação entre si.
+::v C:Teste t pareado (dados pareados) | C:Teste t para duas amostras independentes
+@@ Homocedástico × heterocedástico
+::o Homocedástico: grupos com variâncias iguais. Heterocedástico: variâncias diferentes. Decide se o teste t usa a variância ponderada (var.equal = TRUE) ou a versão de Welch (var.equal = FALSE).
+::v C:Teste F: comparação de duas variâncias | t.test(var.equal = TRUE / FALSE)
+@@ Teste de Welch
+::o Versão do teste t (e da ANOVA) que não supõe variâncias iguais: ajusta os graus de liberdade (que podem não ser inteiros). É o padrão do t.test() no R.
+::v t.test(var.equal = TRUE / FALSE) | oneway.test()
+@@ Graus de liberdade do numerador e do denominador
+::o Os dois parâmetros da distribuição F: F(m, n). No teste F de variâncias, m = n₁ − 1 e n = n₂ − 1; na ANOVA, m = k − 1 e n = k(n − 1).
+::v C:Distribuição F de Snedecor
+@@ Tabela de contingência (r × c)
+::o Tabela que cruza duas variáveis categóricas: r linhas (níveis de uma) e c colunas (níveis da outra); cada célula conta quantos indivíduos têm aquela combinação.
+::v C:Teste de independência (qui-quadrado) | C:Tabela cruzada
+@@ Frequência esperada
+::o Quantos casos esperaríamos numa classe ou célula se H₀ fosse verdadeira. Aderência: n × pᵢ; tabela: (total da linha × total da coluna) ÷ total geral.
+::v C:Teste de aderência (qui-quadrado) | C:Teste de independência (qui-quadrado)
+@@ Aderência, independência e homogeneidade
+::o Os três testes qui-quadrado. Aderência: uma variável × distribuição teórica. Independência: duas variáveis numa mesma amostra. Homogeneidade: uma variável em várias populações.
+::v C:Teste de aderência (qui-quadrado) | C:Teste de independência (qui-quadrado) | C:Teste de homogeneidade
+@@ Regra de Cochran
+::o Critério para usar o χ² em tabelas: evitar se n < 20, ou se 20 < n < 40 e alguma frequência esperada for menor que 5. Com n = 40, uma esperada de 1 ainda é tolerável.
+::v C:Correção de Yates e frequências esperadas pequenas
+@@ Correção de continuidade de Yates
+::o Ajuste para tabelas 2×2 que subtrai 0,5 de cada |O − E| antes de elevar ao quadrado, deixando o teste mais conservador. No R: chisq.test(..., correct = TRUE).
+::v C:Correção de Yates e frequências esperadas pequenas
+@@ Teste exato de Fisher
+::o Alternativa ao χ² para tabelas com frequências pequenas: calcula a probabilidade exata da tabela observada. fisher.test() no R (visto em Métodos não paramétricos).
+::v C:Correção de Yates e frequências esperadas pequenas
+@@ Teste de McNemar
+::o Teste para comparar proporções em dados pareados (mesmo grupo medido duas vezes). Mencionado na Aula 3; visto em Métodos não paramétricos.
+::v C:Teste z para duas proporções
+@@ Fator, nível e tratamento
+::o Na ANOVA, o fator (ou tratamento) é a característica que separa os grupos (tipo de exercício); os níveis são os seus valores (caminhada, corrida, natação).
+::v C:ANOVA de um fator
+@@ Entre grupos × dentro dos grupos
+::o As duas partes da variação na ANOVA: entre grupos (SQTrat, diferença das médias dos grupos, efeito do fator) e dentro dos grupos (SQE, variação individual, acaso).
+::v C:Tabela da ANOVA: somas de quadrados e estatística F
+@@ Resíduos (Residuals)
+::o Na saída do aov(), a linha "Residuals" é o erro: a variação dentro dos grupos (SQE) e o QME.
+::v aov() e summary()
+@@ Comparações múltiplas (post hoc)
+::o Testes feitos depois de uma ANOVA significativa para descobrir quais pares de grupos diferem, controlando o erro global: Tukey (variâncias iguais) e Games-Howell (diferentes).
+::v C:Comparações múltiplas: Tukey e Games-Howell
+@@ p adj (valor-p ajustado)
+::o Valor-p corrigido pelo número de comparações feitas ao mesmo tempo. É o que se compara com α no Tukey.
+::v TukeyHSD()
+@@ Pressupostos (premissas)
+::o Condições que um teste exige para ser válido: normalidade, homogeneidade das variâncias, independência e amostra aleatória. Testa-se antes de aplicar o teste principal.
+::v C:ANOVA de um fator | C:Teste de normalidade (Shapiro-Wilk)
+@@ SINASC
+::o Sistema de Informações sobre Nascidos Vivos (Ministério da Saúde). A base de São Paulo (2023) é usada nas aulas com variáveis como IDADEMAE, PARTO, LOCNASC, RACACORMAE e ESCMAE.
+::v C:ANOVA de um fator
+@@ Vacinômetro COVID-19
+::o Painel do Ministério da Saúde com as doses de vacina aplicadas por município, dia, faixa etária e fabricante. Fonte da maioria dos exemplos de Análise estatística para várias populações.
+::v C:Teste t pareado (dados pareados)

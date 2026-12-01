@@ -420,3 +420,68 @@
 ::pic 🪙 ×10 | poucas jogadas
 ::pic 🪙 ×10.000 | muitas
 ::pic n → ∞ | sem parar de crescer
+@G Comparação de grupos e ANOVA | Símbolos que aparecem quando comparamos duas ou mais populações: razões de variâncias, diferenças de pares, frequências observadas e esperadas e as somas de quadrados da ANOVA. (Análise estatística para várias populações)
+@@ F | F (F de Snedecor) | efe
+::s O nome da distribuição F de Snedecor e da estatística que divide uma variância por outra. Tem dois graus de liberdade, F(m, n): m do numerador e n do denominador. Perto de 1 = variâncias parecidas.
+::x Teste F de duas variâncias: f_obs = s₁²/s₂². Na ANOVA: f_obs = QMTrat/QME = 160,6.
+::r df(), pf(), qf() · var.test() · summary(aov())
+::c Distribuição F de Snedecor | Teste F: comparação de duas variâncias | Tabela da ANOVA: somas de quadrados e estatística F
+::pic 📏 ÷ 📏 | uma variação dividida por outra
+::pic ≈ 1 😌 | parecidas
+::pic ≫ 1 😮 | muito diferentes
+@@ \bar{d} | d barra (d̄) | dê barra
+::s Média das diferenças dos pares no teste t pareado: d̄ = Σdᵢ/n, com dᵢ = x₁ᵢ − x₂ᵢ.
+::x Doses da Pfizer em Goiânia: d̄ = −5500,6 (houve, em média, 5500 segundas doses a mais por dia).
+::r mean(x - y)
+::c Teste t pareado (dados pareados)
+::pic ⚖️ antes − depois | diferença de cada par
+::pic ➕ ÷ n | média das diferenças
+::pic d̄ ≠ 0? | mudou de verdade?
+@@ s_p^2 | s pê ao quadrado (variância ponderada) | esse pê ao quadrado
+::s Variância "combinada" de dois grupos, usada no teste t quando as variâncias são iguais: pesa cada s² pelos seus graus de liberdade.
+::x s²ₚ = [(n₁ − 1)s₁² + (n₂ − 1)s₂²]/(n₁ + n₂ − 2). Nos ratos: s²ₚ = 2,80.
+::r ((n1 - 1) * var(a) + (n2 - 1) * var(b)) / (n1 + n2 - 2)
+::c Teste t para duas amostras independentes
+::pic 🫙 + 🫙 | junta as duas variâncias
+::pic ⚖️ | pesando pelo tamanho
+::pic s²ₚ | uma variância só
+@@ O_i \text{ e } E_i | O e E (observado e esperado) | ó e é
+::s Oᵢ (ou Oᵢⱼ) é a frequência OBSERVADA numa classe (ou célula); Eᵢ (ou Eᵢⱼ) é a frequência ESPERADA se H₀ fosse verdadeira. Todo teste qui-quadrado compara O com E.
+::x Vacinado e infectado: O₁₁ = 15 e E₁₁ = 14.
+::r chisq.test(tab)$observed · chisq.test(tab)$expected
+::c Teste de aderência (qui-quadrado) | Teste de independência (qui-quadrado) | Teste de homogeneidade
+::pic 👀 O | o que aconteceu
+::pic 💭 E | o que esperávamos
+::pic (O − E)²/E | distância entre os dois
+@@ n_{i.} \text{ e } n_{.j} | n i ponto e n ponto j (totais marginais) | ene i ponto, ene ponto jota
+::s Numa tabela de contingência, o ponto no lugar de um índice significa "somado sobre ele": nᵢ. é o total da linha i, n.ⱼ é o total da coluna j e n (ou n..) é o total geral.
+::x Vacinados: n₁. = 35; infectados: n.₁ = 40; total n = 100. Esperado: E₁₁ = 35 × 40/100 = 14.
+::r rowSums(tab) · colSums(tab) · sum(tab)
+::c Teste de independência (qui-quadrado) | Teste de homogeneidade
+::pic ➡️ Σ | soma da linha
+::pic ⬇️ Σ | soma da coluna
+::pic ⬛ | o ponto = "somei aqui"
+@@ \bar{y}_{i.} \text{ e } \bar{y}_{..} | y barra i ponto e y barra ponto ponto | ípsilon barra i ponto
+::s Na ANOVA, ȳᵢ. é a média do grupo (tratamento) i e ȳ.. é a média geral de todas as observações. Yᵢ. e Y.. (sem barra) são os totais.
+::x Exercícios: ȳ₁. = 9,5 (caminhada), ȳ₂. = 15,0, ȳ₃. = 21,3; ȳ.. = 15,27.
+::r tapply(y, grupo, mean) · mean(y)
+::c ANOVA de um fator | Tabela da ANOVA: somas de quadrados e estatística F
+::pic 🎂🎂 → x̄ | média de cada grupo
+::pic 🎂🎂🎂🎂 → x̄ | média de todos
+::pic ↔️ | distância entre elas
+@@ SQ \text{ e } QM | SQ e QM (soma de quadrados e quadrado médio) | esse quê e quê eme
+::s SQ é uma soma de desvios ao quadrado (SQT total, SQTrat entre grupos, SQE dentro). QM = SQ ÷ graus de liberdade (QMTrat, QME). F = QMTrat/QME.
+::x SQTrat = 697,3 com 2 gl → QMTrat = 348,6; SQE = 58,6 com 27 gl → QME = 2,17.
+::r summary(aov(y ~ grupo))  (colunas Sum Sq e Mean Sq)
+::c Tabela da ANOVA: somas de quadrados e estatística F
+::pic (desvio)² ➕ | soma de quadrados
+::pic ÷ gl | vira quadrado médio
+::pic QM ÷ QM = F | compara
+@@ \bar{p} | p barra (proporção combinada) | pê barra
+::s No teste de duas proporções, p̄ é a proporção "comum" que H₀ supõe: todos os sucessos dividido por todas as observações das duas amostras.
+::x p̄ = (60 + 48)/(100 + 120) = 0,4909.
+::r sum(x) / sum(n)
+::c Teste z para duas proporções
+::pic 🛒A + 🛒B | junta as amostras
+::pic ✅ ÷ 👥 | sucessos ÷ total
+::pic p̄ | proporção comum

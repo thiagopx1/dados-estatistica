@@ -1,0 +1,317 @@
+@G Várias populações: testes, qui-quadrado e ANOVA | #00c2a8 | Exemplos das aulas práticas da Profa. Tatiane (Análise estatística para várias populações), resolvidos passo a passo. Quando a aula usa um arquivo .xls, aqui os dados aparecem digitados (ou um pedaço deles) para você rodar no navegador.
+@@ (Aula 1) Teste se a variância de uma população é igual a um valor σ₀², à mão e com sigma.test().
+::f Várias populações · Aula 1 · Atividade 2
+::c qchisq() e pchisq(), sigma.test() (TeachingDemos), var() e sd()
+::o Calcule Q = (n − 1)s²/σ₀² e compare com a qui-quadrado de n − 1 gl. O valor-p bilateral é 2 × o menor dos dois lados.
+::e
+doses <- c(97, 92, 88, 130, 61, 75, 140, 102, 55, 118, 84, 99)
+sigma2_0 <- 500
+s2 <- var(doses); n <- length(doses)
+Estatistica_Teste <- (n - 1) * s2 / sigma2_0
+gl <- n - 1
+valor_p <- 2 * min(pchisq(Estatistica_Teste, gl, lower.tail = FALSE),
+                   pchisq(Estatistica_Teste, gl, lower.tail = TRUE))
+list(variancia_amostral = s2, estatistica_teste = Estatistica_Teste, valor_p = valor_p)
+::r
+$variancia_amostral
+[1] 652.9924
+
+$estatistica_teste
+[1] 14.36583
+
+$valor_p
+[1] 0.4268144
+::a Com a função pronta: library(TeachingDemos); sigma.test(doses, sigma = sqrt(500)). Note que o argumento é o DESVIO PADRÃO.
+::a Na aula (ES, n = 267, σ₀² = 1000): s² = 1093,4, Q = 290,8 e valor-p = 0,283 → não rejeita H₀.
+@@ (Aula 1) Crie uma função para o teste t pareado (como a TH.MEDIA.PAREADO da aula) e compare com t.test(paired = TRUE).
+::f Várias populações · Aula 1 · Atividade 4
+::c function(), t.test(paired = TRUE), if e else
+::o A função calcula d = x − y, o erro padrão √(var(d)/n), t_obs e o valor-p bilateral, e decide pelo α.
+::e
+TH.MEDIA.PAREADO <- function(x, y, alfa) {
+  n <- length(x); d <- x - y
+  t.obs <- mean(d) / sqrt(var(d) / n)
+  Valor.p <- 2 * pt(abs(t.obs), n - 1, lower.tail = FALSE)
+  print(c(t.obs = round(t.obs, 4), Valor.p = signif(Valor.p, 4)))
+  if (Valor.p <= alfa) print("Rejeitamos H.0") else print("Nao rejeitamos H.0")
+}
+primeira <- c(135, 183, 771, 683, 609, 167, 636, 299, 617, 481, 674, 201, 3, 68)
+segunda  <- c(796, 873, 5818, 5924, 5813, 2089, 7875, 4597, 10808, 9514, 9203, 5336, 17, 1121)
+TH.MEDIA.PAREADO(primeira, segunda, 0.01)
+t.test(primeira, segunda, paired = TRUE)$p.value
+::r
+     t.obs    Valor.p 
+-5.1201000  0.0001967 
+[1] "Rejeitamos H.0"
+[1] 0.000196696
+::a A função da aula usa 2*pt(t.obs, n − 1, lower.tail = FALSE), que só funciona se t_obs for positivo. Com abs() ela serve para qualquer sinal.
+::a Na aula (Exemplo 6, 246 municípios): t = 5,00 e valor-p ≈ 0,000001.
+@@ (Aula 1) Dados pareados com n < 30: confira a normalidade das diferenças e faça os testes bilateral e unilateral.
+::f Várias populações · Aula 1 · Atividade 4
+::c shapiro.test(), t.test(paired = TRUE)
+::o Com amostra pequena, o teste t precisa de diferenças normais: primeiro shapiro.test(), depois o t pareado. Se rejeitar no bilateral, o unilateral mostra o sentido.
+::e
+primeira <- c(135, 183, 771, 683, 609, 167, 636, 299, 617, 481, 674, 201, 3, 68,
+              560, 542, 520, 576, 248, 17, 607, 526, 497, 412, 363, 128, 536, 578)
+segunda  <- c(796, 873, 5818, 5924, 5813, 2089, 7875, 4597, 10808, 9514, 9203, 5336, 17, 1121,
+              10935, 10135, 8185, 8851, 4044, 86, 9401, 8974, 7599, 6417, 5370, 2059, 7037, 6777)
+Diferenca <- primeira - segunda
+shapiro.test(Diferenca)$p.value
+t.test(primeira, segunda, paired = TRUE)$p.value
+t.test(primeira, segunda, alternative = "less", paired = TRUE)$p.value
+::r
+[1] 0.09710769
+[1] 1.185633e-09
+[1] 5.928164e-10
+::a São os 28 dias de novembro/2021 de Goiânia (Pfizer) do Exemplo 7. Conclusão (α = 1%): a média da 1ª dose foi MENOR que a da 2ª.
+@@ (Aula 2) Implemente o teste F para duas variâncias com uma função (como a TH.VAR da aula) e compare com var.test().
+::f Várias populações · Aula 2 · Atividade 6
+::c function(), df(), pf() e qf(), var.test()
+::o A razão é sempre maior ÷ menor; os graus de liberdade acompanham o grupo que ficou no numerador; o valor-p é 2 × mín(quantil, 1 − quantil).
+::e
+TH.VAR <- function(x, y, alfa) {
+  n.1 <- length(x); n.2 <- length(y); var.1 <- var(x); var.2 <- var(y)
+  if (var.1 > var.2) { f_obs <- var.1 / var.2; q <- pf(f_obs, n.1 - 1, n.2 - 1) }
+  else { f_obs <- var.2 / var.1; q <- pf(f_obs, n.2 - 1, n.1 - 1) }
+  Valor.p <- 2 * min(q, 1 - q)
+  print(c(f.obs = round(f_obs, 3), Valor.p = signif(Valor.p, 4)))
+  if (Valor.p <= alfa) print("Rejeitamos H.0") else print("Nao rejeitamos H.0")
+}
+formosa <- c(29, 18, 15, 25, 45, 54, 52, 61, 0, 96, 69, 88, 94, 104, 77, 39, 102, 41, 84, 0)
+catalao <- c(17, 18, 27, 17, 29, 67, 69, 100, 214, 0, 364, 251, 214, 246, 226, 132, 149, 61, 144, 155)
+TH.VAR(formosa, catalao, 0.01)
+var.test(formosa, catalao)$p.value
+::r
+    f.obs   Valor.p 
+9.069e+00 1.264e-05 
+[1] "Rejeitamos H.0"
+[1] 1.263744e-05
+::a Os dois valores-p coincidem. Na aula, depois do bilateral, faz-se o unilateral à esquerda: var.test(formosa, catalao, alternative = "less") → Formosa varia menos.
+@@ (Aula 2) Roteiro completo para comparar duas médias independentes: normalidade → teste F → teste t adequado → unilateral.
+::f Várias populações · Aula 2 · Atividade 6
+::c shapiro.test(), var.test(), t.test(var.equal = TRUE / FALSE)
+::o Siga a ordem da aula. O resultado do teste F decide o argumento var.equal do t.test().
+::e
+a <- c(31, 28, 35, 30, 33, 29, 34, 32, 30, 31)
+b <- c(27, 25, 29, 26, 28, 24, 27, 26, 25, 28)
+c(shapiro_a = shapiro.test(a)$p.value, shapiro_b = shapiro.test(b)$p.value)
+pF <- var.test(a, b)$p.value; pF
+iguais <- pF >= 0.05
+t.test(a, b, var.equal = iguais)$p.value
+t.test(a, b, var.equal = iguais, alternative = "greater")$p.value
+::r
+shapiro_a shapiro_b 
+0.9146187 0.8485976 
+[1] 0.3305299
+[1] 2.694273e-05
+[1] 1.347137e-05
+::a Na aula: idades das mães (variâncias iguais a 1%) → var.equal = TRUE; doses Goiânia × Aparecida (variâncias diferentes) → var.equal = FALSE.
+@@ (Aula 2) Faça o teste z para duas proporções com uma função (como a teste_z_proporcoes da aula) e compare com prop.test().
+::f Várias populações · Aula 2 · Atividade 8
+::c function(), pnorm(), prop.test() para duas proporções
+::o z = (p̂₁ − p̂₂)/√[p̄(1 − p̄)(1/n₁ + 1/n₂)], com p̄ = (x₁ + x₂)/(n₁ + n₂). prop.test() com correct = FALSE dá X-squared = z².
+::e
+teste_z_proporcoes <- function(x, nx, y, ny) {
+  prop.x <- x / nx; prop.y <- y / ny
+  p.barra <- (x + y) / (nx + ny)
+  z.obs <- (prop.x - prop.y) / sqrt(p.barra * (1 - p.barra) * (1/nx + 1/ny))
+  valor.p <- 2 * (1 - pnorm(abs(z.obs)))
+  list(z = z.obs, p_value = valor.p, prop.1 = prop.x, prop.2 = prop.y)
+}
+teste_z_proporcoes(494118, 527796, 327481, 398869)
+prop.test(x = c(494118, 327481), n = c(527796, 398869), alternative = "greater")$p.value
+::r
+$z
+[1] 173.1322
+
+$p_value
+[1] 0
+
+$prop.1
+[1] 0.9361913
+
+$prop.2
+[1] 0.8210239
+
+[1] 0
+::a O z é enorme (≈ 173) porque n é a população inteira das cidades. Com amostras tão grandes, qualquer diferença pequena vira "significativa": olhe também o tamanho da diferença (93,6% × 82,1%).
+@@ (Aula 2) Teste de aderência à binomial com parâmetro estimado: una classes com esperado < 1 e corrija os graus de liberdade.
+::f Várias populações · Aula 2 · Atividade 8
+::c dbinom(), pbinom(), chisq.test(x, p = ) (aderência), qchisq() e pchisq()
+::o p̂ = 500/2500 = 0,2. Esperados: 100 × P(X = k) com X ~ Bin(25; 0,2), e a última classe "10 ou mais" com 1 − pbinom(9, 25, 0.2). Como estimamos p, gl = nc − 2.
+::e
+freq.obs <- c(5, 6, 8, 10, 10, 15, 17, 10, 10, 9, 0)
+p <- 500 / 2500; n <- 25; total <- sum(freq.obs)
+probs <- c(dbinom(0:9, n, p), 1 - pbinom(9, n, p))
+freq.esp <- total * probs
+round(freq.esp, 2)
+freq.obs[1:2] <- sum(freq.obs[1:2]); freq.obs <- freq.obs[-1]
+freq.esp[1:2] <- sum(freq.esp[1:2]); freq.esp <- freq.esp[-1]
+probs[1:2] <- sum(probs[1:2]); probs <- probs[-1]
+q.obs <- sum((freq.obs - freq.esp)^2 / freq.esp)
+nc <- length(freq.obs)
+c(q.obs = q.obs, nc = nc, valor_p = pchisq(q.obs, df = nc - 2, lower.tail = FALSE))
+teste <- suppressWarnings(chisq.test(freq.obs, p = probs))
+pchisq(teste$statistic, df = nc - 2, lower.tail = FALSE)
+::r
+ [1]  0.38  2.36  7.08 13.58 18.67 19.60 16.33 11.08  6.23  2.94  1.73
+       q.obs           nc      valor_p 
+4.767772e+01 1.000000e+01 1.138470e-07 
+  X-squared 
+1.13847e-07 
+::a O chisq.test() sozinho usaria gl = nc − 1 = 9 (valor-p 2,9 × 10⁻⁷). Como p foi estimado, o correto é gl = nc − 2 = 8 (valor-p 1,1 × 10⁻⁷). Rejeita-se a binomial.
+@@ (Aula 2) Teste se as vacinas foram aplicadas proporcionalmente à população de cada faixa etária.
+::f Várias populações · Aula 2 · Atividade 8
+::c chisq.test(x, p = ) (aderência), sum(), mean(), prod() e cumsum()
+::o As probabilidades esperadas são as proporções da população: pop / sum(pop). O teste compara as doses aplicadas com essa distribuição.
+::e
+vac_aplicadas    <- c(8933, 12940, 88857, 103641, 41804, 115648)
+pop_faixa_etaria <- c(39973, 36087, 123735, 105995, 39968, 113359)
+prop_populacao <- pop_faixa_etaria / sum(pop_faixa_etaria)
+round(prop_populacao, 4)
+teste <- chisq.test(vac_aplicadas, p = prop_populacao)
+teste$statistic
+round(teste$expected)
+::r
+[1] 0.0871 0.0786 0.2695 0.2309 0.0871 0.2469
+X-squared 
+ 39965.69 
+[1]  32373  29226 100209  85842  32369  91806
+::a Aqui usei só as 6 primeiras faixas (6 meses a 24 anos) de Goiânia. Com as 18 faixas da aula, χ² = 43.552 com 17 gl: as vacinas não seguiram a distribuição da população.
+::a Compare observado × esperado: as faixas de 6 meses a 4 anos receberam muito menos doses do que o tamanho da população indicaria.
+@@ (Aula 3) Monte uma tabela de contingência a partir de códigos (1, 2, 9...), agrupe categorias com ifelse() e faça o teste de independência.
+::f Várias populações · Aula 3 · Atividade 10
+::c ifelse(), na.omit(), table(), chisq.test(tabela) (independência e homogeneidade)
+::o Como na base SINASC: LOCNASC = 1 é hospital (o resto vira "Não hospitalar"); PARTO = 1 vaginal, 2 cesário e 9 ignorado (vira NA e sai com na.omit()).
+::e
+LocNas    <- c(1, 1, 2, 1, 3, 1, 1, 4, 1, 1, 2, 1, 1, 1, 3, 1, 1, 1, 2, 1)
+TipoParto <- c(2, 1, 1, 2, 1, 2, 9, 1, 2, 2, 1, 1, 2, 2, 1, 2, 1, 2, 1, 2)
+LocNas_agrupado    <- ifelse(LocNas == 1, "Hospital", "Não Hospitalar")
+TipoParto_agrupado <- ifelse(TipoParto == 1, "Parto Vaginal", ifelse(TipoParto == 2, "Parto Cesário", NA))
+dados_filtrados <- na.omit(data.frame(LocNas_agrupado, TipoParto_agrupado))
+tabela <- table(dados_filtrados$LocNas_agrupado, dados_filtrados$TipoParto_agrupado)
+tabela
+suppressWarnings(chisq.test(tabela, correct = FALSE))$p.value
+suppressWarnings(chisq.test(tabela, correct = TRUE))$p.value
+::r
+                
+                 Parto Cesário Parto Vaginal
+  Hospital                  10             3
+  Não Hospitalar             0             6
+[1] 0.001799491
+[1] 0.008608079
+::a Com só 19 casos, as frequências esperadas ficam pequenas (o R avisaria). Na base real (milhares de nascimentos), a aula rejeita a independência a 1%.
+::a Se uma tabela tiver células com 0 ou poucos casos (como raça/cor × escolaridade), agrupe categorias vizinhas com ifelse() e refaça o teste.
+@@ (Aula 3) Teste de homogeneidade com três populações: distribuição das doses por faixa etária em três municípios.
+::f Várias populações · Aula 3 · Atividade 12
+::c matrix(), colnames() e rownames(), chisq.test(tabela) (independência e homogeneidade)
+::o Cada coluna é um município (uma amostra); cada linha, uma faixa etária. A pergunta: as três colunas têm a mesma distribuição?
+::e
+dados_vacinacao <- matrix(c(159, 1715, 2924, 1007, 2201,
+                            211, 1483, 2323, 796, 1849,
+                            161, 1950, 3110, 1143, 2835), nrow = 5)
+rownames(dados_vacinacao) <- c("3-4 anos", "5-11 anos", "12-17 anos", "18-19 anos", "20-24 anos")
+colnames(dados_vacinacao) <- c("Niquelândia", "Padre Bernardo", "Posse")
+dados_vacinacao
+teste <- chisq.test(dados_vacinacao)
+teste
+round(prop.table(dados_vacinacao, 2), 3)
+::r
+           Niquelândia Padre Bernardo Posse
+3-4 anos           159            211   161
+5-11 anos         1715           1483  1950
+12-17 anos        2924           2323  3110
+18-19 anos        1007            796  1143
+20-24 anos        2201           1849  2835
+
+	Pearson's Chi-squared test
+
+data:  dados_vacinacao
+X-squared = 70.668, df = 8, p-value = 3.618e-12
+
+           Niquelândia Padre Bernardo Posse
+3-4 anos         0.020          0.032 0.018
+5-11 anos        0.214          0.223 0.212
+12-17 anos       0.365          0.349 0.338
+18-19 anos       0.126          0.119 0.124
+20-24 anos       0.275          0.278 0.308
+::a prop.table(tabela, 2) mostra a distribuição de cada coluna (somando 1): é a melhor forma de ver ONDE os municípios diferem.
+::a Com as 17 faixas da aula: χ² = 1378,3, gl = 32, valor-p < 2,2 × 10⁻¹⁶ → distribuições diferentes.
+@@ (Aula 4) ANOVA completa: normalidade por grupo → Bartlett → aov() → Tukey.
+::f Várias populações · Aula 4 · Atividade 14
+::c data.frame(), tapply(), shapiro.test(), bartlett.test(), aov() e summary(), TukeyHSD()
+::o Exemplo 1: redução da pressão arterial (mmHg) em três tipos de exercício, 10 pacientes por grupo.
+::e
+dados <- data.frame(
+  Paciente = 1:30,
+  Exercicio = factor(rep(c("Caminhada", "Corrida", "Natacao"), each = 10)),
+  Reducao_Pressao = c(8, 10, 12, 9, 11, 10, 8, 9, 7, 11,
+                      13, 15, 16, 14, 17, 13, 14, 16, 15, 17,
+                      19, 20, 22, 21, 23, 20, 22, 21, 23, 22))
+round(tapply(dados$Reducao_Pressao, dados$Exercicio, function(g) shapiro.test(g)$p.value), 4)
+bartlett.test(Reducao_Pressao ~ Exercicio, data = dados)$p.value
+resultado_anova <- aov(Reducao_Pressao ~ Exercicio, data = dados)
+summary(resultado_anova)
+TukeyHSD(resultado_anova)
+::r
+Caminhada   Corrida   Natacao 
+   0.8486    0.3411    0.4664 
+[1] 0.8857162
+            Df Sum Sq Mean Sq F value   Pr(>F)    
+Exercicio    2  697.3   348.6   160.6 1.02e-15 ***
+Residuals   27   58.6     2.2                     
+---
+Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1
+  Tukey multiple comparisons of means
+    95% family-wise confidence level
+
+Fit: aov(formula = Reducao_Pressao ~ Exercicio, data = dados)
+
+$Exercicio
+                  diff       lwr       upr p adj
+Corrida-Caminhada  5.5  3.866453  7.133547     0
+Natacao-Caminhada 11.8 10.166453 13.433547     0
+Natacao-Corrida    6.3  4.666453  7.933547     0
+::a Pressupostos válidos (todos os valores-p > 1%) → ANOVA rejeita H₀ → Tukey: as três diferenças são significativas. Natação é a mais eficaz, seguida da corrida.
+@@ (Aula 4) ANOVA com fator codificado em números: transforme em factor, faça Levene, ANOVA, Tukey e, se preciso, a ANOVA de Welch.
+::f Várias populações · Aula 4 · Atividade 16
+::c factor(), leveneTest() (car), aov() e summary(), TukeyHSD(), oneway.test()
+::o LOCNASC vem como 1, 2, 3, 4. Sem factor(), o aov() trataria como número. Com n grande, não é preciso testar normalidade (TLC).
+::e
+library(car)
+set.seed(10)
+LOCNASC <- factor(sample(1:4, 200, replace = TRUE, prob = c(0.85, 0.05, 0.05, 0.05)),
+                  levels = 1:4, labels = c("Hospital", "Outros Estab Saude", "Domicilio", "Outros"))
+IDADEMAE <- round(rnorm(200, mean = c(29, 27.7, 28.4, 28)[as.integer(LOCNASC)], sd = 6))
+dados <- data.frame(IDADEMAE, LOCNASC)
+leveneTest(IDADEMAE ~ LOCNASC, data = dados)
+summary(aov(IDADEMAE ~ LOCNASC, data = dados))
+oneway.test(IDADEMAE ~ LOCNASC, data = dados, var.equal = FALSE)$p.value
+::r
+Levene's Test for Homogeneity of Variance (center = median)
+       Df F value Pr(>F)
+group   3  1.0046 0.3918
+      196               
+             Df Sum Sq Mean Sq F value Pr(>F)
+LOCNASC       3     87   28.91   0.845  0.471
+Residuals   196   6706   34.22               
+[1] 0.5784269
+::a Aqui os dados são simulados (200 mães) só para treinar o código. Na base real do SINASC, a aula rejeita H₀ a 1% e o Tukey (e o Games-Howell) mostram que só "Outros estabelecimentos de saúde" × "Hospital" difere (−1,28 ano).
+@@ (Aulas 1 a 4) Leia uma planilha .xls do curso e pegue colunas cujos nomes têm espaço, acento ou º/ª.
+::f Várias populações · Aulas 1 a 4
+::c read_excel() e excel_sheets(), Acessar colunas: df$coluna, subset()
+::o Nomes como "1ª Dose" ou "Total de Doses Aplicadas – Goiânia" precisam de crases (`) depois do $. Para filtrar grupos, use subset().
+::e
+dados <- data.frame(check.names = FALSE,
+  `1ª Dose` = c(9943, 13932, 18577), `2ª Dose` = c(8970, 11821, 16515),
+  PARTO = c(1, 2, 1), IDADE = c("27", "31", "25"))
+Primeira.dose <- dados$`1ª Dose`
+Segunda.dose  <- dados$`2ª Dose`
+Primeira.dose - Segunda.dose
+idade_vaginal <- as.numeric(subset(dados, PARTO == 1)$IDADE)
+idade_vaginal
+::r
+[1]  973 2111 2062
+[1] 27 25
+::a No RStudio: library(readxl); dados <- read_excel("Exemplo6Aula1Parte2.xls"). O arquivo precisa estar na pasta de trabalho (getwd()).
+::a Se a idade vier como texto ("27"), converta com as.numeric() antes de calcular médias ou testes.

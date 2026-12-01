@@ -1,0 +1,224 @@
+# Extras (dia a dia, fórmulas peça por peça e historinhas) dos conceitos do Módulo III em diante.
+@@ Distribuição F de Snedecor
+::cot Duas padarias dizem fazer pães "do mesmo tamanho". Você pesa 10 pães de cada uma e divide a variância da primeira pela da segunda. Se as duas fossem igualmente caprichosas, a divisão daria perto de 1. A distribuição F é o "mapa" de quanto essa divisão costuma variar só por sorte: se der 3 ou 4, uma das padarias é bem mais irregular.
+::fx A razão que gera a F
+\tex F = \frac{[[1|\chi^2_m]] / [[2|m]]}{[[3|\chi^2_n]] / [[4|n]]} \sim F([[2|m]],\, [[4|n]])
+.1 \chi^2_m | qui-quadrado com m graus de liberdade | uma soma de quadrados (variabilidade) do primeiro grupo. | (n₁ − 1)s₁²/σ²
+.2 m | eme | graus de liberdade do NUMERADOR. | n₁ − 1 = 19
+.3 \chi^2_n | qui-quadrado com n graus de liberdade | a variabilidade do segundo grupo. | (n₂ − 1)s₂²/σ²
+.4 n | ene | graus de liberdade do DENOMINADOR. | n₂ − 1 = 19
+::nota Dividir cada qui-quadrado pelos seus graus de liberdade transforma "somas" em "variâncias médias". Por isso, comparando duas variâncias amostrais, F = s₁²/s₂² quando σ₁² = σ₂².
+::pic 🍞⚖️ | pesa os pães da padaria 1
+::pic 🥖⚖️ | pesa os pães da padaria 2
+::pic s₁² ÷ s₂² | divide as variâncias
+::pic ≈ 1 😌 · ≫ 1 😮 | perto de 1: parecidas; longe: diferentes
+@@ Teste de hipótese para a variância
+::cot Uma máquina de café promete servir 200 ml com pouquíssima variação. Você mede 12 copos: a média até está certa, mas um sai com 170 e outro com 235. O teste da variância compara a "bagunça" medida (s²) com a bagunça prometida (σ₀²): se a razão ficar grande demais, a promessa de regularidade não vale.
+::fx Estatística do teste para a variância
+\tex Q = \frac{[[1|(n-1)]]\,[[2|s^2]]}{[[3|\sigma_0^2]]} \sim \chi^2_{[[1|n-1]]}
+.1 n-1 | ene menos um | graus de liberdade (tamanho da amostra menos 1). | 267 − 1 = 266
+.2 s^2 | s ao quadrado | variância calculada na amostra. | 1093,4
+.3 \sigma_0^2 | sigma zero ao quadrado | a variância que H₀ afirma. | 1000
+::nota Se s² ≈ σ₀², então Q ≈ n − 1 (a média da qui-quadrado). Q muito maior ou muito menor que n − 1 é evidência contra H₀.
+::pic ☕☕☕ | mede vários copos
+::pic s² 📏 | calcula a variação real
+::pic ÷ σ₀² 📜 | compara com a promessa
+::pic χ² 🎯 | vê se está na faixa normal
+@@ Teste de normalidade (Shapiro-Wilk)
+::cot Antes de usar uma forma de bolo redonda, você confere se a massa vai caber nela. Testes t e ANOVA são "formas em sino": o Shapiro-Wilk confere se os dados têm esse formato. Valor-p alto = a massa cabe (pode usar o teste); valor-p baixo = forma errada, procure outra.
+::fx Leitura do teste
+\tex \text{valor-p} [[1|\geq \alpha]] \Rightarrow \text{não rejeita } [[2|H_0]] \text{ (normal)}
+.1 \geq \alpha | maior ou igual a alfa | o valor-p não é pequeno: não há evidência contra a normalidade. | 0,85 ≥ 0,05
+.2 H_0 | agá zero | os dados vêm de uma distribuição normal. | redução da pressão na caminhada
+::nota Aqui a conclusão "boa" é NÃO rejeitar: você quer que os dados passem no exame de normalidade.
+::pic 📊 | olha os dados
+::pic 🔔❓ | têm formato de sino?
+::pic p ≥ α ✅ | sim: segue com t ou ANOVA
+::pic p < α ⚠️ | não: outro caminho
+@@ Teste t pareado (dados pareados)
+::cot Uma academia quer saber se o treino funciona. Pesa os mesmos 10 alunos antes e depois. Não interessa que um pese 50 kg e outro 110 kg: interessa quanto CADA UM perdeu. O teste pareado transforma as duas colunas em uma só, a das diferenças, e pergunta: a perda média é diferente de zero?
+::fx Estatística t pareada
+\tex t_{obs} = \frac{[[1|\bar{d}]]}{\sqrt{[[2|s^2]] / [[3|n]]}}
+.1 \bar{d} | d barra | média das diferenças de cada par. | −5500,6 doses
+.2 s^2 | s ao quadrado | variância das diferenças. | variância de d
+.3 n | ene | número de PARES. | 28 dias
+::nota Compara-se com a t de Student com n − 1 graus de liberdade.
+::pic d̄ 📍 | onde está a mudança média
+::pic ÷ ruído 〰️ | dividida pela incerteza
+::pic t grande 📣 | mudança maior que o acaso
+::pic n − 1 gl | compara com a t
+::fx Diferença de cada par
+\tex [[1|d_i]] = [[2|x_{1i}]] - [[3|x_{2i}]]
+.1 d_i | d índice i | o quanto o par i mudou. | 135 − 796 = −661
+.2 x_{1i} | xis um i | valor do par i na 1ª medida. | 1ª dose no dia 1
+.3 x_{2i} | xis dois i | valor do mesmo par na 2ª medida. | 2ª dose no dia 1
+::pic 🧍⚖️ antes | pesa cada aluno antes
+::pic 🧍⚖️ depois | pesa o mesmo aluno depois
+::pic ➖ = d | guarda só a diferença
+::pic d̄ ≠ 0 ? | a mudança média é real?
+@@ Teste F: comparação de duas variâncias
+::cot Duas linhas de ônibus têm o mesmo tempo médio de viagem, 40 minutos. Mas numa delas você chega sempre entre 38 e 42; na outra, às vezes em 25, às vezes em 70. Para quem tem horário, a segunda é pior. O teste F compara essas "regularidades": divide a variância maior pela menor e vê se a razão é grande demais.
+::fx Estatística F para duas variâncias
+\tex f_{obs} = \frac{[[1|s_1^2]]}{[[2|s_2^2]]} \sim F([[3|n_1 - 1]],\, [[4|n_2 - 1]])
+.1 s_1^2 | s um ao quadrado | a MAIOR variância amostral (no cálculo à mão). | Goiânia: 2736²
+.2 s_2^2 | s dois ao quadrado | a menor variância amostral. | Aparecida: 784²
+.3 n_1 - 1 | ene um menos um | gl do numerador (grupo que ficou em cima). | 330
+.4 n_2 - 1 | ene dois menos um | gl do denominador. | 330
+::nota valor-p bilateral = 2 · mín{P(F > f_obs), P(F < f_obs)}.
+::pic 🚌⏱️ 38–42 | linha regular
+::pic 🚌⏱️ 25–70 | linha irregular
+::pic s₁² ÷ s₂² | divide as variâncias
+::pic F grande → ≠ | regularidades diferentes
+@@ Teste t para duas amostras independentes
+::cot Uma escola testa dois métodos de ensino em turmas DIFERENTES. A turma A tirou média 7,2 e a B, 6,5. Isso é diferença de verdade ou sorte de quem caiu em cada turma? O teste t compara a distância entre as médias com o "ruído" dos dois grupos. Se as turmas têm a mesma dispersão, junta-se as duas numa variância só (s²ₚ); se não, usa-se a versão de Welch.
+::fx Caso homocedástico (variâncias iguais)
+\tex t_{obs} = \frac{[[1|\bar{x}_1 - \bar{x}_2]]}{\sqrt{\left(\frac{1}{n_1}+\frac{1}{n_2}\right)[[2|s_p^2]]}}
+.1 \bar{x}_1 - \bar{x}_2 | xis barra um menos xis barra dois | a distância entre as médias dos grupos. | 27,39 − 30,79
+.2 s_p^2 | s pê ao quadrado | variância ponderada (junta as duas variâncias). | ver a fórmula abaixo
+::nota gl = n₁ + n₂ − 2.
+::pic ↔️ | distância entre as médias
+::pic 〰️ junto | um ruído só para os dois grupos
+::pic ÷ | distância dividida pelo ruído
+::pic t(n₁ + n₂ − 2) | compara com a t
+::fx Variância ponderada
+\tex s_p^2 = \frac{[[1|(n_1-1)s_1^2]] + [[2|(n_2-1)s_2^2]]}{[[3|n_1+n_2-2]]}
+.1 (n_1-1)s_1^2 | ene um menos um vezes s um ao quadrado | a "soma de quadrados" do grupo 1. | 4 × var(tratados)
+.2 (n_2-1)s_2^2 | ene dois menos um vezes s dois ao quadrado | a soma de quadrados do grupo 2. | 3 × var(não tratados)
+.3 n_1+n_2-2 | ene um mais ene dois menos dois | graus de liberdade totais. | 5 + 4 − 2 = 7
+::pic 🏫A 📏 · 🏫B 📏 | variação de cada turma
+::pic ⚖️ pesos n − 1 | pesa pelo tamanho
+::pic 🫙 s²ₚ | junta numa variância só
+::pic 🏫A 7,2 · 🏫B 6,5 | usada no t das duas médias
+::fx Caso heterocedástico (Welch)
+\tex t_{obs} = \frac{\bar{x}_1 - \bar{x}_2}{\sqrt{[[1|\frac{s_1^2}{n_1}]] + [[2|\frac{s_2^2}{n_2}]]}}
+.1 \frac{s_1^2}{n_1} | s um ao quadrado sobre ene um | a incerteza da média do grupo 1. | 2736²/331
+.2 \frac{s_2^2}{n_2} | s dois ao quadrado sobre ene dois | a incerteza da média do grupo 2. | 784²/331
+::nota Os graus de liberdade g vêm da fórmula de Welch-Satterthwaite (o R calcula: 383,84 no Exemplo 1).
+::pic 🏙️ oscila muito | Goiânia
+::pic 🏘️ estável | Aparecida
+::pic sem juntar variâncias | cada uma no seu canto
+::pic t(g) | gl corrigidos
+@@ Teste z para duas proporções
+::cot Duas lojas mandam o mesmo cupom: na loja A, 60 de 100 clientes usaram; na B, 48 de 120. A loja A converte mais, ou foi sorte? Junte tudo (108 de 220 = 49%) como se fosse uma loja só (é o que H₀ diz) e veja se a diferença 60% × 40% é grande demais para essa loja "única".
+::fx Estatística z para duas proporções
+\tex z_{obs} = \frac{[[1|\hat{p}_1 - \hat{p}_2]]}{\sqrt{[[2|\bar{p}(1-\bar{p})]]\left(\frac{1}{n_1}+\frac{1}{n_2}\right)}}
+.1 \hat{p}_1 - \hat{p}_2 | p chapéu um menos p chapéu dois | diferença entre as proporções observadas. | 0,60 − 0,40 = 0,20
+.2 \bar{p}(1-\bar{p}) | p barra vezes um menos p barra | variância de um "sim/não" com a proporção combinada. | 0,4909 × 0,5091
+::pic 60% vs 40% | proporções das duas lojas
+::pic ÷ ruído | erro padrão sob H₀
+::pic z ≈ N(0, 1) | compara com a normal
+::pic |z| > 1,96 → ≠ | diferença real (5%)
+::fx Proporção combinada
+\tex \bar{p} = \frac{[[1|x_1 + x_2]]}{[[2|n_1 + n_2]]}
+.1 x_1 + x_2 | xis um mais xis dois | total de sucessos nas duas amostras. | 60 + 48 = 108
+.2 n_1 + n_2 | ene um mais ene dois | total de observações. | 100 + 120 = 220
+::pic 🛒A 60/100 | loja A
+::pic 🛒B 48/120 | loja B
+::pic 🧺 108/220 | junta tudo (H₀)
+::pic z = 2,95 → p = 0,003 | diferença real
+@@ Teste de aderência (qui-quadrado)
+::cot Uma sorveteria diz que vende igualmente os 4 sabores. Em 200 sorvetes, esperaríamos 50 de cada. Se vierem 80 de chocolate e 20 de limão, a "distância" entre o que vemos e o que esperávamos é enorme. O teste de aderência soma essas distâncias (ao quadrado, relativas ao esperado) e diz se a promessa se sustenta.
+::fx Estatística qui-quadrado de aderência
+\tex \chi^2 = \sum_{i=1}^{[[1|k]]} \frac{([[2|O_i]] - [[3|E_i]])^2}{[[3|E_i]]} \sim \chi^2_{[[4|\phi]]}
+.1 k | cá | número de classes. | 10 (depois de unir 0 e 1)
+.2 O_i | ó índice i | frequência OBSERVADA na classe i. | 11 médicos
+.3 E_i | é índice i | frequência ESPERADA na classe i (n × pᵢ). | 2,74
+.4 \phi | fi | graus de liberdade: k − 1 − p (p = parâmetros estimados). | 10 − 1 − 1 = 8
+::nota Valor-p = P(χ² > χ²_obs): só a cauda direita, pois discrepâncias grandes (em qualquer direção) aumentam o χ².
+::pic 🍦🍦🍦🍦 | promessa: 50 de cada sabor
+::pic 🍫80 🍋20 | o que foi vendido
+::pic (O − E)² ÷ E | soma as distâncias
+::pic χ² grande → ✗ | promessa não vale
+@@ Teste de independência (qui-quadrado)
+::cot Gostar de café tem a ver com trabalhar de madrugada? Se não tivesse nada a ver (independência), a proporção de quem gosta de café seria a mesma entre madrugadores e não madrugadores. O teste monta a tabela "que esperaríamos se fossem independentes" e mede o quanto a tabela real se afasta dela.
+::fx Frequência esperada sob independência
+\tex E_{ij} = \frac{[[1|n_{i.}]] \times [[2|n_{.j}]]}{[[3|n]]}
+.1 n_{i.} | ene i ponto | total da LINHA da célula. | 35 vacinados
+.2 n_{.j} | ene ponto j | total da COLUNA da célula. | 40 infectados
+.3 n | ene | total geral da tabela. | 100
+::nota No exemplo: E₁₁ = 35 × 40 / 100 = 14 (observado: 15).
+::pic 📋 | tabela real
+::pic ✖️ ÷ n | linha × coluna ÷ total
+::pic 📋💭 | tabela "se fossem independentes"
+::pic ↔️ χ² | compara as duas
+::fx Estatística do teste de independência
+\tex \chi^2 = \sum_{i=1}^{r}\sum_{j=1}^{c} \frac{(O_{ij} - E_{ij})^2}{E_{ij}} \sim \chi^2_{[[1|(r-1)(c-1)]]}
+.1 (r-1)(c-1) | erre menos um vezes cê menos um | graus de liberdade: linhas − 1 vezes colunas − 1. | (2 − 1)(2 − 1) = 1
+::pic ☕🌙 | gosto × horário
+::pic célula a célula | (O − E)² ÷ E
+::pic Σ | soma tudo
+::pic p < α → associação | têm a ver
+@@ Teste de homogeneidade
+::cot Uma escola quer saber se o lanche preferido é o mesmo em três turnos. Sorteia 50 alunos de CADA turno (três amostras separadas) e pergunta: pão de queijo, fruta ou bolo? Se os turnos forem "homogêneos", as proporções de cada lanche serão parecidas nos três. A conta é a mesma do teste de independência.
+::fx Estimativa da proporção comum sob H₀
+\tex \hat{p}_A = \frac{[[1|n_{A.}]]}{[[2|n]]}
+.1 n_{A.} | ene A ponto | total da categoria A somando todos os grupos. | 40 com enxaqueca
+.2 n | ene | total geral. | 192
+::nota Se as populações são homogêneas, todas têm a mesma proporção pₐ; o esperado de cada célula é p̂ₐ × (tamanho do grupo) = (n_A. × n.ⱼ)/n.
+::pic 🌅🌞🌙 | três turnos, três amostras
+::pic 🧀🍎🍰 | mesma pergunta
+::pic 📊📊📊 | compara as distribuições
+::pic χ² pequeno → iguais | turnos homogêneos
+@@ Correção de Yates e frequências esperadas pequenas
+::cot Medir a altura de uma escada usando uma rampa lisa funciona bem quando a escada tem muitos degraus pequenos. Com poucos degraus grandes, a rampa erra. Com tabelas pequenas, o χ² (contínuo) aproxima mal as contagens (degraus): a correção de Yates tira 0,5 de cada diferença para não exagerar a evidência.
+::fx Qui-quadrado com correção de Yates (2×2)
+\tex \chi^2_{Yates} = \sum \frac{\left( [[1|\lvert O_{ij} - E_{ij} \rvert]] - [[2|0{,}5]] \right)^2}{E_{ij}}
+.1 \lvert O_{ij} - E_{ij} \rvert | módulo de O menos E | distância (sempre positiva) entre observado e esperado. | |15 − 14| = 1
+.2 0{,}5 | meio | a correção de continuidade: encolhe cada distância em meio. | 1 − 0,5 = 0,5
+::nota Resultado: χ² menor, valor-p maior (teste mais conservador). No R: chisq.test(tabela, correct = TRUE).
+::pic 🪜 | contagens são degraus
+::pic 🛝 | χ² é uma rampa contínua
+::pic − 0,5 | corrige a diferença
+::pic esperado < 5 ⚠️ | agrupe categorias
+@@ ANOVA de um fator
+::cot Três receitas de bolo: qual cresce mais? Você assa 10 bolos de cada. Bolos da mesma receita já variam um pouco entre si (forno, ovo...). Se a diferença ENTRE as alturas médias das receitas for bem maior que essa variação natural DENTRO de cada receita, a receita faz diferença. É exatamente isso que a ANOVA mede.
+::fx Hipóteses da ANOVA
+\tex H_0: [[1|\mu_1 = \mu_2 = \cdots = \mu_k]] \quad \times \quad H_1: [[2|\mu_i \neq \mu_j]]
+.1 \mu_1 = \cdots = \mu_k | mi um igual ... igual mi cá | todas as médias populacionais iguais: o fator não faz diferença. | caminhada = corrida = natação
+.2 \mu_i \neq \mu_j | mi i diferente de mi j | pelo menos um par de médias difere. | natação ≠ caminhada
+::pic 🎂🎂🎂 | 3 receitas, 10 bolos cada
+::pic ↕️ dentro | variação natural de cada receita
+::pic ↔️ entre | diferença entre as receitas
+::pic entre ≫ dentro → ≠ | a receita importa
+@@ Tabela da ANOVA: somas de quadrados e estatística F
+::cot Pense na bagunça total de alturas de 30 crianças de 3 turmas. Parte da bagunça existe porque as turmas têm idades diferentes (entre turmas); parte porque crianças da mesma turma são diferentes (dentro). A ANOVA "reparte" a bagunça total nessas duas partes e compara uma com a outra.
+::fx Decomposição da soma de quadrados
+\tex [[1|SQT]] = [[2|SQTrat]] + [[3|SQE]]
+.1 SQT | esse quê tê | variação TOTAL de todos os dados em torno da média geral. | 755,9
+.2 SQTrat | esse quê tê rat | variação ENTRE grupos (das médias dos grupos em torno da média geral). | 697,3
+.3 SQE | esse quê é | variação DENTRO dos grupos (de cada valor em torno da média do seu grupo). | 58,6
+::pic 🧺 | toda a variação
+::pic ✂️ | reparte em duas
+::pic ↔️ entre | parte do fator
+::pic ↕️ dentro | parte do acaso
+::fx Estatística F da ANOVA
+\tex f_{obs} = \frac{[[1|QMTrat]]}{[[2|QME]]} = \frac{SQTrat/[[3|(k-1)]]}{SQE/[[4|k(n-1)]]}
+.1 QMTrat | quê eme tê rat | quadrado médio do tratamento: variação entre grupos "por grau de liberdade". | 348,6
+.2 QME | quê eme é | quadrado médio do erro: variação dentro dos grupos por gl (estimativa de σ²). | 2,17
+.3 k-1 | cá menos um | gl do tratamento (grupos − 1). | 3 − 1 = 2
+.4 k(n-1) | cá vezes ene menos um | gl do erro. | 3 × 9 = 27
+::nota valor-p = P(F > f_obs) com F(k − 1, k(n − 1)). No exemplo: f = 160,6 → valor-p ≈ 10⁻¹⁵.
+::pic ↔️ ÷ ↕️ | entre dividido por dentro
+::pic ≈ 1 😐 | grupos parecidos
+::pic ≫ 1 😮 | grupos diferentes
+::pic F(2, 27) | compara com a distribuição F
+@@ Homogeneidade das variâncias: Bartlett e Levene
+::cot Numa corrida justa, todos largam com o mesmo tipo de tênis. Comparar médias de grupos com variâncias muito diferentes é como uma corrida em que um grupo corre de chinelo: o resultado fica enviesado. Bartlett e Levene conferem se todos "estão de tênis" (mesma variância) antes da comparação.
+::fx Hipóteses dos testes de homogeneidade
+\tex H_0: [[1|\sigma_1^2 = \sigma_2^2 = \cdots = \sigma_k^2]]
+.1 \sigma_1^2 = \cdots = \sigma_k^2 | sigma um ao quadrado igual ... sigma cá ao quadrado | todos os grupos têm a mesma variância (homocedasticidade). | caminhada, corrida e natação
+::nota Valor-p ≥ α → pode seguir com a ANOVA clássica. Valor-p < α → ANOVA de Welch (oneway.test com var.equal = FALSE).
+::pic 👟👟👟 | todos com o mesmo tênis
+::pic 🩴 ⚠️ | um grupo diferente
+::pic Bartlett 🔔 | se os dados são normais
+::pic Levene 💪 | se não são normais
+@@ Comparações múltiplas: Tukey e Games-Howell
+::cot O detector de fumaça (ANOVA) apitou: há fogo em algum cômodo. Agora o bombeiro (Tukey) passa de cômodo em cômodo, comparando todos os pares: sala × cozinha, sala × quarto, cozinha × quarto. Ele usa uma régua mais exigente, porque fazer muitas comparações aumenta a chance de um alarme falso.
+::fx Número de comparações
+\tex \text{pares} = \frac{[[1|k]]([[1|k]]-1)}{2}
+.1 k | cá | número de grupos. | 3 exercícios → 3 pares; 4 locais → 6 pares
+::nota Cada par recebe diff, IC de 95% (lwr; upr) e p adj. IC sem o zero = par diferente.
+::pic 🚨 | ANOVA: há diferença!
+::pic 🚪↔️🚪 | compara par a par
+::pic 📏 mais rigorosa | ajusta pelo número de pares
+::pic ✅ natação > corrida > caminhada | conclusão do exemplo
