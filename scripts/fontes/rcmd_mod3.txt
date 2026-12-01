@@ -371,3 +371,366 @@ dados <- data.frame(grupo = factor(rep(c("A", "B", "C"), each = 5)),
 summary(gamesHowellTest(y ~ grupo, data = dados))
 ::a O pacote PMCMRplus tem dependências pesadas: no RStudio, instale com install.packages("PMCMRplus"). Pode não estar disponível para rodar aqui no navegador.
 ::v oneway.test() | TukeyHSD() | C:Comparações múltiplas: Tukey e Games-Howell
+
+@G Amostragem no R (survey, sampling, PracTools) | #b5e48c | Sortear amostras, declarar o plano amostral e estimar com erro-padrão: funções base (sample.int, combn, replicate), o pacote sampling (srswor, strata), o survey (svydesign, svymean, svytotal, svyciprop, svyby, postStratify) e o PracTools (tamanho e alocação). Material: Tópicos de Amostragem, Aulas 1 a 4 e Laboratórios 1 e 2.
+@@ sample.int()
+::k base
+::f Amostragem · Aulas 1 e 2
+::o Sorteia n números inteiros de 1 a N (sem reposição, por padrão). É o jeito mais direto de selecionar uma AAS de linhas de uma tabela: dados[sample.int(N, n), ].
+::q sample.int(5570, 100) devolve 100 números de linha diferentes entre 1 e 5570. Use set.seed() antes para poder repetir.
+::s sample.int(n, size, replace = FALSE, prob = NULL)
+::p n | tamanho da população N (sorteia entre 1 e n).
+::p size | tamanho da amostra.
+::p replace | TRUE = com reposição (AASC).
+::e
+set.seed(2026)
+sample.int(20, 5)
+dados <- data.frame(id = 1:10, renda = c(2.1, 3.5, 1.8, 7.2, 2.9, 4.4, 1.5, 9.8, 3.1, 2.6))
+dados[sample.int(nrow(dados), 3), ]
+::r
+[1]  1  6 13 15 11
+  id renda
+4  4   7.2
+5  5   2.9
+7  7   1.5
+::a Não use head(dados, n) como amostra: a ordem do arquivo quase nunca é aleatória.
+::v sample() | srswor() e srswr() (sampling) | set.seed() | C:Amostragem aleatória simples (AAS)
+@@ combn()
+::k base (utils)
+::f Amostragem · Aulas 1 e 2
+::o Lista todas as combinações de n elementos escolhidos entre N (cada coluna é uma amostra). Serve para enumerar TODAS as amostras possíveis de uma AAS pequena e verificar viés e variância exatamente.
+::q combn(4, 2) mostra as 6 amostras de tamanho 2 de uma população de 4. Com uma função no 3º argumento, calcula a estatística de cada amostra.
+::s combn(x, m, FUN = NULL)
+::p x | vetor (ou N, que vira 1:N).
+::p m | tamanho de cada combinação (n).
+::p FUN | função aplicada a cada combinação (opcional).
+::e
+combn(4, 2)
+y <- c(0, 0, 2, 1, 3)
+medias <- combn(5, 2, function(s) mean(y[s]))   # média de cada uma das 10 amostras
+medias
+c(media_das_medias = mean(medias), media_pop = mean(y))
+::r
+     [,1] [,2] [,3] [,4] [,5] [,6]
+[1,]    1    1    1    2    2    3
+[2,]    2    3    4    3    4    4
+ [1] 0.0 1.0 0.5 1.5 1.0 0.5 1.5 1.5 2.5 2.0
+media_das_medias        media_pop 
+             1.2              1.2 
+::a O número de amostras cresce muito rápido (choose(N, n)): só use para populações pequenas.
+::v choose() | C:Plano amostral, probabilidade de inclusão e peso | C:Estimador de Horvitz-Thompson
+@@ replicate()
+::k base
+::f Amostragem · Aula 1 · Laboratório 1
+::o Repete uma expressão R vezes e junta os resultados num vetor: é a ferramenta da simulação de Monte Carlo (sortear uma amostra e calcular o estimador, muitas vezes).
+::q est <- replicate(2000, mean(y[sample.int(N, n)])) gera 2.000 estimativas; depois calcule viés, desvio e EQM.
+::s replicate(n, expr)
+::p n | número de repetições (R).
+::p expr | expressão sorteada de novo a cada repetição.
+::e
+set.seed(1)
+y <- c(12, 3, 45, 7, 22, 9, 15, 31, 5, 18)
+est <- replicate(1000, mean(y[sample.int(10, 4)]))
+round(c(theta = mean(y), media_est = mean(est), dp = sd(est), eqm = mean((est - mean(y))^2)), 3)
+::r
+    theta media_est        dp       eqm 
+   16.700    16.610     5.011    25.091 
+::a Fixe a semente com set.seed() antes do replicate() para que a simulação possa ser repetida.
+::v sample.int() | sapply() | C:Viés, variância, EQM e CV de um estimador
+@@ mean(x, trim = )
+::k base
+::f Amostragem · Laboratório 1
+::o Média aparada: descarta uma fração trim dos menores e dos maiores valores antes de calcular a média. Menos sensível a valores extremos, mas pode ter viés em variáveis assimétricas.
+::q mean(x, trim = 0.05) corta 5% de cada ponta. No Laboratório 1 compara-se com a média comum por viés e EQM.
+::s mean(x, trim = 0, na.rm = FALSE)
+::p trim | fração (de 0 a 0,5) cortada de CADA ponta.
+::e
+x <- c(2, 3, 3, 4, 4, 5, 5, 6, 40, 90)
+c(media = mean(x), aparada_10 = mean(x, trim = 0.1), mediana = median(x))
+::r
+     media aparada_10    mediana 
+     16.20       8.75       4.50 
+::a trim = 0.5 equivale à mediana.
+::v mean() | median() | C:Viés, variância, EQM e CV de um estimador
+@@ srswor() e srswr() (sampling)
+::k sampling
+::f Amostragem · Aula 2
+::o srswor(n, N) devolve um vetor 0/1 de tamanho N marcando uma AAS sem reposição de tamanho n; srswr(n, N) faz com reposição (devolve quantas vezes cada unidade saiu).
+::q s <- srswor(200, nrow(munic)); amostra <- munic[s == 1, ]. Depois, acrescente πᵢ = n/N e o peso N/n.
+::s sampling::srswor(n, N) ;  sampling::srswr(n, N)
+::p n | tamanho da amostra.
+::p N | tamanho da população.
+::e
+library(sampling)
+set.seed(2026)
+s <- srswor(4, 10); s
+which(s == 1)
+srswr(4, 10)
+::r
+ [1] 1 0 0 0 1 1 0 0 1 0
+[1] 1 5 6 9
+ [1] 0 0 1 0 1 0 1 0 1 0
+::a Os pesos de uma AAS somam N: sum(rep(N/n, n)) = N. Guarde πᵢ e o peso no arquivo da amostra.
+::v sample.int() | strata() e getdata() (sampling) | svydesign() | C:Amostragem aleatória simples (AAS)
+@@ strata() e getdata() (sampling)
+::k sampling
+::f Amostragem · Aula 4
+::o strata() sorteia uma amostra estratificada (uma AAS em cada estrato, com os tamanhos que você der); getdata() junta as linhas sorteadas com as colunas da base e a probabilidade de inclusão (Prob).
+::q A base precisa estar ORDENADA pela variável de estrato, e size segue essa mesma ordem.
+::s strata(data, stratanames, size, method = "srswor") ;  getdata(data, s)
+::p stratanames | nome da coluna dos estratos.
+::p size | vetor com nₕ de cada estrato (na ordem em que os estratos aparecem).
+::p method | "srswor" (AAS sem reposição), "srswr", "poisson", "systematic".
+::e
+library(sampling)
+pop <- data.frame(regiao = rep(c("A", "B", "C"), times = c(6, 4, 5)), y = c(5, 7, 6, 8, 5, 6, 20, 25, 22, 21, 12, 15, 13, 11, 14))
+pop <- pop[order(pop$regiao), ]
+set.seed(4)
+s <- strata(pop, "regiao", size = c(2, 2, 2), method = "srswor")
+getdata(pop, s)
+::r
+    y regiao ID_unit      Prob Stratum
+3   6      A       3 0.3333333       1
+6   6      A       6 0.3333333       1
+9  22      B       9 0.5000000       2
+10 21      B      10 0.5000000       2
+13 13      C      13 0.4000000       3
+14 11      C      14 0.4000000       3
+::a Esquecer de ordenar a base (setorder(munic, Regiao) na aula) faz o strata() sortear errado ou dar erro.
+::v srswor() e srswr() (sampling) | order() | svydesign() | C:Amostragem estratificada
+@@ svydesign()
+::k survey
+::f Amostragem · Aulas 2 e 4
+::o Declara o plano amostral para o pacote survey: quem são os conglomerados (ids), os estratos (strata), os pesos e a correção de população finita (fpc). Todas as estimativas depois (svymean, svytotal...) usam esse objeto.
+::q AAS: svydesign(ids = ~1, fpc = ~N, data = amostra). Estratificada: svydesign(ids = ~1, strata = ~Regiao, fpc = ~N_h, data = amostra).
+::s svydesign(ids, strata = NULL, weights = NULL, fpc = NULL, data)
+::p ids | ~1 quando não há conglomerados (sorteio de unidades).
+::p strata | fórmula com a coluna dos estratos.
+::p fpc | coluna com N (AAS) ou Nₕ (estratificada): ativa a correção finita e calcula os pesos.
+::p weights | coluna de pesos, se não usar fpc.
+::e
+library(survey)
+data(api)
+plano_aas <- svydesign(ids = ~1, fpc = ~fpc, data = apisrs)
+plano_aes <- svydesign(ids = ~1, strata = ~stype, fpc = ~fpc, data = apistrat)
+plano_aas
+summary(weights(plano_aes))
+::r
+Independent Sampling design
+svydesign(ids = ~1, fpc = ~fpc, data = apisrs)
+   Min. 1st Qu.  Median    Mean 3rd Qu.    Max. 
+  15.10   19.05   32.28   30.97   44.21   44.21 
+::a apisrs e apistrat (escolas da Califórnia) vêm no próprio pacote survey e servem para treinar. Na aula, a base é a de municípios (MunicBR_dat.rds).
+::v svymean() e svytotal() | weights() e update() no plano | strata() e getdata() (sampling) | C:Estimação na AAS: média, total e fator de correção
+@@ svymean() e svytotal()
+::k survey
+::f Amostragem · Aulas 2 e 4
+::o Estimam a média e o total de uma ou mais variáveis com o erro-padrão correto para o plano declarado (pesos, estratos, fpc). Com deff = TRUE, mostram também o efeito do plano amostral.
+::q svymean(~Area + grande, plano) e svytotal(~Pop, plano). As variáveis vêm numa fórmula com ~.
+::s svymean(x, design, na.rm = FALSE, deff = FALSE) ;  svytotal(x, design)
+::p x | fórmula com as variáveis (~api00 + enroll).
+::p design | objeto criado por svydesign().
+::p deff | TRUE mostra o EPA de cada estimativa.
+::e
+library(survey)
+data(api)
+plano <- svydesign(ids = ~1, fpc = ~fpc, data = apisrs)
+svymean(~api00 + enroll, plano)
+svytotal(~enroll, plano)
+svymean(~api00, svydesign(ids = ~1, strata = ~stype, fpc = ~fpc, data = apistrat), deff = TRUE)
+::r
+         mean      SE
+api00  656.58  9.2497
+enroll 584.61 27.3684
+         total     SE
+enroll 3621074 169520
+          mean       SE   DEff
+api00 662.2874   9.4089 1.2045
+::a Confira com a fórmula: na AAS, o SE da média é sqrt((1/n − 1/N) * var(y)).
+::v svydesign() | confint() e degf() | svyby() | C:Estimador de Horvitz-Thompson | C:Estimação na AAS: média, total e fator de correção
+@@ confint() e degf()
+::k survey (stats)
+::f Amostragem · Aula 2
+::o confint() calcula o intervalo de confiança de uma estimativa do survey; degf() dá os graus de liberdade do plano (n − 1 na AAS, n − H na estratificada) para usar a t em vez da normal.
+::q confint(svymean(~api00, plano)) dá o IC normal de 95%; confint(est, df = degf(plano)) usa a t.
+::s confint(objeto, level = 0.95, df = Inf) ;  degf(design)
+::p level | nível de confiança.
+::p df | graus de liberdade (Inf = normal; degf(plano) = t).
+::e
+library(survey)
+data(api)
+plano <- svydesign(ids = ~1, fpc = ~fpc, data = apisrs)
+est <- svymean(~api00, plano)
+confint(est)
+degf(plano)
+confint(est, df = degf(plano))
+::r
+         2.5 %   97.5 %
+api00 638.4559 674.7141
+[1] 199
+        2.5 %  97.5 %
+api00 638.345 674.825
+::a O IC normal pode cobrir menos que o nominal para variáveis assimétricas com n pequeno (simulação da aula).
+::v svymean() e svytotal() | svyciprop() | C:Intervalo de confiança
+@@ svyciprop()
+::k survey
+::f Amostragem · Aula 2
+::o Intervalo de confiança para uma proporção (variável 0/1) que respeita o intervalo [0, 1]: method = "logit" (próximo do de Wilson) ou "beta" (Clopper-Pearson, exato e conservador). Melhor que o de Wald para p perto de 0 ou 1.
+::q svyciprop(~grande, plano, method = "logit"), em que grande é 0/1 (ou lógico).
+::s svyciprop(formula, design, method = "logit", level = 0.95)
+::p formula | ~variável binária.
+::p method | "logit", "beta" (Clopper-Pearson), "likelihood", "asin", "mean" (Wald)...
+::e
+library(survey)
+data(api)
+plano <- svydesign(ids = ~1, fpc = ~fpc, data = apisrs)
+plano <- update(plano, alto = as.numeric(api00 > 800))
+svyciprop(~alto, plano, method = "logit")
+svyciprop(~alto, plano, method = "beta")
+::r
+            2.5% 97.5%
+alto 0.155 0.111  0.21
+            2.5% 97.5%
+alto 0.155 0.108  0.21
+::a Para eventos raros, o IC de Wald (p̂ ± 1,96·EP) pode até dar limite negativo.
+::v svymean() e svytotal() | weights() e update() no plano | C:Proporções, eventos raros e domínios
+@@ svyby()
+::k survey
+::f Amostragem · Aulas 2 e 4
+::o Calcula uma estimativa (svymean, svytotal...) para cada categoria de uma variável (domínios ou estratos), com erros-padrão corretos, numa tabela só.
+::q svyby(~Area, ~Regiao, plano, svymean). Depois, SE(resultado)/coef(resultado) dá o CV de cada domínio.
+::s svyby(formula, by, design, FUN)
+::p formula | variável(is) a estimar.
+::p by | ~variável que define os grupos.
+::p FUN | svymean, svytotal, svyciprop...
+::e
+library(survey)
+data(api)
+plano <- svydesign(ids = ~1, strata = ~stype, fpc = ~fpc, data = apistrat)
+r <- svyby(~api00, ~stype, plano, svymean)
+r
+round(SE(r) / coef(r), 4)
+::r
+  stype  api00       se
+E     E 674.43 12.38248
+H     H 625.82 14.93713
+M     M 636.60 16.21471
+     E      H      M 
+0.0184 0.0239 0.0255 
+::a É o jeito certo de estimar domínios: usa o plano inteiro (como subset()), em vez de filtrar a base.
+::v subset() no plano | svymean() e svytotal() | C:Proporções, eventos raros e domínios
+@@ subset() no plano
+::k survey
+::f Amostragem · Aula 2
+::o Restringe um objeto de plano amostral a um domínio (subgrupo) SEM perder a informação do desenho. É o modo correto de estimar para subgrupos; filtrar a base antes de svydesign() dá erros-padrão e totais errados.
+::q certo <- subset(plano, Regiao == "Norte"); svytotal(~Pop, certo).
+::s subset(design, condição)
+::p design | objeto do svydesign().
+::p condição | expressão lógica com colunas da base.
+::e
+library(survey)
+data(api)
+plano <- svydesign(ids = ~1, fpc = ~fpc, data = apisrs)
+certo <- subset(plano, stype == "H")
+errado <- svydesign(ids = ~1, fpc = ~fpc, data = apisrs[apisrs$stype == "H", ])
+rbind(certo = c(svytotal(~enroll, certo), SE(svytotal(~enroll, certo))),
+      errado = c(svytotal(~enroll, errado), SE(svytotal(~enroll, errado))))
+::r
+          enroll         
+certo   890666.2 187717.7
+errado 7125329.8 749774.7
+::a Na aula, filtrar antes tratou os 22 municípios do Norte como uma AAS do Brasil inteiro e o total saiu 5 vezes maior que o parâmetro.
+::v svyby() | subset() | C:Proporções, eventos raros e domínios
+@@ weights() e update() no plano
+::k survey
+::f Amostragem · Aulas 2 e 4
+::o weights(plano) mostra os pesos amostrais (dᵢ = 1/πᵢ) que o survey calculou; update(plano, nova = ...) cria variáveis novas dentro do objeto do plano, sem precisar redeclarar.
+::q Na AAS os pesos são todos N/n; na estratificada, Nₕ/nₕ. update() é o mutate() do survey.
+::s weights(design) ;  update(design, nova_variavel = expressão)
+::e
+library(survey)
+data(api)
+plano <- svydesign(ids = ~1, strata = ~stype, fpc = ~fpc, data = apistrat)
+tapply(weights(plano), apistrat$stype, unique)
+plano <- update(plano, grande = as.numeric(enroll > 1000))
+svymean(~grande, plano)
+::r
+    E     H     M 
+44.21 15.10 20.36 
+          mean     SE
+grande 0.13519 0.0145
+::a Sem pesos, a média da amostra estratificada fica viciada sempre que a alocação não é proporcional.
+::v svydesign() | svymean() e svytotal() | C:Plano amostral, probabilidade de inclusão e peso
+@@ postStratify()
+::k survey
+::f Amostragem · Aula 4
+::o Pós-estratificação: ajusta os pesos de um plano para que somem os totais populacionais conhecidos de cada grupo (pós-estrato), definido depois da coleta. Recupera boa parte do ganho da estratificação.
+::q postStratify(plano, ~Regiao, data.frame(Regiao = ..., Freq = N_h)).
+::s postStratify(design, strata, population)
+::p strata | ~variável dos pós-estratos.
+::p population | data frame com a variável e a coluna Freq (totais populacionais).
+::e
+library(survey)
+data(api)
+plano <- svydesign(ids = ~1, fpc = ~fpc, data = apisrs)
+totais <- data.frame(stype = c("E", "H", "M"), Freq = c(4421, 755, 1018))
+pos <- postStratify(plano, ~stype, totais)
+c(EP_AAS = SE(svymean(~api00, plano)), EP_pos = SE(svymean(~api00, pos)))
+::r
+  EP_AAS   EP_pos 
+9.249722 9.156538 
+::a Na aula: EP da área média caiu de 430,5 (AAS) para 346,1 (pós-estratificada por região). É um caso particular da calibração (Aula 8).
+::v svydesign() | weights() e update() no plano | C:Amostragem estratificada
+@@ nCont() e nPropMoe() (PracTools)
+::k PracTools
+::f Amostragem · Aula 3
+::o Calculam o tamanho da amostra de uma AAS: nCont() para médias (a partir do CV alvo e do CV populacional) e nPropMoe() para proporções (a partir da margem de erro). Também há nProp() (pelo CV ou pela variância).
+::q nPropMoe(moe.sw = 1, e = 0.03, alpha = 0.05, pU = 0.5, N = 5570): margem absoluta de 3 p.p.
+::s nCont(CV0, CVpop, N = Inf) ;  nPropMoe(moe.sw, e, alpha = 0.05, pU, N = Inf)
+::p CV0 | CV alvo da estimativa (margem relativa / z).
+::p CVpop | CV populacional da variável (S/Ȳ).
+::p moe.sw | 1 = margem absoluta; 2 = margem relativa.
+::p e | margem de erro desejada.
+::p pU | proporção esperada.
+::e
+library(PracTools)
+nCont(CV0 = 0.10 / qnorm(0.975), CVpop = 3.674662, N = 5570)
+nPropMoe(moe.sw = 1, e = 0.03, alpha = 0.05, pU = 0.0767, N = 5570)
+::a Saídas da aula: nCont() = 2685,888 (área média, margem relativa de 10%) e nPropMoe() = 401,7478 (proporção de municípios com mais de 50 mil hab.). Arredonde para cima.
+::a O PracTools pode não estar disponível para rodar aqui no navegador; as mesmas contas saem da fórmula n₀ = z²S²/D² com a correção finita.
+::v power.t.test() e power.prop.test() | qnorm() | C:Tamanho da amostra
+@@ strAlloc() (PracTools)
+::k PracTools
+::f Amostragem · Aula 4
+::o Calcula a alocação da amostra entre estratos: "equal", "prop", "neyman" ou ótima com custos (ch). Atenção: não limita nₕ a Nₕ.
+::q strAlloc(n.tot = 1093, Nh = N_h, Sh = S_h, alloc = "neyman")$nh.
+::s strAlloc(n.tot, Nh, Sh = NULL, cost = NULL, ch = NULL, alloc = "prop")
+::p n.tot | tamanho total da amostra.
+::p Nh, Sh | tamanhos e desvios dos estratos.
+::p alloc | "equal", "prop", "neyman", "totcost" ou "totvar".
+::e
+library(PracTools)
+N_h <- c(450, 1794, 1668, 1191, 467); S_h <- c(17018, 1366, 751, 667, 5225)
+round(strAlloc(n.tot = 1093, Nh = N_h, Sh = S_h, alloc = "neyman")$nh)
+::a Na aula: o strAlloc() pôs 574 municípios no Norte, que só tem 450. A função alocacao() do curso recenseia o Norte (nₕ = Nₕ) e redistribui o resto: 450, 227, 116, 74, 226.
+::v strata() e getdata() (sampling) | C:Alocação da amostra nos estratos
+@@ power.t.test() e power.prop.test()
+::k base (stats)
+::f Amostragem · Aula 3
+::o Calculam o tamanho por grupo (ou o poder) para comparar duas médias ou duas proporções: dado o tamanho da diferença que se quer detectar (δ), o nível α e o poder 1 − β. Base dos testes A/B.
+::q power.t.test(delta = 5, sd = 20, power = 0.8)$n dá o n por grupo para detectar 5 mmHg de diferença.
+::s power.t.test(n = NULL, delta, sd = 1, sig.level = 0.05, power = NULL) ;  power.prop.test(p1, p2, power, sig.level = 0.05)
+::p delta | diferença entre as médias a detectar.
+::p sd | desvio padrão (suposto igual nos grupos).
+::p p1, p2 | proporções dos dois grupos.
+::p power | poder desejado (1 − β), em geral 0,8.
+::e
+power.prop.test(p1 = 0.70, p2 = 0.75, power = 0.8)$n
+power.t.test(delta = 5, sd = 20, power = 0.8)$n
+power.t.test(n = 100, delta = 5, sd = 20)$power
+::r
+[1] 1250.717
+[1] 252.1281
+[1] 0.4204383
+::a Deixe NULL (ou omita) exatamente o parâmetro que você quer calcular. Com plano complexo, multiplique o n pelo EPA.
+::v nCont() e nPropMoe() (PracTools) | C:Efeito do plano amostral e ajustes do tamanho | C:Erros tipo I e II

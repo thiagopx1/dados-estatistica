@@ -56,3 +56,80 @@
 @@ Vacinômetro COVID-19
 ::o Painel do Ministério da Saúde com as doses de vacina aplicadas por município, dia, faixa etária e fabricante. Fonte da maioria dos exemplos de Análise estatística para várias populações.
 ::v C:Teste t pareado (dados pareados)
+
+@G Amostragem | #b5e48c | Palavras de Tópicos de Amostragem.
+@@ Amostragem
+::o Conjunto de métodos para selecionar parte de uma população e, a partir dela, estimar características de toda a população, com uma medida da precisão.
+::v C:Censo, amostra e pesquisa amostral
+@@ Pesquisa amostral (survey)
+::o Coleta de dados sobre uma amostra para produzir estatísticas da população. Ex.: PNAD Contínua, PNS, Vigitel, pesquisas eleitorais.
+::v C:Censo, amostra e pesquisa amostral
+@@ População-alvo e população de pesquisa
+::o População-alvo: sobre quem se quer concluir. População de pesquisa: a parte dela que está no cadastro e pode de fato ser sorteada.
+::v C:População-alvo, cadastro e problemas de cobertura
+@@ Cadastro (marco amostral)
+::o Lista ou mapa de onde se sorteia a amostra: CNEFE (endereços), CNES (estabelecimentos de saúde), Censo Escolar, CadÚnico.
+::v C:População-alvo, cadastro e problemas de cobertura
+@@ CNEFE
+::o Cadastro Nacional de Endereços para Fins Estatísticos (IBGE): lista de endereços atualizada no Censo. A Lista 1 usa o extrato de Goiânia do Censo 2022.
+::v C:População-alvo, cadastro e problemas de cobertura
+@@ Subcobertura, supercobertura e duplicidade
+::o Problemas de cadastro: unidades da população que não estão na lista; unidades da lista que não pertencem à população; a mesma unidade listada mais de uma vez.
+::v C:População-alvo, cadastro e problemas de cobertura
+@@ Unidade de amostragem × unidade de análise
+::o O que é sorteado (setor, domicílio, endereço) × sobre o que se conclui (pessoa). Na PNAD, sorteiam-se domicílios e analisam-se pessoas.
+::v C:População-alvo, cadastro e problemas de cobertura
+@@ Plano amostral
+::o Distribuição de probabilidade p(s) sobre todas as amostras possíveis: define como a amostra é sorteada (AAS, estratificada, conglomerados...).
+::v C:Plano amostral, probabilidade de inclusão e peso
+@@ Probabilidade de inclusão (πᵢ)
+::o Chance de a unidade i entrar na amostra. Na AAS, πᵢ = n/N para todas.
+::v C:Plano amostral, probabilidade de inclusão e peso
+@@ Peso amostral (fator de expansão)
+::o dᵢ = 1/πᵢ: quantas unidades da população cada unidade sorteada representa. Os pesos somam N.
+::v C:Plano amostral, probabilidade de inclusão e peso | weights() e update() no plano
+@@ Estimador de Horvitz-Thompson (estimador π)
+::o Ŷ = Σ yᵢ/πᵢ: soma os valores da amostra multiplicados pelos pesos. Não viciado para qualquer plano com πᵢ > 0.
+::v C:Estimador de Horvitz-Thompson
+@@ Inferência baseada no desenho
+::o A aleatoriedade vem do sorteio (do plano), não de um modelo para os dados: os valores yᵢ da população são fixos.
+::v C:Amostras probabilísticas e não probabilísticas
+@@ Fração amostral (f) e fcpf
+::o f = n/N. O fator de correção para população finita (1 − f) reduz a variância quando a amostra é uma parte grande da população; ignore se f < 5%.
+::v C:Estimação na AAS: média, total e fator de correção
+@@ AAS e AASC
+::o Amostragem aleatória simples sem reposição (todas as amostras de tamanho n igualmente prováveis) e com reposição (sorteios independentes; a mesma unidade pode sair de novo).
+::v C:Amostragem aleatória simples (AAS)
+@@ Amostragem de Bernoulli
+::o Cada registro entra de forma independente com a mesma probabilidade π (ex.: hash do identificador). πᵢ = π, mas o tamanho n é aleatório.
+::v C:Amostragem aleatória simples (AAS)
+@@ Domínio
+::o Subgrupo (região, sexo, faixa etária) não usado no sorteio: seu tamanho na amostra é aleatório. Estima-se com subset() no plano.
+::v C:Proporções, eventos raros e domínios | subset() no plano
+@@ Margem de erro absoluta × relativa
+::o Absoluta: em pontos (3 p.p.). Relativa: em porcentagem do próprio valor (10% de Ȳ). Para eventos raros, prefira a relativa.
+::v C:Tamanho da amostra
+@@ EPA (efeito do plano amostral, deff)
+::o Razão entre a variância do plano real e a de uma AAS do mesmo tamanho. EPA > 1 (conglomerados) aumenta o n necessário; EPA < 1 (estratificação) diminui.
+::v C:Efeito do plano amostral e ajustes do tamanho
+@@ Correlação intraclasse (ρ)
+::o O quanto unidades do mesmo conglomerado se parecem. Entra na fórmula de Kish: EPA ≈ 1 + (m̄ − 1)ρ.
+::v C:Efeito do plano amostral e ajustes do tamanho
+@@ Estrato
+::o Grupo disjunto da população em que se sorteia uma amostra independente. Todos os estratos estão na amostra (diferente de conglomerado).
+::v C:Amostragem estratificada
+@@ Conglomerado
+::o Grupo de unidades (setor, escola) sorteado inteiro ou em parte; nem todos os conglomerados entram na amostra. Costuma aumentar o EPA (Aula 7).
+::v C:Efeito do plano amostral e ajustes do tamanho
+@@ Alocação de Neyman
+::o Reparte a amostra entre os estratos proporcionalmente a NₕSₕ: mínima variância para um n fixo.
+::v C:Alocação da amostra nos estratos
+@@ Autoponderada
+::o Amostra em que todas as unidades têm o mesmo peso (ex.: AES com alocação proporcional): a média simples da amostra já é a estimativa.
+::v C:Alocação da amostra nos estratos
+@@ Pós-estratificação
+::o Ajuste dos pesos, depois da coleta, para que somem os totais populacionais conhecidos de cada grupo. Caso particular da calibração.
+::v postStratify() | C:Amostragem estratificada
+@@ Monte Carlo (simulação)
+::o Repetir muitas vezes o sorteio e o cálculo do estimador numa população conhecida para ver sua distribuição: viés, variância, EQM, cobertura dos IC.
+::v replicate() | C:Viés, variância, EQM e CV de um estimador

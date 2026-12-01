@@ -1,0 +1,469 @@
+@G Amostragem em populações finitas | #b5e48c | Como escolher parte de uma população e, a partir dela, estimar o todo com uma medida da precisão: cadastros, planos amostrais, pesos, Horvitz-Thompson, qualidade dos estimadores, amostragem aleatória simples, tamanho da amostra e estratificação. (Tópicos de Amostragem, Aulas 1 a 4)
+@@ Censo, amostra e pesquisa amostral
+::f Amostragem · Aula 1
+::o Amostragem é o conjunto de métodos para selecionar parte de uma população e, a partir dela, estimar características de toda a população COM uma medida da precisão. Censo investiga todas as unidades; amostra, só um subconjunto. Uma pesquisa amostral (survey) segue etapas: dos objetivos à divulgação.
+::q Para saber se a sopa está boa, você não toma a panela inteira (censo): mexe bem e prova uma colher (amostra). Mexer bem é o sorteio; a colher certa é o plano amostral; e você ainda consegue dizer o quanto confia no gosto.
+::w censo
+::p Censo | todas as unidades (Censo Demográfico, Censo Agropecuário): sem erro amostral, mas caro, lento e com mais erro não amostral.
+::p Amostra | subconjunto: mais barata e rápida, questionário mais longo, equipe mais treinada; o erro amostral existe, mas é MENSURÁVEL.
+::p Quando só dá amostra | testes destrutivos (testar a resistência de uma peça a destrói).
+::p Estratégia amostral | plano amostral (como sortear) + estimador (como calcular): etapas 4 e 7.
+::s
+Etapas de uma pesquisa amostral:
+1. Objetivos e parâmetros   2. Populações-alvo e de pesquisa   3. Cadastro   4. Plano amostral
+5. Questionário e coleta   6. Crítica, imputação e pesos   7. Estimação (estimativa, EP, IC)   8. Divulgação (com CV e IC)
+::x
+Exemplo (hipotético) da aula: prevalência de hipertensão em adultos de um município, com margem de 3 p.p.
+População-alvo: adultos residentes; cadastro: endereços do CNEFE; plano: estratos por região e AAS de domicílios; coleta com aferição da pressão; estimação com erro-padrão e IC.
+Exemplos reais no Brasil: PNAD Contínua (trabalho e renda), PNS (saúde), Vigitel (fatores de risco por telefone), pesquisas eleitorais.
+::e
+etapas <- c("Objetivos", "Populações", "Cadastro", "Plano amostral",
+            "Coleta", "Crítica e pesos", "Estimação", "Divulgação")
+data.frame(etapa = 1:8, nome = etapas, estrategia = (1:8) %in% c(4, 7))
+::r
+  etapa            nome estrategia
+1     1       Objetivos      FALSE
+2     2      Populações      FALSE
+3     3        Cadastro      FALSE
+4     4  Plano amostral       TRUE
+5     5          Coleta      FALSE
+6     6 Crítica e pesos      FALSE
+7     7       Estimação       TRUE
+8     8      Divulgação      FALSE
+::i História: em 1936, a revista Literary Digest consultou cerca de 2 milhões de pessoas, sem método de seleção, e previu a derrota de Roosevelt. Pesquisas bem menores, com seleção adequada, acertaram. Tamanho não substitui método.
+::a Censo também tem erros: cobertura, não resposta e mensuração. Ele só não tem erro AMOSTRAL.
+::v C:População e amostra | C:População-alvo, cadastro e problemas de cobertura | C:Amostras probabilísticas e não probabilísticas
+@@ População-alvo, cadastro e problemas de cobertura
+::f Amostragem · Aula 1 · Lista 1
+::o População-alvo é sobre quem se quer concluir; cadastro é a lista (ou mapa) de onde se sorteia; população de pesquisa é a interseção, o que de fato pode ser sorteado. Problemas de cadastro (subcobertura, supercobertura, duplicidade, desatualização) afastam a pesquisa da população-alvo.
+::q Fazer uma pesquisa com os moradores do prédio usando a lista do porteiro: quem se mudou ontem não está na lista (subcobertura), quem saiu continua nela (supercobertura), um apartamento aparece duas vezes (duplicidade).
+::w cadastro
+::p População-alvo | definida por critérios de elegibilidade (ex.: 18 anos ou mais, residente).
+::p Cadastro | lista de onde se sorteia: CNEFE (endereços), CNES (estabelecimentos de saúde), Censo Escolar, CadÚnico...
+::p Unidade de amostragem × de análise | o que é sorteado × sobre o que se conclui. PNAD: sorteiam-se setores e domicílios; analisam-se pessoas.
+::p Subcobertura | unidades da população-alvo que não estão no cadastro (domicílios construídos depois da listagem).
+::p Supercobertura | unidades no cadastro que não pertencem à população-alvo (estabelecimentos fechados).
+::p Duplicidade e desatualização | a mesma unidade duas vezes; telefones e endereços antigos.
+::s
+População de pesquisa = População-alvo ∩ Cadastro
+Inelegíveis sorteados são descartados; bons cadastros trazem informação auxiliar (tamanho, localização).
+::x
+Lista 1: o extrato do CNEFE (Censo 2022) tem um registro por endereço de domicílio particular de Goiânia. Para uma pesquisa de 2027 sobre acesso à saúde: unidade sorteada = endereço; unidade de informação = morador.
+Ficam de fora os domicílios coletivos (asilos, presídios, alojamentos) e os construídos depois de 2022.
+::e
+cadastro <- c("A101", "A102", "A102", "A103", "A105")   # lista do porteiro
+moradores <- c("A101", "A102", "A103", "A104")           # quem mora hoje
+c(subcobertura = setdiff(moradores, cadastro),
+  supercobertura = setdiff(cadastro, moradores),
+  duplicado = cadastro[duplicated(cadastro)])
+::r
+  subcobertura supercobertura      duplicado 
+        "A104"         "A105"         "A102" 
+::i Um cadastro bom vale ouro: além da lista, ele traz variáveis auxiliares (região, tamanho) que servem para estratificar (Aula 4) e para sortear com probabilidade proporcional ao tamanho.
+::a Aumentar a amostra NÃO corrige problema de cadastro: quem não está na lista nunca será sorteado.
+::v duplicated() e anyDuplicated() | union(), intersect() e setdiff() | C:Erro total em pesquisas | C:Censo, amostra e pesquisa amostral
+@@ Amostras probabilísticas e não probabilísticas
+::f Amostragem · Aula 1
+::o Uma amostra é probabilística quando toda unidade da população tem probabilidade CONHECIDA e POSITIVA de ser selecionada, por um mecanismo aleatório controlado pelo pesquisador. Assim, cada unidade tem um peso e o erro amostral pode ser calculado. Amostras não probabilísticas (conveniência, voluntários, cotas...) não permitem isso.
+::q Sorteio de amigo secreto com papéis numa caixa é probabilístico: todos têm chance conhecida. Escolher "quem está mais perto da porta" é conveniência: rápido, mas os sorteados se parecem entre si e você não sabe medir o erro.
+::w probab
+::p Probabilística | πᵢ conhecida e > 0 para todos; inferência baseada no desenho (sem hipóteses sobre como os dados foram gerados).
+::p Planos probabilísticos | AAS, estratificada, sistemática, PPT (maiores têm mais chance), conglomerados e planos complexos.
+::p Não probabilísticas | conveniência, voluntários (web), julgamento (intencional), cotas, bola de neve/RDS, por critério (pacientes consecutivos).
+::p Usos legítimos das não probabilísticas | estudos exploratórios, pré-testes, populações raras ou sem cadastro.
+::s
+Probabilística: P(i ∈ s) = πᵢ > 0 e conhecida para todo i ∈ U  ⇒  peso dᵢ = 1/πᵢ e erro-padrão calculável
+Não probabilística: πᵢ desconhecida  ⇒  sem erro-padrão do plano; n grande não corrige viés de seleção
+::x
+Literary Digest (1936): ~2 milhões de respostas de leitores e listas de telefone e carros (voluntários e conveniência) → previsão errada.
+Pesquisa eleitoral com sorteio de setores e domicílios (probabilística) → erro conhecido (margem de erro).
+::e
+set.seed(2026)
+N <- 1000; idade <- round(runif(N, 18, 80))
+prob <- sample(idade, 50)                        # sorteio: todos com chance 50/1000
+conv <- sort(idade, decreasing = TRUE)[1:50]     # "os mais fáceis" (aqui, os mais velhos)
+round(c(populacao = mean(idade), probabilistica = mean(prob), conveniencia = mean(conv)), 1)
+::r
+     populacao probabilistica   conveniencia 
+          48.8           46.2           78.2 
+::i Mapa dos planos (curso): AAS (Aulas 2 e 3), estratificada (4), sistemática (5), PPT (6), conglomerados (7), complexos com pesos (8).
+::a Cotas parecem "representativas" (mesma proporção de sexo e idade da população), mas a escolha de QUEM preenche cada cota é do entrevistador: não é probabilística.
+::v sample() | C:Plano amostral, probabilidade de inclusão e peso | C:Censo, amostra e pesquisa amostral
+@@ Plano amostral, probabilidade de inclusão e peso
+::f Amostragem · Aula 1
+::o Plano amostral p(s) é uma distribuição de probabilidade sobre todas as amostras possíveis. Dele saem a probabilidade de inclusão de cada unidade, πᵢ = P(i ∈ s), e o peso dᵢ = 1/πᵢ: quantas unidades da população a unidade i representa. A aleatoriedade vem do SORTEIO, não dos valores y, que são fixos.
+::q Numa rifa com 100 números em que se sorteiam 2, cada número tem πᵢ = 2/100 de sair. Se o seu saiu, ele "representa" 50 números (peso 50): as respostas dele valem por 50 pessoas.
+::w ht
+::p U e N | a população {1, ..., N} e o seu tamanho.
+::p s e n | a amostra (um subconjunto de U) e o seu tamanho; S é o conjunto de todas as amostras possíveis.
+::p δᵢ | indicadora de inclusão: 1 se i está na amostra, 0 se não. É a única fonte de aleatoriedade.
+::p πᵢ e πᵢⱼ | probabilidades de inclusão de 1ª ordem (i entra) e de 2ª ordem (i e j entram juntos).
+::p dᵢ = 1/πᵢ | peso amostral (fator de expansão).
+::s
+p(s) ≥ 0,  Σ_{s∈S} p(s) = 1
+πᵢ = P(i ∈ s) = Σ_{s ∋ i} p(s) = E_p(δᵢ)        πᵢⱼ = P(i ∈ s, j ∈ s)
+dᵢ = 1/πᵢ ;   Σᵢ πᵢ = E_p(n) ;   V_p(δᵢ) = πᵢ(1 − πᵢ)
+::x
+População de 4 unidades, y = (0, 0, 2, 1), todas as 6 amostras de tamanho 2 com p(s) = 1/6.
+Cada unidade aparece em 3 das 6 amostras: πᵢ = 3/6 = 0,5 = n/N; peso dᵢ = 2 (cada sorteada representa duas). Fora da diagonal, πᵢⱼ = 1/6.
+::e
+N <- 4; amostras <- combn(N, 2)   # as 6 amostras possíveis
+p_s <- rep(1/6, 6)
+delta <- sapply(1:6, function(k) 1:N %in% amostras[, k])
+pi_ij <- delta %*% diag(p_s) %*% t(delta)   # diagonal: pi_i
+round(pi_ij, 3)
+1 / diag(pi_ij)                              # pesos d_i
+::r
+      [,1]  [,2]  [,3]  [,4]
+[1,] 0.500 0.167 0.167 0.167
+[2,] 0.167 0.500 0.167 0.167
+[3,] 0.167 0.167 0.500 0.167
+[4,] 0.167 0.167 0.167 0.500
+[1] 2 2 2 2
+::i πᵢ entra em TODOS os estimadores (pelo peso); πᵢⱼ só é usada para calcular a variância.
+::a Uma unidade com πᵢ = 0 nunca entra na amostra e nenhum peso a recupera: é por isso que a cobertura do cadastro é tão importante.
+::v combn() | C:Estimador de Horvitz-Thompson | C:Amostras probabilísticas e não probabilísticas | C:Amostragem aleatória simples (AAS)
+@@ Estimador de Horvitz-Thompson
+::f Amostragem · Aulas 1 e 2
+::o Estimador do total que soma cada valor da amostra multiplicado pelo seu peso: Ŷ_HT = Σ yᵢ/πᵢ = Σ dᵢyᵢ. Se todo πᵢ > 0, ele é NÃO VICIADO para qualquer plano amostral, porque só δᵢ é aleatório e E(δᵢ) = πᵢ.
+::q Uma pesquisa entrevistou 200 de 5.570 municípios: cada um "fala por" 27,85 municípios. Para estimar o total do país, some as respostas multiplicadas por 27,85 (o peso).
+::w ht
+::p yᵢ | valor da variável na unidade i (fixo).
+::p πᵢ | probabilidade de inclusão da unidade i.
+::p dᵢ = 1/πᵢ | peso: quantas unidades da população i representa.
+::p Não viciado | a média de Ŷ_HT sobre todas as amostras possíveis é exatamente o total Y.
+::s
+Ŷ_HT = Σ_{i∈s} yᵢ/πᵢ = Σ_{i∈s} dᵢ yᵢ = Σ_{i∈U} δᵢ dᵢ yᵢ
+E_p(Ŷ_HT) = Σ_{i∈U} E_p(δᵢ) yᵢ/πᵢ = Σ_{i∈U} πᵢ yᵢ/πᵢ = Y
+Na AAS (πᵢ = n/N):  Ŷ_HT = N ȳ
+::x
+População de 4 (y = 0, 0, 2, 1; Y = 3), n = 2: as estimativas Ŷ = 2 × (soma da amostra) nas 6 amostras são 0, 4, 2, 4, 2 e 6.
+Nenhuma amostra acerta Y = 3, mas a média das 6 estimativas é (0 + 4 + 2 + 4 + 2 + 6)/6 = 3: o estimador é não viciado.
+::e
+y <- c(0, 0, 2, 1); N <- 4; n <- 2
+amostras <- combn(N, n)
+Y_hat <- apply(amostras, 2, function(s) sum(y[s] / (n / N)))   # HT com pi = n/N
+Y_hat
+c(media_das_estimativas = mean(Y_hat), total_verdadeiro = sum(y))
+::r
+[1] 0 4 2 4 2 6
+media_das_estimativas      total_verdadeiro 
+                    3                     3 
+::i No pacote survey, o HT é o que svytotal() calcula a partir dos pesos do plano.
+::a "Não viciado" é uma propriedade do MÉTODO (média sobre todas as amostras), não da estimativa de uma amostra só, que pode ficar bem longe do total.
+::v svymean() e svytotal() | C:Plano amostral, probabilidade de inclusão e peso | C:Viés, variância, EQM e CV de um estimador
+@@ Viés, variância, EQM e CV de um estimador
+::f Amostragem · Aula 1 · Laboratório 1
+::o A qualidade de um estimador θ̂ é avaliada pela sua distribuição sobre todas as amostras possíveis: viés (centro errado), variância (espalhamento), erro quadrático médio EQM = variância + viés² e coeficiente de variação CV = desvio/θ. Quando a população é conhecida, a simulação de Monte Carlo mostra essa distribuição.
+::q Tiro ao alvo: cada tiro é a estimativa de uma amostra e o centro é o parâmetro. Queremos tiros centrados (sem viés) e agrupados (pouca variância). Um atirador levemente torto mas muito firme pode errar menos, em média, que um centrado e trêmulo.
+::w alvo
+::p Viés B(θ̂) | E(θ̂) − θ: o quanto o estimador erra "para um lado", em média.
+::p Variância V(θ̂) | o quanto as estimativas variam de amostra para amostra.
+::p EQM | E(θ̂ − θ)² = V(θ̂) + B(θ̂)²: junta os dois tipos de erro.
+::p CV | √V(θ̂)/θ: precisão relativa, a medida mais usada na divulgação.
+::p Monte Carlo | repetir R vezes: sortear uma amostra e calcular θ̂ᵣ; depois comparar θ̂₁, ..., θ̂_R com θ.
+::s
+B_p(θ̂) = E_p(θ̂) − θ        V_p(θ̂) = E_p[θ̂ − E_p(θ̂)]²
+EQM_p(θ̂) = E_p(θ̂ − θ)² = V_p(θ̂) + B_p(θ̂)²        CV_p(θ̂) = √V_p(θ̂) / θ
+Simulação: B̂ = (1/R) Σ (θ̂ᵣ − θ)        EQM^ = (1/R) Σ (θ̂ᵣ − θ)²
+::x
+Área média dos 5.570 municípios, AAS de n = 100, R = 2.000 repetições: viés relativo = 0,9% e CV = 0,381 (CV teórico 0,364).
+A distribuição das estimativas é assimétrica (a área tem cauda longa, municípios da Amazônia): com n = 100, a aproximação normal ainda é ruim.
+::e
+set.seed(2026)
+area <- rlnorm(5570, meanlog = 6.5, sdlog = 1.3)   # população simulada, cauda longa
+theta <- mean(area); N <- length(area); n <- 100
+est <- replicate(2000, mean(area[sample.int(N, n)]))
+aparada <- replicate(2000, mean(area[sample.int(N, n)], trim = 0.05))
+round(rbind(media = c(vies_rel = mean(est) / theta - 1, cv = sd(est) / theta, raiz_eqm = sqrt(mean((est - theta)^2))),
+            media_aparada = c(mean(aparada) / theta - 1, sd(aparada) / theta, sqrt(mean((aparada - theta)^2)))), 3)
+::r
+              vies_rel    cv raiz_eqm
+media            0.002 0.191  288.252
+media_aparada   -0.275 0.110  447.715
+::i Laboratório 1: compare a média com a média aparada a 5% (mean(x, trim = 0.05)). A aparada tem viés (corta a cauda), mas menos variância: qual tem menor EQM?
+::a Ser não viciado não basta: um estimador com pequeno viés e variância muito menor pode ter EQM menor.
+::v replicate() | mean(x, trim = ) | sample.int() | C:Estimador de Horvitz-Thompson | C:Coeficiente de variação (CV)
+@@ Erro total em pesquisas
+::f Amostragem · Aulas 1 e 3
+::o O erro de uma estimativa soma várias fontes: erro amostral (observar só uma amostra), cobertura (cadastro), não resposta, mensuração (questionário, entrevistador, respondente) e processamento (digitação, codificação, imputação). Só o erro amostral diminui com n; os outros continuam lá, por maior que seja a amostra.
+::q Uma balança de farmácia descalibrada: pesar 10 vezes ou 10 mil vezes dá sempre o mesmo erro de 2 kg. Mais medidas diminuem a oscilação (erro amostral), não o defeito da balança (viés).
+::w erros
+::p Amostral | diminui com n; é o único controlado pelo plano amostral.
+::p Cobertura | sub/supercobertura do cadastro: não diminui com n.
+::p Não resposta | selecionados que não respondem: o viés fica, mesmo repondo o tamanho da amostra.
+::p Mensuração | pergunta mal feita, entrevistador, memória do respondente.
+::p Processamento | digitação, codificação, imputação.
+::s
+Erro total = amostral + cobertura + não resposta + mensuração + processamento
+Viés de não resposta:  Ȳ_R − Ȳ = (1 − R)(Ȳ_R − Ȳ_NR)
+(R = fração que responderia; Ȳ_R e Ȳ_NR = médias de respondentes e não respondentes)
+::x
+Não resposta (Aula 3): R = 0,75, prevalência de 30% entre respondentes e 20% entre não respondentes → viés de 0,25 × 10 = 2,5 p.p., quase a margem de 3 p.p., e não diminui com n.
+Literary Digest (1936): amostra enorme com viés de seleção e de cobertura continuou errada (GROVES et al., 2009).
+::e
+R <- 0.75; prev_resp <- 0.30; prev_nao_resp <- 0.20
+prev_real <- R * prev_resp + (1 - R) * prev_nao_resp
+c(prevalencia_real = prev_real, estimada_so_respondentes = prev_resp,
+  vies_pp = 100 * (prev_resp - prev_real))
+::r
+        prevalencia_real estimada_so_respondentes                  vies_pp 
+                   0.275                    0.300                    2.500 
+::i O ciclo de vida da pesquisa (Groves): do lado da MEDIÇÃO, construto → pergunta → resposta → resposta editada; do lado da REPRESENTAÇÃO, população-alvo → cadastro → amostra → respondentes → pesos ajustados. Cada passagem pode afastar a estimativa do parâmetro.
+::a O ajuste "n ÷ taxa de resposta" repõe o TAMANHO da amostra, não a sua composição. Para reduzir o viés: revisitas, outros meios de contato, informação auxiliar e ajuste de pesos.
+::v C:Viés, variância, EQM e CV de um estimador | C:População-alvo, cadastro e problemas de cobertura | C:Efeito do plano amostral e ajustes do tamanho
+@@ Amostragem aleatória simples (AAS)
+::f Amostragem · Aula 2 · Laboratório 1
+::o Plano em que todas as amostras de tamanho n têm a mesma probabilidade, p(s) = 1/C(N, n) (sem reposição). Cada unidade tem πᵢ = n/N = f (fração amostral) e peso N/n. É o plano de referência: o efeito do plano compara todos os outros com ela. Com reposição (AASC), cada sorteio é independente e uma unidade pode sair mais de uma vez.
+::q Mega-Sena: bolas numa urna bem misturada, sem devolver a bola sorteada. Cada conjunto de 6 números tem a mesma chance, e cada número tem a mesma chance de sair.
+::w aas
+::p f = n/N | fração amostral = probabilidade de inclusão de cada unidade.
+::p AAS × AASC | sem reposição × com reposição. Repetir uma unidade não traz informação nova: prefere-se a AAS.
+::p Algoritmo 1 | sorteios sucessivos (sample.int(N, n)).
+::p Algoritmo 2 | ordenação aleatória de Hájek: aᵢ ~ U(0, 1), ordena e pega as n primeiras (order(runif(N))[1:n]).
+::p Algoritmo 3 | seleção-rejeição (Fan, Muller e Rezucha): percorre o cadastro uma vez; i entra com probabilidade (n − nᵢ₋₁)/(N − i + 1). Serve para listas enormes.
+::p Bernoulli | cada registro entra com probabilidade fixa π (hash, TABLESAMPLE): πᵢ = π, mas n é aleatório.
+::s
+AAS: p(s) = 1 / C(N, n);   πᵢ = n/N = f;   πᵢⱼ = n(n − 1) / [N(N − 1)];   dᵢ = N/n
+AASC: πᵢ = 1 − (1 − 1/N)ⁿ ≤ n/N
+Seleção-rejeição: P(i entra) = (n − nᵢ₋₁) / (N − (i − 1))
+::x
+Seleção-rejeição com N = 6 e n = 2 (aula): i = 1 (prob. 2/6 = 0,33, u = 0,47 → não); i = 2 (2/5 = 0,40, u = 0,21 → sim); i = 3 (1/4, u = 0,80 → não); i = 4 (1/3, u = 0,65 → não); i = 5 (1/2, u = 0,32 → sim); i = 6 (0/1 → não). Sempre termina com exatamente n unidades.
+AAS de n = 200 dos 5.570 municípios: πᵢ = 0,0359 e peso 27,85; os pesos somam N = 5.570.
+::e
+N <- 20; n <- 5
+set.seed(1)
+s1 <- sample.int(N, n)                 # 1. sorteios sucessivos
+s2 <- order(runif(N))[1:n]             # 2. ordenação aleatória
+s3 <- integer(0)                       # 3. seleção-rejeição
+for (i in seq_len(N)) if (runif(1) < (n - length(s3)) / (N - i + 1)) s3 <- c(s3, i)
+list(sucessivos = s1, ordenacao = s2, selecao_rejeicao = s3, pi = n / N, peso = N / n)
+::r
+$sucessivos
+[1]  4  7  1  2 13
+
+$ordenacao
+[1]  4 18  6  5 16
+
+$selecao_rejeicao
+[1]  1  8 12 18 20
+
+$pi
+[1] 0.25
+
+$peso
+[1] 4
+::i Fixe a semente (set.seed()), registre-a no relatório e guarde a lista sorteada com πᵢ e pesos. No dia a dia: dplyr::slice_sample(dados, n = 200).
+::a Erro comum: usar head() ou as primeiras linhas do arquivo como "amostra". A ordem do arquivo quase nunca é aleatória (por data, por UF, por tamanho).
+::v sample.int() | srswor() e srswr() (sampling) | slice(), slice_head() e slice_sample() | C:Estimação na AAS: média, total e fator de correção
+@@ Estimação na AAS: média, total e fator de correção
+::f Amostragem · Aula 2
+::o Na AAS, a média amostral ȳ estima a média populacional e N·ȳ estima o total, ambos sem viés. A variância de ȳ é (1/n − 1/N)S² = (1 − f)S²/n, em que (1 − f) é o fator de correção para população finita (fcpf). A precisão depende de n e de S², quase nada de N.
+::q Provar uma colher de sopa: a colher diz quase o mesmo numa panela pequena ou num caldeirão, desde que a sopa esteja bem mexida. Só quando a colher é uma parte grande da panela (f grande) é que o tamanho da panela ajuda.
+::w fcpf
+::p ȳ e Ŷ = Nȳ | estimadores da média e do total (Horvitz-Thompson com πᵢ = n/N).
+::p S² e s² | variância populacional (divisor N − 1) e amostral; s² estima S² sem viés na AAS.
+::p fcpf = 1 − f | fator de correção para população finita; ignore quando f < 5%.
+::p EP e CV | EP = √V̂(ȳ); CV = EP/ȳ.
+::p IC | ȳ ± z_(α/2)·EP (com n pequeno, use t com n − 1 gl).
+::s
+ȳ = (1/n) Σ_{i∈s} yᵢ ;   Ŷ = N ȳ
+V_p(ȳ) = (1/n − 1/N) S² = (1 − f) S²/n ;   V_p(Ŷ) = N² V_p(ȳ)
+V̂(ȳ) = (1/n − 1/N) s² ;   s² = Σ(yᵢ − ȳ)² / (n − 1)
+IC: ȳ ± z_(α/2) √V̂(ȳ)
+AAS × AASC: V_AAS / V_AASC = (N − n)/(N − 1) ≤ 1
+::x
+População (mil habitantes) de uma AAS de n = 10 dos N = 5.570 municípios: 11,8; 494,0; 3,2; 116,3; 18,5; 3,5; 10,8; 8,3; 15,6; 236,5.
+ȳ = 91,85 e s² = 25.562,5 → V̂(ȳ) = (1/10 − 1/5570) × 25.562,5 = 2.551,66 → EP = 50,51 e CV = 55,0%.
+IC 95%: 91,85 ± 1,96 × 50,51 = [−7,16; 190,86]. Total: Ŷ = 5570 × 91,85 = 511.604 mil (mesmo CV). Média populacional verdadeira: 36,10 mil.
+::e
+y <- c(11.8, 494.0, 3.2, 116.3, 18.5, 3.5, 10.8, 8.3, 15.6, 236.5)
+N <- 5570; n <- length(y)
+ybar <- mean(y); s2 <- var(y)
+V <- (1/n - 1/N) * s2; EP <- sqrt(V)
+round(c(media = ybar, s2 = s2, V = V, EP = EP, CV = EP / ybar,
+        li = ybar - 1.96 * EP, ls = ybar + 1.96 * EP, total = N * ybar), 2)
+::r
+    media        s2         V        EP        CV        li        ls     total 
+    91.85  25562.51   2551.66     50.51      0.55     -7.16    190.86 511604.50 
+::i Com n = 10 e uma variável tão assimétrica, o IC normal é pouco confiável (veja o limite inferior negativo!). A simulação da aula mostra cobertura de só 69% para a área com n = 30.
+::a Não confunda: s² (amostra), S² (população, divisor N − 1) e σ² (população, divisor N).
+::v svydesign() | svymean() e svytotal() | confint() e degf() | C:Amostragem aleatória simples (AAS) | C:Intervalo de confiança
+@@ Proporções, eventos raros e domínios
+::f Amostragem · Aula 2
+::o Para uma variável binária (0/1), a média é a proporção p e S² ≈ p(1 − p), máxima em p = 0,5 (o "pior caso"). Para p pequeno, a variância cai, mas o CV explode: estimar eventos raros exige amostras grandes e intervalos que respeitem [0, 1]. Domínios são subgrupos não usados no sorteio: estima-se com subset() no plano, nunca filtrando a base antes.
+::q Estimar "metade das pessoas gosta de pizza" é fácil com 1.000 entrevistas. Estimar "1 em mil tem uma doença rara" com as mesmas 1.000 entrevistas é quase impossível: você pode não encontrar nenhum caso!
+::w raro
+::p p̂ | proporção na amostra (média de uma variável 0/1).
+::p V̂(p̂) | (1/n − 1/N) · n/(n − 1) · p̂(1 − p̂): a variância estimada da proporção na AAS.
+::p CV de p̂ | √[(1 − p)/(n p)]: cresce muito quando p → 0.
+::p IC de Wald × logit × Clopper-Pearson | Wald (p̂ ± z·EP) pode sair de [0, 1]; logit e Clopper-Pearson ("beta", exato) respeitam [0, 1].
+::p Domínio | subgrupo (região, sexo) cujo tamanho na amostra é aleatório: subset(plano, Regiao == "Norte").
+::s
+V_p(p̂) = (1/n − 1/N) · N/(N − 1) · p(1 − p)
+V̂(p̂) = (1/n − 1/N) · n/(n − 1) · p̂(1 − p̂)
+CV(p̂) ≈ √[(1 − p) / (n p)]   (N grande)
+::x
+CV de p̂ com n = 1.000: p = 50% → 3,2%; p = 10% → 9,5%; p = 1% → 31,5%; p = 0,1% → 99,9%.
+Evento raro (> 300 mil hab., p = 1,5%, 1 caso na amostra): Wald [−0,0046; 0,0146] (negativo!), logit [0,0007; 0,0340], Clopper-Pearson [0,0001; 0,0270].
+Domínio Norte: filtrar a base antes tratou 22 municípios como uma AAS do Brasil e inflou o total (90 milhões contra 9,9 milhões do jeito certo; parâmetro: 17 milhões).
+::e
+n <- 1000; p <- c(0.5, 0.1, 0.01, 0.001)
+data.frame(p = p, EP_pp = round(100 * sqrt(p * (1 - p) / n), 2),
+           CV_pct = round(100 * sqrt((1 - p) / (n * p)), 1))
+::r
+      p EP_pp CV_pct
+1 0.500  1.58    3.2
+2 0.100  0.95    9.5
+3 0.010  0.31   31.5
+4 0.001  0.10   99.9
+::i Critério usual de qualidade pelo CV (varia entre institutos): até 15% confiável; de 15% a 30%, usar com cautela; acima de 30%, não divulgar.
+::a Nunca filtre a base para estimar um domínio: use subset() no objeto do plano (ou svyby() para vários domínios de uma vez).
+::v svyciprop() | svyby() | subset() no plano | C:Estimação na AAS: média, total e fator de correção | C:Coeficiente de variação (CV)
+@@ Tamanho da amostra
+::f Amostragem · Aula 3 · Laboratório 2
+::o Calcular o tamanho da amostra é inverter a fórmula do erro-padrão: fixar o erro aceitável (margem D, margem relativa r ou CV alvo) e achar n. Primeiro calcula-se n₀ (população infinita) e depois aplica-se a correção finita n = n₀/(1 + n₀/N). Para proporções sem informação, usa-se o pior caso p = 0,5.
+::q Quantas colheradas para saber se a sopa está salgada? Depende de quão "desigual" é a sopa (S²) e de quão certo você quer estar (D e confiança), não do tamanho da panela. Por isso uma pesquisa eleitoral nacional e uma de capital usam 1.000 a 3.000 entrevistas.
+::w tamanho
+::p D, r ou c | precisão desejada: margem absoluta, relativa (D = rȲ) ou CV alvo.
+::p z_(α/2) | 1,96 para 95% de confiança (1,645 para 90%; 2,576 para 99%).
+::p S² ou CV_y | variabilidade da variável: vem de pesquisas anteriores, censos, piloto ou regra prática S ≈ amplitude/4.
+::p n₀ e n | tamanho para população infinita e com correção finita.
+::p Retornos decrescentes | n cresce com 1/D²: dividir a margem por 2 multiplica n por 4.
+::s
+n₀ = z²_(α/2) S² / D²   →   n = n₀ / (1 + n₀/N)
+Margem relativa r:  n₀ = z²_(α/2) CV²_y / r²        CV alvo c:  n₀ = CV²_y / c²
+Proporção:  n₀ = z²_(α/2) p(1 − p) / D²   (pior caso p = 0,5: n₀ = z²/(4D²))
+Evento raro (margem relativa):  n₀ = z²_(α/2) (1 − p) / (r² p)
+::x
+Prevalência de hipertensão, N = 20.000 adultos, D = 3 p.p., 95%, p ≈ 0,25 (estudo anterior):
+n₀ = 1,96² × 0,25 × 0,75 / 0,03² = 800,3 → n = 800,3 / (1 + 800,3/20.000) = 769,5 → n = 770 (arredonde para CIMA). No pior caso seriam 1.014: a informação sobre p economiza 244 entrevistas.
+Área média dos municípios com margem relativa de 10%: CV_y = 3,67 → n = 2.686 (a área tem cauda longa).
+::e
+n_aas_prop <- function(D, p = 0.5, N = Inf, conf = 0.95) {
+  z <- qnorm(1 - (1 - conf) / 2)
+  n0 <- z^2 * p * (1 - p) / D^2
+  ceiling(n0 / (1 + n0 / N))
+}
+c(hipertensao = n_aas_prop(D = 0.03, p = 0.25, N = 20000),
+  pior_caso = n_aas_prop(D = 0.03, N = 20000),
+  infinita = n_aas_prop(D = 0.03))
+sapply(c(0.01, 0.02, 0.03, 0.05), function(D) n_aas_prop(D, N = 10000))
+::r
+hipertensao   pior_caso    infinita 
+        770        1014        1068 
+[1] 4899 1937  965  370
+::i Uma pesquisa tem vários parâmetros: calcule n para os mais importantes (ou mais difíceis) e use o maior que caiba no orçamento. Os outros ganham precisão "de carona".
+::a Erros comuns: usar "10% da população" como regra; arredondar para baixo; confundir margem absoluta (3 p.p.) com relativa (3% de p); usar margem absoluta para eventos raros.
+::v nCont() e nPropMoe() (PracTools) | power.t.test() e power.prop.test() | qnorm() | C:Margem de erro e tamanho da amostra | C:Efeito do plano amostral e ajustes do tamanho
+@@ Efeito do plano amostral e ajustes do tamanho
+::f Amostragem · Aula 3 · Laboratório 2
+::o O efeito do plano amostral (EPA, ou deff) compara a variância do plano real com a de uma AAS do mesmo tamanho. Conglomerados costumam ter EPA > 1 (vizinhos se parecem); estratificação, EPA < 1. O n calculado para AAS é multiplicado pelo EPA e dividido pelas taxas de resposta e de elegibilidade. Domínios com precisão própria precisam, cada um, do seu n.
+::q Entrevistar 20 casas vizinhas na mesma rua é barato, mas a 20ª casa diz quase o mesmo que a 1ª (mesma renda, mesmo tipo de moradia). 1.000 entrevistas assim podem "valer" só umas 550 entrevistas espalhadas.
+::w epa
+::p EPA | V_plano(θ̂)/V_AAS(θ̂) para o mesmo n.
+::p n efetivo | n/EPA: quanto o plano "vale" em AAS.
+::p Kish | EPA ≈ 1 + (m̄ − 1)ρ, com m̄ entrevistas por conglomerado e correlação intraclasse ρ.
+::p Ajuste por perdas | n_selecionar = n_plano / (taxa de resposta × taxa de elegibilidade).
+::p Orçamento | n = (C − c₀)/c; se a margem que cabe não serve, renegocie domínios, precisão ou plano.
+::p Dois grupos (poder) | n por grupo = (z_(α/2) + z_β)²·2σ²/δ² para médias (power.t.test()).
+::s
+EPA = V_plano(θ̂) / V_AAS(θ̂) ;   n_efetivo = n / EPA ;   EPA ≈ 1 + (m̄ − 1) ρ
+n_plano = n_AAS × EPA ;   n_selecionar = n_plano / (taxa de resposta × taxa de elegibilidade)
+Médias, dois grupos:  n = 2(z_(α/2) + z_β)² σ² / δ²
+::x
+1.000 entrevistas em 50 setores (m̄ = 20, ρ ≈ 0,04): EPA ≈ 1,8 → valem cerca de 550 de uma AAS.
+Inquérito de saúde (p ≈ 0,25, D = 3 p.p.): AAS 801 → plano com EPA 1,8: 1.442 → com 80% de resposta e 90% de elegibilidade: selecionar 2.003 endereços (cerca de 101 setores).
+Cinco regiões com D = 3 p.p. em cada uma: cerca de 5 × 1.068 = 5.340 entrevistas, contra 1.068 para o país.
+::e
+n_aas_prop <- function(D, p = 0.5, N = Inf, conf = 0.95) {
+  z <- qnorm(1 - (1 - conf) / 2); n0 <- z^2 * p * (1 - p) / D^2; ceiling(n0 / (1 + n0 / N))
+}
+n_ajustado <- function(n, epa = 1, resp = 1, eleg = 1) ceiling(n * epa / (resp * eleg))
+n_a <- n_aas_prop(D = 0.03, p = 0.25)
+c(AAS = n_a, plano = n_ajustado(n_a, epa = 1.8), selecionar = n_ajustado(n_a, epa = 1.8, resp = 0.8, eleg = 0.9))
+round(1 + (c(5, 10, 20, 40) - 1) * 0.05, 2)    # EPA de Kish com rho = 0,05
+::r
+       AAS      plano selecionar 
+       801       1442       2003 
+[1] 1.20 1.45 1.95 2.95
+::i No survey, o EPA de uma pesquisa anterior sai de svymean(..., deff = TRUE).
+::a Mesmo um ρ pequeno pesa quando m̄ é grande: com ρ = 0,05 e 40 entrevistas por setor, o EPA é 2,95.
+::v power.t.test() e power.prop.test() | svydesign() | C:Tamanho da amostra | C:Erro total em pesquisas | C:Amostragem estratificada
+@@ Amostragem estratificada
+::f Amostragem · Aula 4 · Laboratório 2
+::o A população é dividida em H grupos disjuntos (estratos) e sorteia-se uma AAS independente em cada um (AES). A média é estimada por ȳ_AES = Σ Wₕȳₕ, com Wₕ = Nₕ/N, e só a variação DENTRO dos estratos entra na variância. Estratos homogêneos com médias diferentes dão grande ganho de precisão (EPA < 1).
+::q Para estimar a altura média de uma escola, em vez de sortear 100 alunos ao acaso, sorteie alguns de CADA série. As séries diferem muito entre si (6º ano × 3º do médio), mas dentro de cada série as alturas são parecidas: a estimativa fica bem mais precisa.
+::w estrat
+::p Estrato h | grupo com Nₕ unidades; Wₕ = Nₕ/N é o seu peso.
+::p ȳₕ e sₕ² | média e variância na amostra do estrato h (tamanho nₕ ≥ 2).
+::p πᵢ e peso | πᵢ = nₕ/Nₕ e dᵢ = Nₕ/nₕ para i no estrato h.
+::p Objetivos | estatístico (precisão) e administrativo (organizar o campo, garantir amostra em cada domínio).
+::p Estrato × conglomerado | todo estrato está na amostra; um conglomerado pode ou não ser sorteado.
+::p Pós-estratificação | quando o estrato só é conhecido depois da coleta: ajusta os pesos para somar os Nₕ conhecidos (postStratify()).
+::s
+ȳ_AES = Σₕ Wₕ ȳₕ ;   Ŷ_AES = Σₕ Nₕ ȳₕ ;   Wₕ = Nₕ/N
+V_p(ȳ_AES) = Σₕ Wₕ² (1/nₕ − 1/Nₕ) Sₕ²        V̂(ȳ_AES) = Σₕ Wₕ² (1/nₕ − 1/Nₕ) sₕ²
+Proporção: p̂_AES = Σ Wₕ p̂ₕ ;  V̂ = Σ Wₕ² (1 − nₕ/Nₕ) p̂ₕ(1 − p̂ₕ)/(nₕ − 1)
+Ganho: S²_y ≈ Σ WₕSₕ² (dentro) + Σ Wₕ(Ȳₕ − Ȳ)² (entre)
+::x
+Exemplo hipotético (N = 1.000, n = 100, proporcional): estratos com Nₕ = 500, 300, 200; Ȳₕ = 10, 20, 40; Sₕ = 2, 4, 10.
+Ȳ = 0,5 × 10 + 0,3 × 20 + 0,2 × 40 = 19; V(ȳ_AES) = 0,241. Numa AAS de mesmo n: S²_y = 155,8 e V(ȳ) = 1,403 → EPA = 0,17.
+Municípios por região (n = 500, Neyman): área média estimada 1.542,1 km² (EP 90,5; CV 0,059). Sem pesos: 5.348 km² (os 262 do Norte inflam a média); parâmetro: 1.526,5.
+::e
+Nh <- c(500, 300, 200); Ybar_h <- c(10, 20, 40); Sh <- c(2, 4, 10)
+N <- sum(Nh); W <- Nh / N; n <- 100; nh <- n * W
+V_aes <- sum(W^2 * (1/nh - 1/Nh) * Sh^2)
+S2y <- (sum((Nh - 1) * Sh^2) + sum(Nh * (Ybar_h - sum(W * Ybar_h))^2)) / (N - 1)
+V_aas <- (1/n - 1/N) * S2y
+round(c(media = sum(W * Ybar_h), V_AES = V_aes, S2y = S2y, V_AAS = V_aas, EPA = V_aes / V_aas), 3)
+::r
+  media   V_AES     S2y   V_AAS     EPA 
+ 19.000   0.241 155.836   1.403   0.172 
+::i No survey: svydesign(ids = ~1, strata = ~Regiao, fpc = ~N_h, data = amostra). Os pesos (weights(plano)) valem Nₕ/nₕ.
+::a Erros comuns: cadastro fora de ordem em sampling::strata() (ordene antes); usar no fpc o N total em vez do Nₕ; estrato com nₕ = 1 (não dá para estimar a variância); calcular a média sem pesos quando a alocação não é proporcional.
+::v strata() e getdata() (sampling) | svydesign() | postStratify() | C:Alocação da amostra nos estratos | C:Efeito do plano amostral e ajustes do tamanho
+@@ Alocação da amostra nos estratos
+::f Amostragem · Aula 4 · Laboratório 2
+::o Como repartir n entre os estratos: igual (n/H, para domínios com a mesma precisão), proporcional (nWₕ, autoponderada), de Neyman (proporcional a NₕSₕ, mínima variância para n fixo) ou ótima com custos (proporcional a NₕSₕ/√cₕ). Em geral, V_Neyman ≤ V_prop ≤ V_AAS.
+::q Fiscalizar empresas: as grandes são poucas, mas faturam valores muito diferentes entre si; as pequenas são muitas e parecidas. Neyman manda pôr mais fiscais onde há mais variação (as grandes), não onde há mais empresas.
+::w alocacao
+::p Igual | nₕ = n/H: mesma precisão em cada domínio.
+::p Proporcional | nₕ = n Nₕ/N: todos os pesos iguais a N/n (autoponderada); usada sem informação sobre Sₕ.
+::p Neyman | nₕ = n NₕSₕ / Σ NₖSₖ: estratos grandes e heterogêneos recebem mais.
+::p Ótima com custos | nₕ ∝ NₕSₕ/√cₕ: também evita estratos caros (custo C = c₀ + Σ cₕnₕ).
+::p Cuidados | Sₕ é desconhecido (use pesquisa anterior ou variável auxiliar); se nₕ > Nₕ, recenseie o estrato e realoque; garanta nₕ ≥ 2.
+::s
+Igual: nₕ = n/H     Proporcional: nₕ = n Nₕ/N
+Neyman: nₕ = n NₕSₕ / Σₖ NₖSₖ ;   V_Neyman(ȳ_AES) = (Σ WₕSₕ)²/n − Σ WₕSₕ²/N
+Ótima: nₕ = n (NₕSₕ/√cₕ) / Σₖ (NₖSₖ/√cₖ)
+Tamanho para variância alvo V₀:  n = Σ Wₕ²Sₕ²/aₕ / (V₀ + Σ WₕSₕ²/N)
+::x
+1.000 empresas, n = 100: pequenas (Nₕ = 700, Sₕ = 5), médias (250, 20), grandes (50, 100). ΣNₕSₕ = 13.500.
+Proporcional: 70, 25, 5. Neyman: 26, 37, 37 → as grandes (5% das empresas) recebem 37% da amostra.
+Municípios por região, n = 500 (área): igual 100 cada; proporcional 40/161/150/107/42; Neyman 262/84/43/27/84. CV da área média: AAS 0,157; igual 0,090; proporcional 0,145; Neyman 0,062 (EPA 0,16).
+::e
+alocacao <- function(n, N_h, S_h = NULL, metodo = "proporcional") {
+  w <- switch(metodo, igual = rep(1, length(N_h)), proporcional = N_h, neyman = N_h * S_h)
+  n_h <- numeric(length(N_h)); livre <- rep(TRUE, length(N_h))
+  repeat {  # recenseia estratos que receberiam mais que N_h
+    n_h[livre] <- (n - sum(n_h[!livre])) * w[livre] / sum(w[livre])
+    cheio <- livre & n_h >= N_h
+    if (!any(cheio)) break
+    n_h[cheio] <- N_h[cheio]; livre <- livre & !cheio
+  }
+  round(n_h)
+}
+N_h <- c(Norte = 450, Nordeste = 1794, Sudeste = 1668, Sul = 1191, CentroOeste = 467)
+S_h <- c(17018, 1366, 751, 667, 5225)
+rbind(igual = alocacao(500, N_h, metodo = "igual"),
+      proporcional = alocacao(500, N_h),
+      neyman = alocacao(500, N_h, S_h, metodo = "neyman"))
+::r
+             [,1] [,2] [,3] [,4] [,5]
+igual         100  100  100  100  100
+proporcional   40  161  150  107   42
+neyman        262   84   43   27   84
+::i A alocação ótima para uma variável pode ser ruim para outra (Neyman da área deixa a estimativa da população com pouca precisão). Busque um compromisso, como a média das alocações ou nₕ ∝ Nₕ^q.
+::a Neyman, ótima para a média geral, pode deixar estratos com poucas unidades e CV alto (Sul: CV 0,24). Se cada região precisa de precisão própria, dimensione cada estrato como uma AAS e some.
+::v strAlloc() (PracTools) | strata() e getdata() (sampling) | C:Amostragem estratificada

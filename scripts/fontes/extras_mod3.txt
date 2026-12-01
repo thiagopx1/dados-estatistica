@@ -222,3 +222,221 @@
 ::pic 🚪↔️🚪 | compara par a par
 ::pic 📏 mais rigorosa | ajusta pelo número de pares
 ::pic ✅ natação > corrida > caminhada | conclusão do exemplo
+@@ Censo, amostra e pesquisa amostral
+::cot Você quer saber se a panela de feijão está no ponto. Não precisa comer tudo (censo): mexe bem e prova uma colher (amostra). Mexer bem é o sorteio; escolher a colher é o plano amostral; e, como você sabe como provou, consegue dizer o quanto confia no resultado. Uma pesquisa amostral é essa receita, em 8 etapas.
+::fx Estratégia amostral
+\tex \text{estratégia} = [[1|\text{plano amostral}]] + [[2|\text{estimador}]]
+.1 \text{plano amostral} | plano amostral | como sortear: AAS, estratificada, conglomerados... (etapa 4). | estratos por região + AAS de domicílios
+.2 \text{estimador} | estimador | como calcular a estimativa e o erro-padrão a partir da amostra (etapa 7). | prevalência com EP e IC
+::nota As outras etapas (cadastro, coleta, crítica) não fazem parte da estratégia, mas definem os erros não amostrais.
+::pic 🍲 | a população (a panela)
+::pic 🥄 | a amostra (uma colher)
+::pic 🔀 | mexer bem = sortear
+::pic 📏 ± | dizer o quanto confia
+@@ População-alvo, cadastro e problemas de cobertura
+::cot Uma escola quer ouvir todos os pais (população-alvo), mas só tem a lista de telefones da secretaria (cadastro). Pais que trocaram de número ficam de fora (subcobertura); números de ex-alunos ainda estão na lista (supercobertura); um pai aparece duas vezes porque tem dois filhos (duplicidade). Quem pode de fato ser sorteado é a população de pesquisa.
+::fx População de pesquisa
+\tex \text{pop. de pesquisa} = [[1|\text{pop.-alvo}]] \cap [[2|\text{cadastro}]]
+.1 \text{pop.-alvo} | população-alvo | sobre quem queremos concluir (critérios de elegibilidade). | adultos residentes em Goiânia
+.2 \text{cadastro} | cadastro | a lista de onde se sorteia. | endereços do CNEFE 2022
+::nota O que está só no alvo é subcobertura; o que está só no cadastro é supercobertura.
+::pic 🎯 | quem queremos ouvir
+::pic 📋 | quem está na lista
+::pic ∩ | quem dá para sortear
+::pic ❌📋 · 📋👻 | sub e supercobertura
+@@ Amostras probabilísticas e não probabilísticas
+::cot No amigo secreto, cada nome vai num papelzinho e todos têm a mesma chance: é probabilístico. Se em vez disso você escolhe "quem estiver mais perto", é conveniência: rápido, mas os escolhidos se parecem entre si e você não sabe medir o erro. Só com chances conhecidas dá para calcular pesos e margens de erro.
+::fx Condição para ser probabilística
+\tex [[1|\pi_i]] = P(i \in s) [[2|> 0]] \text{ e conhecida, para todo } i \in U
+.1 \pi_i | pi índice i | probabilidade de a unidade i ser sorteada. | 2/100 numa rifa de 100 com 2 sorteios
+.2 > 0 | maior que zero | ninguém pode ter chance nula: quem tem πᵢ = 0 nunca entra. | todos os números estão na urna
+::pic 🎲 | sorteio controlado
+::pic π conhecida | chance de cada um
+::pic ⚖️ peso = 1/π | cada um representa alguém
+::pic 📏 erro calculável | margem de erro
+@@ Plano amostral, probabilidade de inclusão e peso
+::cot Numa rifa de 100 números com 2 prêmios, cada número tem 2/100 de chance de sair. Se o seu saiu, ele "fala" por 50 números: esse é o peso. Na pesquisa, uma pessoa sorteada com chance 1/1000 representa 1000 pessoas da população.
+::fx Probabilidade de inclusão
+\tex [[1|\pi_i]] = \sum_{s \ni i} [[2|p(s)]]
+.1 \pi_i | pi índice i | chance de a unidade i estar na amostra. | 3/6 = 0,5
+.2 p(s) | pê de s | probabilidade de sortear a amostra s (soma-se sobre as amostras que contêm i). | 1/6 cada amostra
+::pic 🗂️ todas as amostras | lista de amostras possíveis
+::pic ✔️ as que têm i | marca as que contêm i
+::pic ➕ | soma as chances delas
+::pic π = 0,5 | chance de i entrar
+::fx Peso amostral
+\tex [[1|d_i]] = \frac{1}{[[2|\pi_i]]}
+.1 d_i | dê índice i | quantas unidades da população a unidade i representa. | 1/0,5 = 2
+.2 \pi_i | pi índice i | probabilidade de inclusão. | n/N = 200/5570
+::pic 🎟️ 1/1000 | chance de ser sorteado
+::pic 👤 = 👥×1000 | representa 1000 pessoas
+::pic Σ pesos = N | os pesos somam a população
+::pic ⚖️ | cada resposta pesa d
+@@ Estimador de Horvitz-Thompson
+::cot Uma pesquisa sorteia 1 de cada 50 lojas de um shopping e pergunta o faturamento. Para estimar o faturamento TOTAL, basta somar o que cada loja sorteada disse multiplicado por 50 (o peso). Se as lojas tiverem chances diferentes de sorteio, cada uma é multiplicada pelo inverso da SUA chance.
+::fx Estimador do total (Horvitz-Thompson)
+\tex \hat{Y}_{HT} = \sum_{i \in s} \frac{[[1|y_i]]}{[[2|\pi_i]]} = \sum_{i \in s} [[3|d_i]]\, y_i
+.1 y_i | ípsilon índice i | valor observado na unidade sorteada i. | faturamento da loja
+.2 \pi_i | pi índice i | probabilidade de inclusão da unidade i. | 1/50
+.3 d_i | dê índice i | peso: 1/πᵢ. | 50
+::nota Não viciado para qualquer plano: E(Ŷ_HT) = Y, desde que todo πᵢ > 0. Na AAS, Ŷ_HT = Nȳ.
+::pic 🏬 1 em 50 | sorteia lojas
+::pic 💰 × 50 | multiplica pelo peso
+::pic ➕ | soma tudo
+::pic 🎯 em média, acerta Y | não viciado
+@@ Viés, variância, EQM e CV de um estimador
+::cot Dois jogadores de dardos. O primeiro acerta sempre perto do centro, mas espalha muito (sem viés, variância alta). O segundo agrupa todos os dardos juntinhos, um pouco à esquerda do centro (viés pequeno, variância baixa). Quem erra menos, em média, pode ser o segundo: é isso que o EQM mede.
+::fx Erro quadrático médio
+\tex EQM(\hat\theta) = [[1|V(\hat\theta)]] + [[2|B(\hat\theta)^2]]
+.1 V(\hat\theta) | variância de teta chapéu | o quanto as estimativas espalham de amostra para amostra. | dardos espalhados
+.2 B(\hat\theta)^2 | viés de teta chapéu ao quadrado | o quanto o centro das estimativas está deslocado do alvo. | dardos à esquerda
+::pic 🎯 | o parâmetro é o centro
+::pic 🎯 espalhado | variância
+::pic 🎯 deslocado | viés
+::pic V + B² | erro total médio
+::fx Coeficiente de variação do estimador
+\tex CV(\hat\theta) = \frac{[[1|\sqrt{V(\hat\theta)}]]}{[[2|\theta]]}
+.1 \sqrt{V(\hat\theta)} | raiz da variância | o erro-padrão do estimador. | sd das 2.000 estimativas
+.2 \theta | teta | o parâmetro. | área média verdadeira
+::nota Na divulgação: até 15% confiável; 15% a 30%, com cautela; acima de 30%, não divulgar (o critério varia entre institutos).
+::pic 📏 EP | erro típico
+::pic ÷ θ | relativo ao tamanho
+::pic CV = 0,38 | 38% do valor
+::pic ✅ < 15% | confiável
+@@ Erro total em pesquisas
+::cot Uma balança de farmácia está descalibrada e marca 2 kg a mais. Pesar 10 vezes ou 10 mil vezes dá sempre os mesmos 2 kg de erro. Muitas pesagens só diminuem a oscilação (erro amostral), não o defeito (viés). Numa pesquisa, cadastro ruim, não resposta e pergunta mal feita são "balanças descalibradas".
+::fx Viés de não resposta
+\tex \bar{Y}_R - \bar{Y} = [[1|(1-R)]]\,[[2|(\bar{Y}_R - \bar{Y}_{NR})]]
+.1 (1-R) | um menos erre | fração que NÃO responde. | 1 − 0,75 = 0,25
+.2 (\bar{Y}_R - \bar{Y}_{NR}) | diferença entre respondentes e não respondentes | o quanto quem responde difere de quem não responde. | 30% − 20% = 10 p.p.
+::nota Viés = 0,25 × 10 = 2,5 p.p. E ele não diminui com n.
+::pic ⚖️+2 | balança descalibrada
+::pic 🔁 ×1000 | pesar mais vezes...
+::pic +2 de novo | ... não tira o defeito
+::pic n ↑ ≠ viés ↓ | n só corta o erro amostral
+@@ Amostragem aleatória simples (AAS)
+::cot No bingo, as bolas giram no globo e saem uma a uma, sem voltar. Toda bola tem a mesma chance, e todo conjunto de bolas também. Isso é a AAS sem reposição. Se a bola voltasse para o globo depois de cantada (com reposição), poderia sair duas vezes, o que não traz informação nova.
+::fx Probabilidade de inclusão na AAS
+\tex \pi_i = \frac{[[1|n]]}{[[2|N]]} = [[3|f]]
+.1 n | ene | tamanho da amostra. | 200 municípios
+.2 N | ene maiúsculo | tamanho da população. | 5.570
+.3 f | efe | fração amostral. | 0,0359 (peso 27,85)
+::pic 🎱 | bolas no globo
+::pic 🔄 sem devolver | AAS sem reposição
+::pic n/N | todas com a mesma chance
+::pic 👤 = 27,85 | peso de cada sorteado
+::fx Seleção-rejeição (um passo)
+\tex P(i \text{ entra}) = \frac{[[1|n - n_{i-1}]]}{[[2|N - (i-1)]]}
+.1 n - n_{i-1} | vagas restantes | quantas unidades ainda faltam sortear. | 2 − 0 = 2
+.2 N - (i-1) | unidades restantes | quantas unidades do cadastro ainda não foram olhadas. | 6 − 0 = 6
+::nota Quando vagas = unidades restantes, a probabilidade vira 1; quando as vagas acabam, vira 0: termina sempre com n.
+::pic 📜➡️ | percorre a lista uma vez
+::pic 🪙 vagas ÷ restantes | decide cada unidade
+::pic ✅ / ❌ | entra ou não
+::pic = n | termina com n exato
+@@ Estimação na AAS: média, total e fator de correção
+::cot Para saber se uma sopa está salgada, uma colher basta, seja numa panela ou num caldeirão, desde que esteja bem mexida. O tamanho da panela (N) quase não importa; o que importa é o tamanho da colher (n) e o quanto a sopa é desigual (S²). Só quando a colher é uma parte grande da panela é que o fator de correção ajuda.
+::fx Variância da média na AAS
+\tex V(\bar{y}) = \left([[1|\frac{1}{n}]] - [[2|\frac{1}{N}]]\right)[[3|S^2]] = [[4|(1-f)]]\frac{S^2}{n}
+.1 \frac{1}{n} | um sobre ene | quanto maior a amostra, menor a variância. | 1/10
+.2 \frac{1}{N} | um sobre ene maiúsculo | desconto por a população ser finita (quase zero se N é grande). | 1/5570
+.3 S^2 | esse maiúsculo ao quadrado | variabilidade da variável na população (estimada por s²). | 25.562,5
+.4 (1-f) | um menos efe | fator de correção para população finita (fcpf). | 1 − 10/5570 ≈ 1
+::pic 🥄 n | tamanho da colher
+::pic 🍲 S² | sopa desigual?
+::pic 🍲 vs 🛢️ | panela ou caldeirão: tanto faz
+::pic EP = √V | erro-padrão
+::fx Intervalo de confiança
+\tex [[1|\bar{y}]] \pm [[2|z_{\alpha/2}]]\,[[3|\sqrt{\hat{V}(\bar{y})}]]
+.1 \bar{y} | ípsilon barra | média da amostra. | 91,85
+.2 z_{\alpha/2} | zê alfa sobre dois | 1,96 para 95% (t com n − 1 gl se n é pequeno). | 1,96
+.3 \sqrt{\hat{V}(\bar{y})} | raiz da variância estimada | erro-padrão estimado. | 50,51
+::pic 📍 ȳ | estimativa pontual
+::pic ↔️ ± 1,96 EP | margem
+::pic [−7; 191] | o intervalo
+::pic ⚠️ n pequeno e torto | cuidado
+@@ Proporções, eventos raros e domínios
+::cot Descobrir que metade das pessoas gosta de pizza é fácil com 1.000 entrevistas. Descobrir que 1 em cada mil tem uma doença rara, com as mesmas 1.000 entrevistas, é quase impossível: você pode encontrar 0, 1 ou 3 casos, e a estimativa pula de 0% para 0,3%. O erro relativo (CV) explode quando p é pequeno.
+::fx CV da proporção
+\tex CV(\hat{p}) \approx \sqrt{\frac{[[1|1-p]]}{[[2|n]]\,[[3|p]]}}
+.1 1-p | um menos pê | proporção dos que NÃO têm a característica. | 0,999
+.2 n | ene | tamanho da amostra. | 1.000
+.3 p | pê | proporção na população. | 0,001
+::nota Com n = 1.000: p = 50% → CV 3,2%; p = 1% → 31,5%; p = 0,1% → 99,9%.
+::pic 🍕 50% | fácil de estimar
+::pic 🦓 0,1% | raro: difícil
+::pic CV ↑↑ | erro relativo explode
+::pic n ↑↑ | precisa de muito mais amostra
+@@ Tamanho da amostra
+::cot Quantas colheradas para ter certeza de que o arroz está bom de sal? Se o sal está bem misturado (S² pequeno), poucas; se está empelotado, muitas. E se você quer muita certeza (margem pequena), precisa de mais colheradas. O tamanho da panela quase não importa: é por isso que 1.000 entrevistas servem para uma cidade ou para o país.
+::fx Tamanho para população infinita
+\tex n_0 = \frac{[[1|z^2_{\alpha/2}]]\,[[2|S^2]]}{[[3|D^2]]}
+.1 z^2_{\alpha/2} | zê alfa sobre dois ao quadrado | confiança desejada (1,96² para 95%). | 3,84
+.2 S^2 | esse ao quadrado | variabilidade (para proporção: p(1 − p)). | 0,25 × 0,75
+.3 D^2 | dê ao quadrado | margem de erro desejada, ao quadrado: margem pela metade, n vezes 4. | 0,03²
+::pic 🎯 D | margem desejada
+::pic 🌪️ S² | variabilidade
+::pic 🔒 z | confiança
+::pic n₀ = 800 | tamanho base
+::fx Correção para população finita
+\tex n = \frac{[[1|n_0]]}{1 + [[1|n_0]]/[[2|N]]}
+.1 n_0 | ene zero | tamanho para população infinita. | 800,3
+.2 N | ene maiúsculo | tamanho da população. | 20.000
+::nota Arredonde sempre para CIMA: 769,5 → 770. A partir de N ≈ 20·n₀, a correção muda n em menos de 5%.
+::pic n₀ = 800 | tamanho base
+::pic ÷ (1 + n₀/N) | desconto da população finita
+::pic n = 770 | tamanho final
+::pic ⬆️ arredonda | sempre para cima
+@@ Efeito do plano amostral e ajustes do tamanho
+::cot Entrevistar 20 casas vizinhas é barato, mas a 20ª casa diz quase o mesmo que a primeira (mesmo bairro, renda parecida). As entrevistas "valem menos". O EPA mede isso: com EPA = 2, você precisa do dobro de entrevistas para ter a precisão de uma amostra espalhada. E ainda é preciso sortear a mais para compensar quem não atende.
+::fx Efeito do plano amostral (Kish)
+\tex EPA \approx 1 + ([[1|\bar{m}]] - 1)\,[[2|\rho]]
+.1 \bar{m} | eme barra | número médio de entrevistas por conglomerado (setor). | 20 domicílios
+.2 \rho | rô | correlação intraclasse: o quanto vizinhos se parecem. | 0,04
+::nota EPA = 1 + 19 × 0,04 ≈ 1,8: 1.000 entrevistas valem cerca de 550 de uma AAS.
+::pic 🏘️ vizinhos parecidos | conglomerado
+::pic ρ | o quanto se parecem
+::pic EPA 1,8 | perda de eficiência
+::pic n_ef = n ÷ EPA | o quanto "vale"
+::fx Quantos selecionar
+\tex n_{sel} = \frac{n_{AAS} \times [[1|EPA]]}{[[2|\text{resp}]] \times [[3|\text{eleg}]]}
+.1 EPA | efeito do plano | multiplica pelo efeito do plano. | 1,8
+.2 \text{resp} | taxa de resposta | divide pela fração que responde. | 0,8
+.3 \text{eleg} | taxa de elegibilidade | divide pela fração do cadastro que é elegível. | 0,9
+::nota 801 × 1,8 / (0,8 × 0,9) = 2.003 endereços. Isso repõe o tamanho, mas não corrige o viés de não resposta.
+::pic 801 | AAS
+::pic × 1,8 | efeito do plano
+::pic ÷ 0,8 ÷ 0,9 | perdas
+::pic 2.003 endereços | a sortear
+@@ Amostragem estratificada
+::cot Para estimar a altura média de uma escola, sorteie alguns alunos de CADA série. Entre as séries a altura muda muito (6º ano × 3º do médio), mas dentro de cada série é parecida. Calculando a média de cada série e combinando pelos pesos (quantos alunos tem cada série), a estimativa fica muito mais precisa que um sorteio geral.
+::fx Média na amostragem estratificada
+\tex \bar{y}_{AES} = \sum_{h=1}^{H} [[1|W_h]]\,[[2|\bar{y}_h]]
+.1 W_h | dáblio índice h | peso do estrato: Nₕ/N (fração da população no estrato). | 0,5; 0,3; 0,2
+.2 \bar{y}_h | ípsilon barra índice h | média da amostra do estrato h. | 10, 20, 40
+::nota No exemplo: 0,5 × 10 + 0,3 × 20 + 0,2 × 40 = 19.
+::pic 🏫 | a escola
+::pic 6º 7º 8º 9º | divide em séries (estratos)
+::pic x̄ de cada | média de cada série
+::pic Σ W × x̄ | combina pelos pesos
+::fx Variância na AES
+\tex V(\bar{y}_{AES}) = \sum_h [[1|W_h^2]]\left(\frac{1}{n_h} - \frac{1}{N_h}\right)[[2|S_h^2]]
+.1 W_h^2 | dáblio índice h ao quadrado | peso do estrato ao quadrado. | 0,25
+.2 S_h^2 | esse índice h ao quadrado | variância DENTRO do estrato h: só ela entra! | 4, 16, 100
+::nota Como só a variação dentro dos estratos conta, estratos homogêneos com médias diferentes dão EPA pequeno (0,17 no exemplo).
+::pic ↕️ dentro | só a variação de dentro conta
+::pic ↔️ entre | a diferença entre séries some
+::pic EPA 0,17 | 6 vezes mais preciso
+::pic ✅ | estratos homogêneos
+@@ Alocação da amostra nos estratos
+::cot Uma prefeitura vai fiscalizar 100 empresas: 700 pequenas (todas parecidas), 250 médias e 50 grandes (umas faturam pouco, outras bilhões). Dividir os fiscais pela quantidade de empresas (proporcional) põe 70 nas pequenas, que pouco informam. A alocação de Neyman manda os fiscais para onde há mais VARIAÇÃO: 37 vão para as poucas empresas grandes.
+::fx Alocação de Neyman
+\tex n_h = n\,\frac{[[1|N_h]]\,[[2|S_h]]}{[[3|\sum_k N_k S_k]]}
+.1 N_h | ene índice h | tamanho do estrato h. | 50 grandes
+.2 S_h | esse índice h | desvio padrão no estrato h. | 100
+.3 \sum_k N_k S_k | soma de N vezes S | total, para que os nₕ somem n. | 13.500
+::nota Grandes: 100 × 50 × 100 / 13.500 = 37. Na proporcional seriam só 5.
+::pic 🏪×700 parecidas | pequenas
+::pic 🏢×50 muito diferentes | grandes
+::pic N × S | tamanho vezes variação
+::pic 37 fiscais 🏢 | onde há mais variação

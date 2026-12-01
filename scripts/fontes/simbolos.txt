@@ -485,3 +485,77 @@
 ::pic 🛒A + 🛒B | junta as amostras
 ::pic ✅ ÷ 👥 | sucessos ÷ total
 ::pic p̄ | proporção comum
+
+@G Amostragem | Notação de populações finitas: unidades, amostras, probabilidades de inclusão, pesos e estratos. (Tópicos de Amostragem)
+@@ U, \ s \text{ e } S | U, s e S (população, amostra e todas as amostras) | u, esse e esse maiúsculo
+::s U = {1, ..., N} é a população (o conjunto das unidades); s ⊂ U é a amostra sorteada, de tamanho n; S é o conjunto de todas as amostras possíveis.
+::x População de 4 municípios: U = {1, 2, 3, 4}; uma amostra s = {1, 3}; S tem as 6 amostras de tamanho 2.
+::r combn(4, 2)  (todas as amostras)
+::c Plano amostral, probabilidade de inclusão e peso
+::pic 🏘️ U | todos
+::pic 🏠🏠 s | os sorteados
+::pic 🗂️ S | todas as amostras possíveis
+@@ \pi_i | pi índice i (probabilidade de inclusão) | pi i
+::s Probabilidade de a unidade i estar na amostra. Não confunda com o número π = 3,14: aqui π é só o nome da probabilidade. πᵢⱼ é a chance de i e j entrarem juntas.
+::x AAS de 200 dos 5.570 municípios: πᵢ = 200/5570 = 0,0359.
+::r n / N  ·  getdata(pop, s)$Prob
+::c Plano amostral, probabilidade de inclusão e peso | Estimador de Horvitz-Thompson
+::pic 🎟️ | chance de ser sorteado
+::pic 2/100 | numa rifa
+::pic ≠ 3,14 | não é o pi do círculo
+@@ d_i | d índice i (peso amostral) | dê i
+::s Peso da unidade i: dᵢ = 1/πᵢ, quantas unidades da população ela representa. Os pesos somam N.
+::x πᵢ = 0,0359 → dᵢ = 27,85: cada município sorteado representa quase 28.
+::r N / n  ·  weights(plano)
+::c Plano amostral, probabilidade de inclusão e peso | Estimador de Horvitz-Thompson
+::pic 👤 | um sorteado
+::pic = 👥👥👥 | vale por vários
+::pic Σ d = N | os pesos somam a população
+@@ \delta_i | delta índice i (indicadora de inclusão) | delta i
+::s Vale 1 se a unidade i está na amostra e 0 se não está. É a única coisa aleatória na inferência baseada no desenho: E(δᵢ) = πᵢ.
+::x srswor(3, 8) devolve justamente o vetor dos δᵢ: 1 0 0 0 1 1 0 0...
+::r srswor(n, N)  (vetor 0/1)
+::c Plano amostral, probabilidade de inclusão e peso
+::pic 1 ✅ | entrou
+::pic 0 ❌ | não entrou
+::pic 🎲 | o sorteio decide
+@@ f = n/N | f (fração amostral) | efe
+::s Fração da população que foi sorteada. Aparece no fator de correção para população finita (1 − f).
+::x n = 1.000 em N = 10.000: f = 10% e 1 − f = 0,9.
+::r n / N
+::c Estimação na AAS: média, total e fator de correção | Amostragem aleatória simples (AAS)
+::pic 🥄 ÷ 🍲 | colher ÷ panela
+::pic f < 5% | ignore a correção
+::pic 1 − f | desconto da população finita
+@@ \hat{Y} \text{ e } \hat\theta | Y chapéu e teta chapéu (estimadores) | ípsilon chapéu, teta chapéu
+::s O chapéu indica uma ESTIMATIVA (ou estimador) de um parâmetro: Ŷ estima o total Y, θ̂ estima um parâmetro θ qualquer. Ȳ (barra, maiúsculo) é a média da população; ȳ (minúsculo), da amostra.
+::x Ŷ = N·ȳ = 5.570 × 91,85 = 511.604 mil habitantes.
+::r N * mean(y)  ·  svytotal(~y, plano)
+::c Estimador de Horvitz-Thompson | Viés, variância, EQM e CV de um estimador
+::pic 🎩 | chapéu = estimado
+::pic Y real ❓ | desconhecido
+::pic Ŷ ≈ Y | o palpite
+@@ S^2,\ s^2 \text{ e } \sigma^2 | S², s² e σ² (três variâncias) | esse maiúsculo, esse minúsculo e sigma ao quadrado
+::s Em amostragem: S² é a variância da população com divisor N − 1; σ² é a da população com divisor N; s² é a da amostra (divisor n − 1), que estima S² sem viés na AAS.
+::x σ² = (N − 1)/N · S². Na AAS × AASC: V_AAS/V_AASC = (N − n)/(N − 1).
+::r var(y)  (divisor n − 1)
+::c Estimação na AAS: média, total e fator de correção
+::pic S² 🏘️ | população (N − 1)
+::pic σ² 🏘️ | população (N)
+::pic s² 🏠 | amostra (n − 1)
+@@ W_h,\ N_h \text{ e } n_h | W h, N h e n h (estratos) | dáblio agá, ene agá e ene agá minúsculo
+::s Na amostragem estratificada, o índice h indica o estrato: Nₕ é o tamanho do estrato na população, nₕ o tamanho da amostra nele e Wₕ = Nₕ/N o peso do estrato.
+::x Norte: Nₕ = 450, Wₕ = 0,081; com Neyman e n = 500, nₕ = 262 (peso Nₕ/nₕ = 1,7).
+::r table(estrato)  ·  N_h / sum(N_h)
+::c Amostragem estratificada | Alocação da amostra nos estratos
+::pic 🗂️ h | qual estrato
+::pic N grande · n pequeno | população × amostra
+::pic W = N_h/N | fatia da população
+@@ \text{EPA} | EPA (efeito do plano amostral) | é pê á
+::s Razão entre a variância do plano usado e a de uma AAS de mesmo tamanho (em inglês, deff). EPA = 2 significa que é preciso o dobro de entrevistas para a mesma precisão de uma AAS.
+::x Setores com 20 domicílios e ρ = 0,04: EPA ≈ 1,8. AES com Neyman (áreas): EPA = 0,16.
+::r svymean(~y, plano, deff = TRUE)
+::c Efeito do plano amostral e ajustes do tamanho | Amostragem estratificada
+::pic 🏘️ ≈ | vizinhos parecidos
+::pic EPA > 1 | precisa de mais
+::pic EPA < 1 | estratificar ajuda

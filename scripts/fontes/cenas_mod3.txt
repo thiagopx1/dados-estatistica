@@ -437,3 +437,319 @@ k3 50 58
 p1 50 70
 p2 50 79
 p3 50 88
+
+@@ Censo, amostra e pesquisa amostral
+::cena A panela de feijão
++ pan 🍲 14
++ col 🥄 8
++ mx "🔀 mexer bem = sortear" 2.8 #4aa3ff
++ cs "comer tudo = CENSO: caro e demorado" 2.8 #ff9f43
++ am "provar uma colher = AMOSTRA" 2.8 #7ee07e
++ mg "e ainda dá para dizer o quanto confiar (margem de erro) 📏" 2.6 #ffd166
+> Queremos saber se o feijão está no ponto.
+pan 50 30 a=pulse
+> Comer a panela toda seria um censo: dá certo, mas é caro e demorado.
+cs 50 56
+> Mexemos bem (o sorteio)...
+pan a=spin
+mx 50 66
+> ... e provamos uma colher: é a amostra.
+pan a=-
+col 70 30 a=bounce
+am 50 76
+> Como sabemos como a colher foi tirada, sabemos o quanto confiar no resultado.
+mg 50 88 a=pop
+
+@@ População-alvo, cadastro e problemas de cobertura
+::cena A lista de telefones da escola
++ alvo box #7ee07e 44 50
++ lista box #4aa3ff 44 50
++ ta "pais (população-alvo)" 2.6 #7ee07e
++ tl "lista da secretaria (cadastro)" 2.6 #4aa3ff
++ p1..4 👨 5
++ nv 👩 5 "trocou de número"
++ ex 👻 5 "ex-aluno"
++ du 👨 5 "duas vezes"
++ meio "no meio: quem dá para sortear" 2.6 #ffd166
+> Queremos ouvir todos os pais (população-alvo).
+alvo 34 50
+ta 30 20
+> A secretaria só tem uma lista de telefones (o cadastro).
+lista 62 50
+tl 70 20
+> A maioria está nas duas: é a população de pesquisa.
+p1..4 grid 44 40 7 16 2
+meio 50 88
+> Uma mãe trocou de número e ficou fora da lista: SUBCOBERTURA.
+nv 18 50 a=shake
+> Um ex-aluno continua na lista: SUPERCOBERTURA. E um pai aparece duas vezes: DUPLICIDADE.
+ex 80 42 a=shake
+du 80 62 a=shake
+
+@@ Amostras probabilísticas e não probabilísticas
+::cena Amigo secreto × quem está perto da porta
++ cx 📦 10 "caixa com os nomes"
++ g1..8 🧑 4.5
++ pr "sorteio: todos com a mesma chance ✅" 2.8 #7ee07e
++ pt 🚪 8
++ cv "conveniência: só os perto da porta ⚠️" 2.8 #ff9f43
++ er "sem chance conhecida, não dá para medir o erro" 2.6 #ff7b7b
+> Oito amigos na festa.
+g1..8 row 15 40 10
+> Amigo secreto: cada nome num papel, sorteio na caixa. Todos têm a mesma chance.
+cx 50 14 a=bounce
+g2 a=pop c=#7ee07e
+g6 a=pop
+pr 50 56
+> Já "escolher quem está mais perto da porta" é conveniência.
+pt 92 40
+g7 a=pulse
+g8 a=pulse
+cv 50 70
+> Os escolhidos se parecem entre si (todos chegaram por último!) e o erro não pode ser medido.
+er 50 84 a=pop
+
+@@ Plano amostral, probabilidade de inclusão e peso
+::cena A rifa de 100 números
++ r1..10 🎟️ 4
++ pi "2 prêmios em 100 números: π = 2/100" 2.8 #4aa3ff
++ w "o número sorteado representa 50 números: peso = 1/π = 50" 2.6 #ffd166
++ sm "50 + 50 = 100: os pesos somam a população ✅" 2.6 #7ee07e
+> Uma rifa tem 100 números (aqui, 10 desenhados para representar).
+r1..10 row 10 30 9
+> São sorteados 2 números: cada um tem chance π = 2/100 de sair.
+pi 50 50
+> O número 3 e o número 8 saíram.
+r3 a=pop s=1.5
+r8 a=pop s=1.5
+> Cada sorteado "fala" por 50 números: esse é o peso d = 1/π.
+w 50 66
+> Somando os pesos dos sorteados, voltamos ao tamanho da população.
+sm 50 82 a=pop
+
+@@ Estimador de Horvitz-Thompson
+::cena O faturamento do shopping
++ l1..10 🏬 5
++ q1 "R$ 30 mil" 2.6 #ffd166
++ q2 "R$ 50 mil" 2.6 #ffd166
++ pe "cada sorteada vale por 5 lojas (π = 1/5)" 2.8 #4aa3ff
++ ht "total ≈ 5 × 30 + 5 × 50 = R$ 400 mil" 3 #7ee07e
++ md "nem sempre acerta, mas na média acerta o total (não viciado) 🎯" 2.4 #9aa1b4
+> Um shopping tem 10 lojas. Sorteamos 2 (chance 1/5 cada) e perguntamos o faturamento.
+l1..10 row 10 30 9
+l2 a=pop s=1.4
+l7 a=pop s=1.4
+q1 19 44
+q2 64 44
+> Cada loja sorteada representa 5 lojas: peso = 1/π = 5.
+pe 50 58
+> Somando faturamento × peso, estimamos o total do shopping.
+ht 50 72 a=pop
+> Em uma amostra pode errar, mas na média de todas as amostras possíveis acerta.
+md 50 86
+
+@@ Viés, variância, EQM e CV de um estimador
+::cena Dois jogadores de dardos
++ a1 🎯 18
++ a2 🎯 18
++ ja "A: centrado, mas espalha" 2.6 #4aa3ff
++ jb "B: agrupado, um pouco torto" 2.6 #ff9f43
++ d1..5 🔵 2.2
++ e1..5 🟠 2.2
++ eq "EQM = variância + viés²: B pode errar menos!" 2.8 #ffd166
+> Cada dardo é a estimativa de uma amostra; o centro do alvo é o parâmetro.
+a1 28 44
+a2 72 44
+ja 28 14
+jb 72 14
+> O jogador A acerta em volta do centro, mas os dardos espalham (variância alta, sem viés).
+d1 20 34
+d2 36 36
+d3 22 56
+d4 35 55
+d5 28 30
+> O jogador B agrupa tudo, só que um pouco à esquerda do centro (viés pequeno, variância baixa).
+e1 67 44
+e2 68 47
+e3 66 41
+e4 69 42
+e5 67 46
+> O EQM junta os dois erros. Aqui, o jogador B erra menos em média.
+eq 50 84 a=pop
+
+@@ Erro total em pesquisas
+::cena A balança descalibrada
++ b ⚖️ 14
++ v "marca +2 kg em toda pesagem" 2.8 #ff7b7b
++ r1..6 "72" 3 #ffd166
++ ok "pesar mais vezes diminui a oscilação (erro amostral)..." 2.6 #4aa3ff
++ nao "... mas não tira os 2 kg do defeito (viés) ❌" 2.6 #ff7b7b
++ fn "cobertura, não resposta e mensuração são 'balanças descalibradas'" 2.4 #9aa1b4
+> Uma pessoa de 70 kg sobe numa balança descalibrada.
+b 50 28 a=pulse
+v 50 46
+> Pesamos várias vezes: sempre perto de 72 kg.
+r1..6 row 25 60 10
+> Pesar mil vezes deixa a média mais estável...
+ok 50 72
+> ... mas o erro de 2 kg continua lá.
+nao 50 82 a=pop
+> Numa pesquisa, aumentar n só reduz o erro amostral.
+fn 50 92
+
+@@ Amostragem aleatória simples (AAS)
+::cena O globo do bingo
++ gl 🎱 12
++ b1..12 "●" 4 #9aa1b4
++ s1 "7" 3.4 #7ee07e
++ s2 "23" 3.4 #7ee07e
++ s3 "41" 3.4 #7ee07e
++ tx "sem devolver: cada bola tem a mesma chance n/N" 2.8 #4aa3ff
++ cr "com reposição a bola poderia sair duas vezes (sem informação nova)" 2.4 #9aa1b4
+> As bolas giram no globo: todas misturadas.
+gl 50 22 a=spin
+b1..12 grid 26 48 9.6 10 6
+> Sai a bola 7... depois a 23... depois a 41. Nenhuma volta para o globo.
+gl a=-
+s1 30 76 a=pop
+s2 50 76 a=pop
+s3 70 76 a=pop
+b2 o=0.2
+b7 o=0.2
+b11 o=0.2
+> Toda bola tinha a mesma chance de sair: isso é a AAS sem reposição.
+tx 50 88
+> Se a bola voltasse para o globo, poderia repetir (AASC), o que não acrescenta nada.
+cr 50 96
+
+@@ Estimação na AAS: média, total e fator de correção
+::cena Colher na panela ou no caldeirão
++ p 🍲 9 "panela"
++ c 🛢️ 16 "caldeirão"
++ h1 🥄 6
++ h2 🥄 6
++ eq "mesma colher, mesma precisão: N quase não importa" 2.8 #ffd166
++ fc "só se a colher for grande perto da panela, (1 − n/N) ajuda" 2.6 #4aa3ff
++ ic "ȳ ± 1,96 × EP" 3.2 #7ee07e
+> Uma colher de sopa numa panela pequena...
+p 28 34
+h1 34 24 a=bounce
+> ... e a mesma colher num caldeirão gigante.
+c 72 34
+h2 78 22 a=bounce
+> Se a sopa estiver bem mexida, as duas colheres dizem quase o mesmo.
+eq 50 66
+> O fator de correção (1 − f) só faz diferença quando a amostra é uma fatia grande da população.
+fc 50 78
+> Com a média e o erro-padrão, montamos o intervalo de confiança.
+ic 50 90 a=pop
+
+@@ Proporções, eventos raros e domínios
+::cena Pizza é fácil, zebra é difícil
++ pz 🍕 10
++ zb 🦓 10
++ t1 "50% gostam de pizza: 1.000 entrevistas → CV 3%" 2.6 #7ee07e
++ t2 "0,1% têm a doença rara: 1.000 entrevistas → CV 100% 😱" 2.6 #ff7b7b
++ g1..10 🧑 3.5
++ dm "domínios (ex.: só a região Norte): use subset() no plano, não filtre a base" 2.3 #4aa3ff
+> Metade das pessoas gosta de pizza: é fácil acertar essa proporção.
+pz 25 22
+t1 50 40
+> Já um evento raro, 1 em mil, é como achar uma zebra no meio da multidão.
+zb 75 22
+g1..10 row 10 56 9
+g6 a=pulse
+t2 50 70
+> Com 1.000 entrevistas você pode achar 0, 1 ou 3 casos: o erro relativo explode.
+zb a=shake
+> E para estimar um subgrupo (domínio), mantenha o plano inteiro e use subset().
+dm 50 86 a=pop
+
+@@ Tamanho da amostra
+::cena Quantas colheradas de arroz?
++ ar 🍚 12
++ sal "sal bem misturado (S² pequeno): poucas colheradas" 2.6 #7ee07e
++ emp "sal empelotado (S² grande): muitas colheradas" 2.6 #ff9f43
++ mg "margem pela metade → 4 vezes mais colheradas" 2.6 #ffd166
++ c1..4 🥄 5
++ n "n₀ = z² S² ÷ D² → corrige por N → arredonda para cima" 2.6 #4aa3ff
+> Queremos saber se o arroz está bom de sal.
+ar 50 24
+> Se o sal está bem misturado, poucas colheradas bastam.
+c1 30 46
+sal 50 60
+> Se está empelotado, é preciso provar mais.
+c2..4 row 40 46 10
+emp 50 70
+> E se queremos muita precisão (margem pequena), o número cresce rápido: margem ÷ 2 = colheradas × 4.
+mg 50 80
+> A fórmula junta tudo isso.
+n 50 90 a=pop
+
+@@ Efeito do plano amostral e ajustes do tamanho
+::cena Vinte casas vizinhas
++ r1..10 🏠 4.5
++ r11..20 🏠 4.5
++ eq "vizinhos se parecem: 20 entrevistas 'valem' ~11" 2.6 #ff9f43
++ ep "EPA ≈ 1 + (20 − 1) × 0,04 = 1,8" 2.8 #ffd166
++ aj "801 × 1,8 ÷ (0,8 × 0,9) = 2.003 endereços para sortear" 2.6 #7ee07e
+> Para economizar, entrevistamos 20 casas vizinhas da mesma rua.
+r1..10 row 10 26 9
+r11..20 row 10 40 9
+> Mas vizinhos têm renda e moradia parecidas: cada nova casa traz pouca informação nova.
+r1..20 a=pulse
+eq 50 56
+> O efeito do plano (EPA) mede essa perda.
+r1..20 a=-
+ep 50 68
+> Então multiplicamos o n pelo EPA e dividimos pelas taxas de resposta e de elegibilidade.
+aj 50 82 a=pop
+
+@@ Amostragem estratificada
+::cena A altura média da escola
++ s1 "6º ano" 2.6 #9aa1b4
++ s2 "9º ano" 2.6 #9aa1b4
++ s3 "3º médio" 2.6 #9aa1b4
++ a1..3 🧒 5
++ b1..3 🧑 7
++ c1..3 🧍 9
++ dt "dentro de cada série: alturas parecidas" 2.6 #4aa3ff
++ en "entre as séries: muito diferentes" 2.6 #ffd166
++ rs "sorteia em CADA série e combina pelos pesos: muito mais preciso ✅" 2.4 #7ee07e
+> Sorteamos alunos de CADA série (os estratos).
+s1 20 93
+s2 50 93
+s3 80 93
+a1..3 row 12 72 8
+b1..3 row 42 68 8
+c1..3 row 72 64 8
+> Dentro de cada série, as alturas são parecidas.
+dt 50 10
+> Mas entre as séries a altura muda muito.
+en 50 20
+> Como só a variação de dentro entra na conta, a estimativa fica bem mais precisa.
+rs 50 32 a=pop
+
+@@ Alocação da amostra nos estratos
+::cena Onde pôr os fiscais?
++ p1..10 🏪 3.4
++ g1..3 🏢 7
++ tp "700 pequenas: todas parecidas" 2.6 #9aa1b4
++ tg "50 grandes: muito diferentes" 2.6 #9aa1b4
++ pr "proporcional: 70 fiscais nas pequenas, 5 nas grandes" 2.6 #ff9f43
++ ny "Neyman (N × S): 26 nas pequenas, 37 nas grandes ✅" 2.6 #7ee07e
++ f1..4 👮 4
+> Muitas empresas pequenas, parecidas entre si...
+p1..10 grid 10 30 6 10 5
+tp 22 14
+> ... e poucas grandes, umas faturam pouco, outras bilhões.
+g1 66 28 s=0.6
+g2 78 28 s=1.4
+g3 90 28 s=0.9
+tg 78 14
+> Dividir os fiscais pela quantidade de empresas (proporcional) desperdiça esforço nas pequenas.
+pr 50 58
+f1..4 row 12 72 6
+> Neyman manda os fiscais para onde há mais variação: as grandes.
+f1..4 row 66 72 8 a=bounce
+ny 50 86 a=pop

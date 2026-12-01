@@ -315,3 +315,240 @@ idade_vaginal
 [1] 27 25
 ::a No RStudio: library(readxl); dados <- read_excel("Exemplo6Aula1Parte2.xls"). O arquivo precisa estar na pasta de trabalho (getwd()).
 ::a Se a idade vier como texto ("27"), converta com as.numeric() antes de calcular médias ou testes.
+
+@G Amostragem: planos, estimação e tamanho | #b5e48c | Exemplos dos slides, laboratórios e listas do Prof. Guilherme Jacob (Tópicos de Amostragem). A base de municípios (MunicBR_dat.rds) não roda no navegador, então alguns exercícios usam uma população SIMULADA com a mesma estrutura (5.570 municípios em 5 regiões); os números da aula aparecem nas observações.
+@@ (Aula 1) Enumere todas as amostras de uma população pequena e mostre que N·ȳ é não viciado, mesmo sem nenhuma amostra acertar o total.
+::f Amostragem · Aula 1
+::c combn(), apply(), sum(), mean(), prod() e cumsum()
+::o y = (0, 0, 2, 1), N = 4, n = 2: há choose(4, 2) = 6 amostras, cada uma com p(s) = 1/6. Calcule Ŷ = N·ȳ em cada uma e a média ponderada por p(s).
+::e
+y <- c(0, 0, 2, 1); N <- 4; n <- 2
+amostras <- combn(N, n)
+tab <- data.frame(s = apply(amostras, 2, paste, collapse = ","),
+                  p_s = 1 / ncol(amostras),
+                  ybar = apply(amostras, 2, function(s) mean(y[s])))
+tab$Y_hat <- N * tab$ybar
+tab
+c(E_Y_hat = sum(tab$Y_hat * tab$p_s), Y = sum(y))
+::r
+    s       p_s ybar Y_hat
+1 1,2 0.1666667  0.0     0
+2 1,3 0.1666667  1.0     4
+3 1,4 0.1666667  0.5     2
+4 2,3 0.1666667  1.0     4
+5 2,4 0.1666667  0.5     2
+6 3,4 0.1666667  1.5     6
+E_Y_hat       Y 
+      3       3 
+::a Nenhuma das 6 estimativas (0, 4, 2, 4, 2, 6) é igual a 3, mas a média delas é 3: "não viciado" fala do método, não de uma amostra.
+@@ (Lab 1A) Simulação de Monte Carlo: o que acontece com o CV e com a forma da distribuição da média quando n passa de 100 para 400 e 1.600?
+::f Amostragem · Laboratório 1 (Parte A)
+::c replicate(), sample.int(), hist()
+::o Fixe o plano (AAS) e o estimador (média), repita R vezes e compare as estimativas com o parâmetro.
+::e
+set.seed(2026)
+area <- rlnorm(5570, meanlog = 6.5, sdlog = 1.3)   # área simulada (cauda longa)
+N <- length(area); theta <- mean(area); R <- 2000
+res <- sapply(c(100, 400, 1600), function(n) {
+  est <- replicate(R, mean(area[sample.int(N, n)]))
+  c(n = n, vies_rel = mean(est) / theta - 1, cv = sd(est) / theta,
+    cv_teorico = sqrt((1/n - 1/N) * var(area)) / theta)
+})
+round(t(res), 4)
+::r
+        n vies_rel     cv cv_teorico
+[1,]  100   0.0023 0.1906     0.1943
+[2,]  400   0.0036 0.0947     0.0944
+[3,] 1600  -0.0003 0.0423     0.0414
+::a Cada vez que n quadruplica, o CV cai mais ou menos pela metade, e a distribuição das médias fica mais simétrica (TLC). Na aula (área real, n = 100): viés relativo 0,0087 e CV 0,381.
+@@ (Lab 1A) Compare dois estimadores da média, a média comum e a média aparada a 5%, por viés e EQM.
+::f Amostragem · Laboratório 1 (Parte A)
+::c mean(x, trim = ), replicate(), sample.int()
+::o A média aparada corta os extremos: tem viés numa variável assimétrica, mas menos variância. O EQM decide.
+::e
+set.seed(1)
+area <- rlnorm(5570, meanlog = 6.5, sdlog = 1.3)
+N <- length(area); theta <- mean(area); n <- 100
+m <- replicate(2000, mean(area[sample.int(N, n)]))
+a <- replicate(2000, mean(area[sample.int(N, n)], trim = 0.05))
+f <- function(e) c(vies = mean(e) - theta, var = var(e), EQM = mean((e - theta)^2))
+round(rbind(media = f(m), aparada = f(a)), 1)
+::r
+          vies     var      EQM
+media      3.1 90714.7  90678.9
+aparada -427.5 29852.0 212606.8
+::a Aqui a média comum venceu: o viés da aparada (que corta a cauda longa de áreas enormes) pesou mais que a redução de variância. Com outra variável o resultado pode se inverter.
+@@ (Lab 1A) Estime a proporção de municípios com mais de 50 mil habitantes e compare o CV com o da área média.
+::f Amostragem · Laboratório 1 (Parte A)
+::c replicate(), mean(), sample.int()
+::o Proporção = média de uma variável 0/1. O CV depende de p (aqui ~8%) e do CV da variável.
+::e
+set.seed(3)
+pop <- round(rlnorm(5570, meanlog = 9.3, sdlog = 1.1))
+grande <- as.numeric(pop > 50000)
+N <- length(pop); n <- 100
+p <- mean(grande)
+est <- replicate(2000, mean(grande[sample.int(N, n)]))
+round(c(p = p, cv_sim = sd(est) / p, cv_teorico = sqrt((1/n - 1/N) * N / (N - 1) * p * (1 - p)) / p), 4)
+::r
+         p     cv_sim cv_teorico 
+    0.0849     0.3247     0.3253 
+::a Com p perto de 8% e n = 100, o CV fica em torno de 0,33: alto, porque o evento é relativamente raro. Para a mesma precisão relativa, eventos raros pedem amostras maiores.
+@@ (Lab 1B) Selecione uma AAS de 300 unidades pelo algoritmo de seleção-rejeição e confira que ela tem exatamente 300.
+::f Amostragem · Aula 2 · Laboratório 1 (Parte B)
+::c for, runif(), rnorm() e set.seed(), length()
+::o Percorra o cadastro uma vez: a unidade i entra com probabilidade (vagas restantes) ÷ (unidades restantes).
+::e
+N <- 5570; n <- 300
+set.seed(2026)
+s <- integer(0)
+for (i in seq_len(N)) {
+  if (runif(1) < (n - length(s)) / (N - i + 1)) s <- c(s, i)
+}
+c(tamanho = length(s), repetidos = sum(duplicated(s)), primeira = s[1], ultima = s[length(s)])
+::r
+  tamanho repetidos  primeira    ultima 
+      300         0         6      5564 
+::a Quando as vagas igualam as unidades restantes, a probabilidade vira 1; quando as vagas acabam, vira 0. Por isso termina sempre com n.
+@@ (Lab 1B) Declare o plano sem fpc (como se fosse com reposição) e compare o erro-padrão com o do plano com fpc. E com n = 3.000?
+::f Amostragem · Laboratório 1 (Parte B)
+::c svydesign(), svymean() e svytotal()
+::o Sem fpc, o survey supõe população infinita: o EP fica maior pelo fator 1/√(1 − f). Com f pequena a diferença some; com f grande ela importa.
+::e
+library(survey)
+set.seed(4)
+N <- 5570; y <- rlnorm(N, 9.3, 1.1)
+for (n in c(300, 3000)) {
+  am <- data.frame(y = y[sample.int(N, n)], N = N)
+  com <- svydesign(ids = ~1, fpc = ~N, data = am)
+  sem <- svydesign(ids = ~1, weights = ~I(N / n), data = am)
+  print(round(c(n = n, EP_com_fpc = SE(svymean(~y, com)), EP_sem_fpc = SE(svymean(~y, sem)),
+                razao = SE(svymean(~y, sem)) / SE(svymean(~y, com))), 3))
+}
+::r
+         n EP_com_fpc EP_sem_fpc      razao 
+   300.000   1351.588   1389.526      1.028 
+         n EP_com_fpc EP_sem_fpc      razao 
+  3000.000    320.431    471.732      1.472 
+::a A razão é ≈ 1/√(1 − f): com n = 300 (f = 5%), 1,03; com n = 3.000 (f = 54%), 1,47.
+@@ (Aula 2) Calcule à mão a média, o EP, o CV, o IC de 95% e o total a partir de uma AAS de 10 municípios.
+::f Amostragem · Aula 2
+::c mean(), var() e sd(), sqrt(), abs() e exp()
+::o ȳ, s², V̂(ȳ) = (1/n − 1/N)s², EP = √V̂, CV = EP/ȳ, IC = ȳ ± 1,96·EP, Ŷ = N·ȳ.
+::e
+y <- c(11.8, 494.0, 3.2, 116.3, 18.5, 3.5, 10.8, 8.3, 15.6, 236.5)   # mil habitantes
+N <- 5570; n <- length(y)
+ybar <- mean(y); EP <- sqrt((1/n - 1/N) * var(y))
+round(c(media = ybar, EP = EP, CV_pct = 100 * EP / ybar,
+        IC_inf = ybar - 1.96 * EP, IC_sup = ybar + 1.96 * EP,
+        total = N * ybar, EP_total = N * EP), 2)
+::r
+    media        EP    CV_pct    IC_inf    IC_sup     total  EP_total 
+    91.85     50.51     55.00     -7.16    190.86 511604.50 281362.84 
+::a O limite inferior negativo mostra que, com n = 10 e uma variável tão assimétrica, o IC normal não é confiável. A média populacional verdadeira é 36,10 mil.
+@@ (Lab 2A) Tamanho da amostra para uma proporção nos 5.570 municípios (margem de 5 p.p., 95%): pior caso, com p = 0,15, por região e com 80% de resposta.
+::f Amostragem · Laboratório 2 (Parte A)
+::c function(), sapply(), ceiling()
+::o Use n₀ = z²p(1 − p)/D² e n = n₀/(1 + n₀/N); em cada região, use o Nₕ dela; depois divida pela taxa de resposta.
+::e
+n_aas_prop <- function(D, p = 0.5, N = Inf, conf = 0.95) {
+  z <- qnorm(1 - (1 - conf) / 2); n0 <- z^2 * p * (1 - p) / D^2
+  ceiling(n0 / (1 + n0 / N))
+}
+n_ajustado <- function(n, epa = 1, resp = 1, eleg = 1) ceiling(n * epa / (resp * eleg))
+N <- 5570; D <- 0.05
+c(sem_fpc = n_aas_prop(D), com_fpc = n_aas_prop(D, N = N), p_015 = n_aas_prop(D, p = 0.15, N = N))
+N_h <- c(Norte = 450, Nordeste = 1794, Sudeste = 1668, Sul = 1191, CentroOeste = 467)
+n_h <- sapply(N_h, function(Nh) n_aas_prop(D, N = Nh))
+n_h
+c(total_regioes = sum(n_h), contatar = n_ajustado(sum(n_h), resp = 0.8))
+::r
+sem_fpc com_fpc   p_015 
+    385     360     190 
+      Norte    Nordeste     Sudeste         Sul CentroOeste 
+        208         317         313         291         211 
+total_regioes      contatar 
+         1340          1675 
+::a Gabarito: pior caso 385 (sem fpc) e 360 (com fpc); com p = 0,15 bastam 190 (economia de 170). Por região: 208 a 317 municípios, total 1.340 (3,7 vezes o do país); com 80% de resposta, contatar 1.675.
+::a Risco de usar p = 0,15: se o verdadeiro p estiver mais perto de 0,5, a margem obtida será maior que 5 p.p.
+@@ (Aula 3) Orçamento: com R$ 60.000, custo fixo de R$ 10.000 e R$ 80 por entrevista, qual a margem de erro que cabe (p = 0,5)?
+::f Amostragem · Aula 3
+::c floor(), qnorm(), sqrt()
+::o n = (C − c₀)/c e, depois, D = z·√(p(1 − p)/n) (N grande).
+::e
+C <- 60000; c0 <- 10000; c1 <- 80
+n_orc <- floor((C - c0) / c1)
+c(n = n_orc, D_pp = 100 * qnorm(0.975) * sqrt(0.25 / n_orc))
+::r
+         n       D_pp 
+625.000000   3.919928 
+::a Cabem 625 entrevistas e uma margem de 3,9 p.p. Se essa margem não servir, renegocie: menos domínios, menos precisão, mais recursos ou outro plano.
+@@ (Aula 3) Verifique por simulação se o tamanho calculado entrega a precisão prometida (margem relativa de 10% com 95%).
+::f Amostragem · Aula 3
+::c replicate(), sample.int(), qnorm(), ceiling()
+::o Calcule n pela fórmula, sorteie 2.000 amostras e conte em quantas o erro relativo ficou abaixo de 10%.
+::e
+set.seed(3)
+area <- rlnorm(5570, meanlog = 6.5, sdlog = 1.3)
+N <- length(area); Y_bar <- mean(area); S2 <- var(area)
+n0 <- qnorm(0.975)^2 * S2 / (0.10 * Y_bar)^2
+n <- ceiling(n0 / (1 + n0 / N))
+ok <- replicate(2000, abs(mean(area[sample.int(N, n)]) - Y_bar) <= 0.10 * Y_bar)
+c(CV_y = sqrt(S2) / Y_bar, n = n, cobertura = mean(ok))
+::r
+       CV_y           n   cobertura 
+   1.894214 1105.000000    0.955000 
+::a Na aula (área real, CV_y = 3,67): n = 2.686 e 94,95% das amostras com erro abaixo de 10% (meta: 95%). Com n = 100, só 21,1%.
+@@ (Aula 4) Compare a variância da média estratificada nas alocações igual, proporcional e de Neyman (exemplo das 1.000 empresas).
+::f Amostragem · Aula 4
+::c function(), round(), ceiling() e floor()
+::o V(ȳ_AES) = Σ Wₕ²(1/nₕ − 1/Nₕ)Sₕ². Calcule nₕ por cada regra e compare com a AAS.
+::e
+var_aes <- function(n_h, N_h, S_h) sum((N_h / sum(N_h))^2 * (1 / n_h - 1 / N_h) * S_h^2)
+N_h <- c(Pequena = 700, Media = 250, Grande = 50); S_h <- c(5, 20, 100); n <- 100
+alocs <- list(igual = rep(n / 3, 3), proporcional = n * N_h / sum(N_h), neyman = n * N_h * S_h / sum(N_h * S_h))
+sapply(alocs, round, 1)
+sapply(alocs, var_aes, N_h = N_h, S_h = S_h)
+::r
+     igual proporcional neyman
+[1,]  33.3           70   25.9
+[2,]  33.3           25   37.0
+[3,]  33.3            5   37.0
+       igual proporcional       neyman 
+      1.2500       5.5575       1.2050 
+::a Neyman dá a menor variância: põe 37 das 100 unidades nas 50 empresas grandes, que são poucas mas muito heterogêneas.
+@@ (Lab 2B) Estratifique pelos quartis de uma variável auxiliar (cut + quantile) e compare as alocações proporcional e de Neyman.
+::f Amostragem · Laboratório 2 (Parte B)
+::c cut(), quantile(), tapply(), function()
+::o Estratos pelos quartis da população; Sₕ calculado dentro de cada estrato; Neyman ∝ NₕSₕ.
+::e
+set.seed(9)
+pop <- round(rlnorm(5570, 9.3, 1.1)); area <- pop^0.5 * rlnorm(5570, 2, 0.8)
+estrato <- cut(pop, quantile(pop, 0:4 / 4), include.lowest = TRUE, labels = paste0("Q", 1:4))
+N_h <- as.vector(table(estrato)); S_h <- tapply(area, estrato, sd); n <- 500
+var_aes <- function(n_h, N_h, S_h) sum((N_h / sum(N_h))^2 * (1 / n_h - 1 / N_h) * S_h^2)
+prop <- n * N_h / sum(N_h); ney <- n * N_h * S_h / sum(N_h * S_h)
+round(rbind(prop = prop, neyman = ney), 0)
+V_aas <- (1/n - 1/5570) * var(area)
+round(c(CV_AAS = sqrt(V_aas), CV_prop = sqrt(var_aes(prop, N_h, S_h)), CV_ney = sqrt(var_aes(ney, N_h, S_h))) / mean(area), 4)
+::r
+        Q1  Q2  Q3  Q4
+prop   125 125 125 125
+neyman  61  80 134 226
+ CV_AAS CV_prop  CV_ney 
+ 0.0522  0.0479  0.0421 
+::a Estratificar por uma variável correlacionada com a de interesse (aqui, população × área) é o que dá ganho. Para estimar a POPULAÇÃO média, estratos pelos quartis da população funcionam ainda melhor.
+@@ (Aula 4) Dimensione a amostra estratificada para uma margem de 5% na média (95%), com alocação de Neyman e proporcional.
+::f Amostragem · Aula 4
+::c qnorm(), sum(), mean(), prod() e cumsum()
+::o n = (Σ WₕSₕ)²/(V₀ + Σ WₕSₕ²/N) para Neyman e n = Σ WₕSₕ²/(V₀ + Σ WₕSₕ²/N) para a proporcional, com V₀ = (margem/z)².
+::e
+N_h <- c(450, 1794, 1668, 1191, 467); S_h <- c(17018, 1366, 751, 667, 5225)
+N <- sum(N_h); W <- N_h / N; media <- 1526.536
+V0 <- (0.05 * media / qnorm(0.975))^2
+S2 <- sum(W * S_h^2)
+c(Neyman = sum(W * S_h)^2 / (V0 + S2 / N), proporcional = S2 / (V0 + S2 / N))
+::r
+      Neyman proporcional 
+    1092.820     4225.646 
+::a Na aula, com os Sₕ sem arredondamento: Neyman 1.092,6 e proporcional 4.225,6. A alocação de Neyman exige quatro vezes menos municípios para a mesma precisão.
