@@ -552,3 +552,314 @@ c(Neyman = sum(W * S_h)^2 / (V0 + S2 / N), proporcional = S2 / (V0 + S2 / N))
       Neyman proporcional 
     1092.820     4225.646 
 ::a Na aula, com os Sₕ sem arredondamento: Neyman 1.092,6 e proporcional 4.225,6. A alocação de Neyman exige quatro vezes menos municípios para a mesma precisão.
+
+@G Big Data e aprendizado de máquina | #f15bb5 | Práticas de Big Data Analytics e de Fundamentos de Big Data (Profa. Juliana Felix), resolvidas passo a passo. As práticas originais usam a base Melbourne Housing (baixada da internet) e o BigQuery; aqui, quando necessário, uma base SIMULADA com as mesmas colunas permite rodar tudo no navegador.
+@@ (BDA Aula 5) Faça a EDA da base iris: estrutura, ausentes, duplicados, frequências e medidas por espécie.
+::f Big Data Analytics · Aula 5 (prática EDA)
+::c dim(), str(), summary(), is.na() e !is.na(), duplicated() e anyDuplicated(), table(), prop.table(), tapply()
+::o Roteiro da prática: conhecer a estrutura, procurar problemas de qualidade e resumir por grupo antes de qualquer modelo.
+::e
+data(iris)
+dim(iris)
+colSums(is.na(iris))
+sum(duplicated(iris))          # registros iguais (não necessariamente erros)
+freq <- table(iris$Species); freq
+round(prop.table(freq) * 100, 1)
+round(sapply(split(iris$Petal.Length, iris$Species), function(x) c(media = mean(x), dp = sd(x))), 2)
+::r
+[1] 150   5
+Sepal.Length  Sepal.Width Petal.Length  Petal.Width      Species 
+           0            0            0            0            0 
+[1] 1
+
+    setosa versicolor  virginica 
+        50         50         50 
+
+    setosa versicolor  virginica 
+      33.3       33.3       33.3 
+      setosa versicolor virginica
+media   1.46       4.26      5.55
+dp      0.17       0.47      0.55
+::a Gráficos da prática: hist() com density() para cada medida, barplot() das espécies, boxplot() por espécie, plot() de pétalas coloridas por espécie, pairs() e coordenadas paralelas (matplot()).
+@@ (BDA Aula 5) Compare as correlações de Pearson, Spearman e Kendall entre as medidas da íris.
+::f Big Data Analytics · Aula 5
+::c cor()
+::o cor() aceita method = "pearson", "spearman" ou "kendall". Com a matriz inteira, compara todos os pares de uma vez.
+::e
+data(iris)
+round(cor(iris[, 1:4]), 2)
+round(cor(iris[, 1:4], method = "spearman"), 2)
+round(cor(iris$Sepal.Length, iris$Sepal.Width, method = c("pearson")), 3)
+::r
+             Sepal.Length Sepal.Width Petal.Length Petal.Width
+Sepal.Length         1.00       -0.12         0.87        0.82
+Sepal.Width         -0.12        1.00        -0.43       -0.37
+Petal.Length         0.87       -0.43         1.00        0.96
+Petal.Width          0.82       -0.37         0.96        1.00
+             Sepal.Length Sepal.Width Petal.Length Petal.Width
+Sepal.Length         1.00       -0.17         0.88        0.83
+Sepal.Width         -0.17        1.00        -0.31       -0.29
+Petal.Length         0.88       -0.31         1.00        0.94
+Petal.Width          0.83       -0.29         0.94        1.00
+[1] -0.118
+::a Sepal.Length × Sepal.Width tem correlação perto de zero na base toda, mas dentro de cada espécie ela é positiva: misturar grupos pode esconder relações (paradoxo de Simpson).
+@@ (BDA Aula 6) Prepare uma base imobiliária: selecione colunas, conte os ausentes, mantenha os casos completos e registre quantas linhas saíram.
+::f Big Data Analytics · Aula 6 (prática Melbourne Housing)
+::c is.na() e !is.na(), colSums() e rowSums(), complete.cases(), data.frame()
+::o Mesma sequência da prática, com uma base simulada que tem as colunas Price, Rooms, Distance, Bathroom, Car e Landsize.
+::e
+set.seed(42); n <- 600
+casas <- data.frame(Rooms = sample(1:5, n, TRUE, prob = c(.1, .3, .35, .18, .07)),
+                    Distance = round(runif(n, 1, 30), 1), Car = sample(0:3, n, TRUE),
+                    Landsize = round(rlnorm(n, 6, 0.6)))
+casas$Bathroom <- pmax(1, casas$Rooms - sample(0:2, n, TRUE))
+casas$Price <- round(300000 + 150000 * casas$Rooms - 12000 * casas$Distance + 60000 * casas$Bathroom +
+                     20000 * casas$Car + 50 * casas$Landsize + rnorm(n, 0, 120000))
+casas$Car[sample(n, 30)] <- NA; casas$Landsize[sample(n, 20)] <- NA
+variaveis <- c("Price", "Rooms", "Distance", "Bathroom", "Car", "Landsize")
+d <- casas[, variaveis]
+data.frame(Ausentes = colSums(is.na(d)), Percentual = round(100 * colSums(is.na(d)) / nrow(d), 2))
+dados <- d[complete.cases(d), ]
+c(original = nrow(d), completas = nrow(dados), excluidas = nrow(d) - nrow(dados))
+::r
+         Ausentes Percentual
+Price           0       0.00
+Rooms           0       0.00
+Distance        0       0.00
+Bathroom        0       0.00
+Car            30       5.00
+Landsize       20       3.33
+ original completas excluidas 
+      600       552        48 
+::a Na prática real (melb_data.csv), Car e BuildingArea têm ausentes; a professora escolhe as variáveis e exclui as linhas incompletas, sempre documentando quantas foram removidas.
+@@ (BDA Aula 8) Separe treino (80%) e teste (20%), ajuste a regressão simples e a múltipla e compare MAE, RMSE e R² no teste.
+::f Big Data Analytics · Aula 8 (prática Regressão Linear)
+::c sample(), lm(), predict(), function()
+::o Treino com set.seed(123) e 80% das linhas; avaliação só no teste, com a função avaliar() da prática.
+::e
+set.seed(42); n <- 600
+casas <- data.frame(Rooms = sample(1:5, n, TRUE), Distance = round(runif(n, 1, 30), 1), Car = sample(0:3, n, TRUE),
+                    Landsize = round(rlnorm(n, 6, 0.6)))
+casas$Bathroom <- pmax(1, casas$Rooms - sample(0:2, n, TRUE))
+casas$Price <- round(300000 + 150000 * casas$Rooms - 12000 * casas$Distance + 60000 * casas$Bathroom +
+                     20000 * casas$Car + 50 * casas$Landsize + rnorm(n, 0, 120000))
+set.seed(123)
+indices_treino <- sample(seq_len(nrow(casas)), size = floor(0.80 * nrow(casas)))
+treino <- casas[indices_treino, ]; teste <- casas[-indices_treino, ]
+modelo_simples <- lm(Price ~ Rooms, data = treino)
+modelo_multiplo <- lm(Price ~ Rooms + Distance + Bathroom + Car + Landsize, data = treino)
+avaliar <- function(reais, previstos) { erros <- reais - previstos
+  c(MAE = mean(abs(erros)), RMSE = sqrt(mean(erros^2)), R2 = 1 - sum(erros^2) / sum((reais - mean(reais))^2)) }
+round(rbind(simples = avaliar(teste$Price, predict(modelo_simples, teste)),
+            multipla = avaliar(teste$Price, predict(modelo_multiplo, teste))), 3)
+round(coef(modelo_multiplo))
+::r
+              MAE     RMSE    R2
+simples  138802.0 180897.7 0.676
+multipla 108434.4 134508.5 0.821
+(Intercept)       Rooms    Distance    Bathroom         Car    Landsize 
+     324878      150122      -12173       50911       27162          38 
+::a O modelo múltiplo erra menos (MAE e RMSE menores, R² maior). Os coeficientes recuperam bem os valores usados na simulação (150.000 por quarto, −12.000 por km...).
+@@ (BDA Aula 10) Transforme o preço em classe (Alto/Baixo pela mediana do treino), padronize com os parâmetros do treino e compare logística, árvore e kNN.
+::f Big Data Analytics · Aula 10 (prática Classificação)
+::c median(), scale(), glm(family = binomial), rpart() e rpart.plot(), knn() (class), table()
+::o O limite (mediana) e a padronização vêm só do treino, para não vazar informação do teste. A avaliação usa a matriz de confusão.
+::e
+library(rpart); library(class)
+set.seed(42); n <- 600
+casas <- data.frame(Rooms = sample(1:5, n, TRUE), Distance = round(runif(n, 1, 30), 1), Car = sample(0:3, n, TRUE),
+                    Landsize = round(rlnorm(n, 6, 0.6)))
+casas$Bathroom <- pmax(1, casas$Rooms - sample(0:2, n, TRUE))
+casas$Price <- 300000 + 150000 * casas$Rooms - 12000 * casas$Distance + 60000 * casas$Bathroom + rnorm(n, 0, 120000)
+set.seed(123); i <- sample(seq_len(n), floor(0.8 * n)); treino <- casas[i, ]; teste <- casas[-i, ]
+limite <- median(treino$Price)
+cls <- function(p) factor(ifelse(p > limite, "Alto", "Baixo"), levels = c("Baixo", "Alto"))
+treino$Faixa <- cls(treino$Price); teste$Faixa <- cls(teste$Price)
+atr <- c("Rooms", "Distance", "Bathroom", "Car", "Landsize")
+med <- colMeans(treino[, atr]); dp <- apply(treino[, atr], 2, sd)
+xtr <- scale(treino[, atr], med, dp); xte <- scale(teste[, atr], med, dp)
+f <- Faixa ~ Rooms + Distance + Bathroom + Car + Landsize
+p_log <- cls(ifelse(predict(glm(f, data = treino, family = binomial()), teste, type = "response") >= 0.5, limite + 1, limite - 1))
+p_arv <- predict(rpart(f, data = treino, method = "class", control = rpart.control(maxdepth = 3)), teste, type = "class")
+set.seed(123); p_knn <- knn(xtr, xte, treino$Faixa, k = 7)
+round(c(logistica = mean(p_log == teste$Faixa), arvore = mean(p_arv == teste$Faixa), knn = mean(p_knn == teste$Faixa)), 3)
+table(Previsto = p_log, Real = teste$Faixa)
+::r
+logistica    arvore       knn 
+    0.892     0.883     0.867 
+        Real
+Previsto Baixo Alto
+   Baixo    60    6
+   Alto      7   47
+::a Na prática real, também entram a Random Forest (randomForest, ntree = 200) e a rede MLP (neuralnet, hidden = c(4, 2)), e a função avaliar_classificador() calcula acurácia, sensibilidade, especificidade, precisão e F1 de cada modelo.
+@@ (BDA Aula 9) Calcule a entropia e o ganho de informação de cada atributo no exemplo "jogar tênis" e descubra a raiz da árvore.
+::f Big Data Analytics · Aula 9
+::c function(), table(), sapply(), sum(), mean(), prod() e cumsum()
+::o info(T) = −Σ p log₂ p. Ganho = info(T) − Σ (|Tᵢ|/|T|)·info(Tᵢ). O atributo de maior ganho vira a raiz.
+::e
+tenis <- data.frame(
+  ceu = c("sol","sol","nublado","chuva","chuva","chuva","nublado","sol","sol","chuva","sol","nublado","nublado","chuva"),
+  temperatura = c("quente","quente","quente","amena","fria","fria","fria","amena","fria","amena","amena","amena","quente","amena"),
+  umidade = c("alta","alta","alta","alta","normal","normal","normal","alta","normal","normal","normal","alta","normal","alta"),
+  vento = c("fraco","forte","fraco","fraco","fraco","forte","forte","fraco","fraco","fraco","forte","forte","fraco","forte"),
+  joga = c("não","não","sim","sim","sim","não","sim","não","sim","sim","sim","sim","sim","não"))
+entropia <- function(y) { p <- table(y) / length(y); -sum(p * log2(p)) }
+ganho <- function(a) entropia(tenis$joga) - sum(sapply(split(tenis$joga, tenis[[a]]), function(g) length(g) / nrow(tenis) * entropia(g)))
+round(entropia(tenis$joga), 4)
+round(sapply(c("ceu", "temperatura", "umidade", "vento"), ganho), 4)
+::r
+[1] 0.9403
+        ceu temperatura     umidade       vento 
+     0.2467      0.0292      0.1518      0.0481 
+::a Céu tem o maior ganho (0,2467) e vira a raiz; "nublado" já é folha (sempre joga). No ramo "sol", repete-se a conta e a umidade é escolhida.
+::a O slide traz 0,015 para a temperatura; com a tabela clássica de Quinlan usada aqui, a conta dá 0,029. Nos dois casos, a temperatura é o atributo de menor ganho e fica fora da árvore.
+@@ (BDA Aula 10) Treine um perceptron para a porta OR e mostre que ele não aprende a XOR.
+::f Big Data Analytics · Aula 10
+::c for, function(), matrix()
+::o Regra do perceptron: erro E = y − s e Δw = η·x·E, com x₀ = 1 (viés). Funciona para classes linearmente separáveis.
+::e
+treina <- function(y, epocas = 50, eta = 0.1) {
+  X <- cbind(1, c(0, 0, 1, 1), c(0, 1, 0, 1)); w <- c(0, 0, 0)
+  for (ep in 1:epocas) for (i in 1:4) { s <- as.numeric(sum(w * X[i, ]) >= 0); w <- w + eta * X[i, ] * (y[i] - s) }
+  as.numeric(X %*% w >= 0)
+}
+rbind(OR_desejado = c(0, 1, 1, 1), OR_aprendido = treina(c(0, 1, 1, 1)),
+      XOR_desejado = c(0, 1, 1, 0), XOR_aprendido = treina(c(0, 1, 1, 0)))
+::r
+              [,1] [,2] [,3] [,4]
+OR_desejado      0    1    1    1
+OR_aprendido     0    1    1    1
+XOR_desejado     0    1    1    0
+XOR_aprendido    1    1    0    0
+::a A XOR não é linearmente separável: nenhuma reta separa (0,1) e (1,0) de (0,0) e (1,1). A solução é uma rede com camada oculta (MLP): XOR = AND(OR, NAND).
+@@ (BDA Aula 11) K-means com nstart = 1 × nstart = 20: compare WCSS e silhueta média.
+::f Big Data Analytics · Aula 11 (prática K-means)
+::c kmeans(), silhouette() (cluster), dist()
+::o A inicialização aleatória pode levar a um agrupamento pior; várias inicializações (nstart) protegem disso.
+::e
+library(cluster)
+set.seed(123); n <- 90
+dados <- data.frame(X1 = c(rnorm(n, -4.5, 0.8), rnorm(n, 4.5, 0.8), rnorm(n, 8.0, 0.8)),
+                    X2 = c(rnorm(n, -9.5, 0.9), rnorm(n, -9.5, 0.9), rnorm(n, 0.5, 0.9)))
+set.seed(7); modelo_1 <- kmeans(dados, centers = 3, nstart = 1)
+set.seed(7); modelo_20 <- kmeans(dados, centers = 3, nstart = 20)
+d <- dist(dados)
+data.frame(Inicializacoes = c(1, 20),
+           WCSS = round(c(modelo_1$tot.withinss, modelo_20$tot.withinss), 1),
+           Silhueta_media = round(c(mean(silhouette(modelo_1$cluster, d)[, "sil_width"]),
+                                    mean(silhouette(modelo_20$cluster, d)[, "sil_width"])), 3))
+::r
+  Inicializacoes   WCSS Silhueta_media
+1              1 3903.7          0.505
+2             20  361.3          0.846
+::a Mesmos dados e mesma semente da prática. Se nstart = 1 cair num início ruim, a WCSS fica maior e a silhueta menor; com nstart = 20, o k-means guarda o melhor dos 20 inícios.
+@@ (BDA Aula 11) Correlação e PCA: impute os ausentes pela média, veja a matriz de correlação e a variância explicada pelos componentes.
+::f Big Data Analytics · Aula 11 (prática Correlação e PCA)
+::c colMeans(), cor(), scale(), prcomp()
+::o Prática: imputação pela média, matriz de correlação de Pearson, padronização e prcomp().
+::e
+set.seed(42); n <- 600
+casas <- data.frame(Rooms = sample(1:5, n, TRUE), Distance = round(runif(n, 1, 30), 1), Car = sample(0:3, n, TRUE),
+                    Landsize = round(rlnorm(n, 6, 0.6)))
+casas$Bathroom <- pmax(1, casas$Rooms - sample(0:2, n, TRUE))
+casas$Car[sample(n, 30)] <- NA
+for (v in names(casas)) casas[[v]][is.na(casas[[v]])] <- mean(casas[[v]], na.rm = TRUE)
+sum(is.na(casas))
+round(cor(casas), 2)
+pca <- prcomp(casas, scale. = TRUE)
+round(summary(pca)$importance, 3)
+::r
+[1] 0
+         Rooms Distance   Car Landsize Bathroom
+Rooms     1.00    -0.02  0.00     0.01     0.85
+Distance -0.02     1.00 -0.03    -0.02    -0.02
+Car       0.00    -0.03  1.00     0.01     0.01
+Landsize  0.01    -0.02  0.01     1.00     0.02
+Bathroom  0.85    -0.02  0.01     0.02     1.00
+                         PC1   PC2   PC3   PC4   PC5
+Standard deviation     1.359 1.020 0.995 0.984 0.393
+Proportion of Variance 0.369 0.208 0.198 0.194 0.031
+Cumulative Proportion  0.369 0.578 0.776 0.969 1.000
+::a Rooms e Bathroom são bem correlacionados (informação redundante) e caem juntos no 1º componente.
+@@ (BDA Aula 12) Faça uma validação cruzada 5-fold para comparar dois modelos de regressão.
+::f Big Data Analytics · Aula 12
+::c sample(), lm(), predict(), sapply()
+::o Cada observação vai para um fold; treina-se em 4 folds e testa-se no restante; a média dos 5 erros estima o erro em dados novos.
+::e
+data(mtcars)
+set.seed(1)
+folds <- sample(rep(1:5, length.out = nrow(mtcars)))
+cv <- function(formula) mean(sapply(1:5, function(f) {
+  m <- lm(formula, data = mtcars[folds != f, ])
+  te <- mtcars[folds == f, ]
+  sqrt(mean((te$mpg - predict(m, te))^2))
+}))
+round(c(so_peso = cv(mpg ~ wt), peso_e_potencia = cv(mpg ~ wt + hp), tudo = cv(mpg ~ .)), 3)
+::r
+        so_peso peso_e_potencia            tudo 
+          3.160           2.681           4.424 
+::a O modelo com TODAS as variáveis costuma ter erro de validação maior: com 32 carros e 10 preditores, ele sobreajusta (overfitting).
+@@ (FBD Aula 3) Compare o processamento sequencial (lapply) e o paralelo (parLapply) de uma função "custosa".
+::f Fundamentos de Big Data · Aula 3 (aula-pratica.Rmd)
+::c detectCores() e makeCluster(), parLapply() e stopCluster(), lapply(), sapply(), tapply() e mapply(), Sys.Date() e Sys.time()
+::o Cronometre com Sys.time() antes e depois de cada versão. Rode no RStudio: o paralelismo não funciona no navegador.
+::e
+library(parallel)
+minha_funcao <- function(x) { Sys.sleep(2); x^2 }
+cl <- makeCluster(detectCores() - 1)
+start_sequencial <- Sys.time()
+resultados_sequencial <- lapply(1:10, minha_funcao)
+tempo_sequencial <- Sys.time() - start_sequencial
+start_paralelo <- Sys.time()
+resultados_paralelo <- parLapply(cl, 1:10, minha_funcao)
+tempo_paralelo <- Sys.time() - start_paralelo
+stopCluster(cl)
+cat("Sequencial:", round(tempo_sequencial, 1), "s | Paralelo:", round(tempo_paralelo, 1), "s\n")
+::a Com 10 tarefas de 2 s, o sequencial leva cerca de 20 s; com 4 núcleos de trabalho, perto de 6 s (3 "rodadas"). O speedup não é perfeito por causa do custo de criar o cluster e distribuir as tarefas.
+@@ (BDA Aulas 13 e 14) Processe uma base "grande" em lotes: limpe com regras de qualidade, crie um atributo e consolide os resultados parciais.
+::f Big Data Analytics · Aulas 13 e 14
+::c split(), sapply(), sum(), mean(), prod() e cumsum()
+::o Simula a aplicação integrada: lotes de viagens de táxi, regras de qualidade (distância e tarifa positivas), tarifa por distância e consolidação de somas e contagens.
+::e
+set.seed(14)
+viagens <- data.frame(distancia = round(rexp(300000, 1/3), 2), tarifa = round(rnorm(300000, 15, 6), 2))
+viagens$distancia[sample(300000, 2000)] <- 0                  # registros problemáticos
+lotes <- split(seq_len(nrow(viagens)), rep(1:3, each = 100000))
+resumo <- sapply(lotes, function(idx) {
+  l <- viagens[idx, ]
+  ok <- l$distancia > 0 & l$tarifa > 0                         # regras de qualidade
+  l <- l[ok, ]
+  c(recebidos = length(idx), validos = nrow(l), soma_tpd = sum(l$tarifa / l$distancia))
+})
+resumo
+c(total_validos = sum(resumo["validos", ]), excluidos = sum(resumo["recebidos", ] - resumo["validos", ]),
+  tarifa_por_km_media = round(sum(resumo["soma_tpd", ]) / sum(resumo["validos", ]), 2))
+::r
+                1       2       3
+recebidos  100000  100000  100000
+validos     98521   98560   98534
+soma_tpd  2834609 2865643 2827245
+      total_validos           excluidos tarifa_por_km_media 
+          295615.00             4385.00               28.85 
+::a Na Aula 14, 3 milhões de registros vieram do BigQuery em 3 lotes de 1 milhão; depois da limpeza ficaram 2.975.435 (24.565 excluídos), e 100 mil registros processados foram enviados de volta à nuvem.
+@@ (FBD Aulas 8 e 10) Reproduza no R as consultas sugeridas na aula de BigQuery: casos por estado, casos e óbitos por estado e tendência no tempo.
+::f Fundamentos de Big Data · Aulas 8 e 10
+::c aggregate(), order(), format(), sum(), mean(), prod() e cumsum()
+::o Cada consulta SQL tem um equivalente no R: GROUP BY ↔ aggregate(), ORDER BY DESC ↔ order(−x), EXTRACT/FORMAT_DATE ↔ format(data, "%Y-%m").
+::e
+covid <- data.frame(date = as.Date(c("2020-04-01", "2020-04-01", "2020-05-01", "2020-05-01", "2020-06-01", "2020-06-01")),
+                    state = c("CA", "NY", "CA", "NY", "CA", "NY"),
+                    cases_total = c(9000, 80000, 50000, 300000, 120000, 380000),
+                    deaths_total = c(200, 4000, 2000, 24000, 4500, 30000))
+t1 <- aggregate(cbind(cases_total, deaths_total) ~ state, data = covid, FUN = sum)
+t1[order(-t1$cases_total), ]                               # casos e óbitos por estado
+aggregate(cases_total ~ format(date, "%Y-%m"), data = covid, FUN = sum)   # tendência no tempo
+::r
+  state cases_total deaths_total
+2    NY      760000        58000
+1    CA      179000         6700
+  format(date, "%Y-%m") cases_total
+1               2020-04       89000
+2               2020-05      350000
+3               2020-06      500000
+::a No BigQuery: SELECT state, SUM(cases_total) AS total_casos, SUM(deaths_total) AS total_mortes FROM `bigquery-public-data.covid19_tracking.city_level_cases_and_deaths` GROUP BY state ORDER BY total_casos DESC.

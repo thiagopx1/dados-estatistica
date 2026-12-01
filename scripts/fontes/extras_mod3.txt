@@ -440,3 +440,420 @@
 ::pic 🏢×50 muito diferentes | grandes
 ::pic N × S | tamanho vezes variação
 ::pic 37 fiscais 🏢 | onde há mais variação
+@@ Big Data e os 5 Vs
+::cot Pense numa rede de supermercados: milhões de compras por dia (volume), registradas no instante em que você passa no caixa (velocidade), vindas de cupons, aplicativo, câmeras e redes sociais (variedade), com cadastros duplicados e erros (veracidade). Tudo isso só vale a pena se virar decisão: o que repor, que promoção fazer (valor).
+::fx Os 5 Vs
+\tex \text{Big Data} = [[1|V_{volume}]] + [[2|V_{velocidade}]] + [[3|V_{variedade}]] + [[4|V_{veracidade}]] + [[5|V_{valor}]]
+.1 V_{volume} | volume | quantidade de dados: tera, peta, exabytes. | milhões de compras por dia
+.2 V_{velocidade} | velocidade | rapidez com que chegam e precisam ser processados. | registro no caixa em tempo real
+.3 V_{variedade} | variedade | formatos diferentes. | cupons, app, câmeras, redes sociais
+.4 V_{veracidade} | veracidade | confiabilidade e qualidade. | cadastros duplicados
+.5 V_{valor} | valor | utilidade para decidir. | o que repor amanhã
+::pic 🏔️ | volume
+::pic ⚡ | velocidade
+::pic 🧩 | variedade
+::pic ✅❓ | veracidade
+::pic 💰 | valor
+@@ Dados estruturados, semiestruturados e não estruturados
+::cot Na sua casa: a lista de compras em colunas (item, quantidade, preço) é estruturada; as mensagens do grupo da família, com nome, hora e texto livre, são semiestruturadas; as fotos e os áudios do grupo são não estruturados. Os três são dados, mas cada um pede uma ferramenta diferente.
+::fx Três tipos de dados
+\tex \text{dados} = [[1|\text{estruturados}]] \cup [[2|\text{semiestruturados}]] \cup [[3|\text{não estruturados}]]
+.1 \text{estruturados} | estruturados | linhas e colunas fixas; SQL. | planilha de compras
+.2 \text{semiestruturados} | semiestruturados | chaves e marcações, campos flexíveis (JSON, XML, logs). | mensagens com nome, hora e texto
+.3 \text{não estruturados} | não estruturados | sem esquema: precisam de pré-processamento. | fotos e áudios
+::pic 📊 | tabela: estruturado
+::pic {"id": 1} | JSON: semiestruturado
+::pic 🖼️🎙️🎬 | foto, áudio, vídeo: não estruturado
+@@ Computação distribuída e paralela
+::cot Organizar uma festa sozinho leva o dia todo. Com cinco amigos, cada um cuidando de uma parte (doces, salgados, bebidas, decoração, música), fica pronto bem antes. Mas, se um amigo pegar a parte mais demorada, todos esperam por ele; e combinar quem faz o quê também consome tempo.
+::fx Paralelismo de dados (dividir, processar, combinar)
+\tex \text{resultado} = [[3|\text{combinar}]]\big([[2|f]]([[1|\text{parte}_1]]), \ldots, [[2|f]]([[1|\text{parte}_p]])\big)
+.1 \text{parte}_k | parte k | pedaço dos dados entregue a um núcleo ou máquina. | 1 a 4, 5 a 8, 9 a 12
+.2 f | efe | a mesma operação aplicada em cada parte, ao mesmo tempo. | soma dos quadrados
+.3 \text{combinar} | combinar | junta os resultados parciais. | Reduce(`+`, parciais)
+::pic 🧑‍🍳 sozinho | sequencial: 10 h
+::pic 🧑‍🍳🧑‍🍳🧑‍🍳 | divide as tarefas
+::pic ⏱️ menos tempo | paralelo
+::pic 🐢 um atrasa | todos esperam o mais lento
+@@ MapReduce e Hadoop
+::cot Na apuração de uma eleição, cada seção conta os votos da sua urna (Map) e envia papeizinhos "candidato A: 1", "candidato B: 1"... A central junta os papeizinhos do mesmo candidato e soma (Reduce). Ninguém precisa carregar todas as urnas para um único lugar.
+::fx Map e Reduce na contagem de palavras
+\tex [[1|\text{Map}]]: \text{texto} \to (\text{palavra}, 1) \qquad [[2|\text{Reduce}]]: (\text{palavra}, [1, 1, \ldots]) \to (\text{palavra}, \textstyle\sum)
+.1 \text{Map} | map (mapear) | cada nó transforma o seu pedaço em pares chave-valor. | ("apple", 1), ("banana", 1), ("apple", 1)
+.2 \text{Reduce} | reduce (reduzir) | agrupa pela chave e combina os valores. | ("apple", 2), ("banana", 1)
+::pic 🗳️🗳️🗳️ | cada seção conta a sua urna
+::pic (A, 1) (B, 1) | pares chave-valor
+::pic 🧺 por candidato | agrupa pela chave
+::pic Σ | soma: o resultado
+@@ Computação em nuvem
+::cot Você não constrói uma usina para ter luz em casa: liga na tomada e paga pelo que usou. A nuvem faz o mesmo com computadores: você "liga" servidores, armazenamento ou um banco de dados quando precisa, paga pelas horas usadas e desliga quando acaba.
+::fx Custo na nuvem (pague pelo uso)
+\tex \text{custo} = [[1|\text{horas usadas}]] \times [[2|\text{preço por hora}]]
+.1 \text{horas usadas} | horas usadas | só o tempo em que o recurso ficou ligado. | 40 h em janeiro
+.2 \text{preço por hora} | preço por hora | valor cobrado pelo provedor. | R$ 0,50
+::nota Compare com o custo fixo de ter servidores próprios: em uso contínuo e intenso, a nuvem pode sair mais cara.
+::pic 🏭 | data centers remotos
+::pic 🔌 | acesso pela internet
+::pic 💸 pague pelo uso | pay-as-you-go
+::pic 📈📉 | aumenta ou diminui quando quiser
+@@ Data Lake e Data Warehouse
+::cot Num restaurante, o estoque recebe tudo do jeito que chega: caixas, sacos, peixe inteiro (data lake). A cozinha prepara e organiza em potes etiquetados, prontos para montar os pratos rapidamente (data warehouse). O caminho do estoque à bancada é o ETL.
+::fx Caminho dos dados
+\tex [[1|\text{fontes}]] \to [[2|\text{data lake}]] \xrightarrow{[[3|\text{ETL}]]} [[4|\text{data warehouse}]] \to \text{BI}
+.1 \text{fontes} | fontes | sistemas, sensores, planilhas, APIs, redes sociais. | vendas, app, câmeras
+.2 \text{data lake} | data lake (lago de dados) | guarda tudo bruto, em qualquer formato. | Google Cloud Storage
+.3 \text{ETL} | extração, transformação e carga | limpa, padroniza e organiza. | R, SQL, Dataflow
+.4 \text{data warehouse} | data warehouse (armazém de dados) | dados estruturados para consultas rápidas e relatórios. | BigQuery
+::pic 📦📦 | estoque bruto (lake)
+::pic 🔪🧼 | preparar (ETL)
+::pic 🫙🏷️ | potes etiquetados (warehouse)
+::pic 🍽️📊 | servir: relatórios e BI
+@@ ETL, ELT e pipeline de dados
+::cot Fazer suco de laranja para a semana: extrair (colher laranjas de vários pés), transformar (lavar, espremer, coar, adoçar) e carregar (encher as garrafas na geladeira). Se você anota a receita e os passos, qualquer pessoa repete o mesmo suco: isso é um pipeline.
+::fx ETL × ELT
+\tex \text{ETL}: [[1|E]] \to [[2|T]] \to [[3|L]] \qquad \text{ELT}: [[1|E]] \to [[3|L]] \to [[2|T]]
+.1 E | extract (extrair) | obter os dados das fontes e conferir o que chegou. | ler o CSV e a tabela do sistema
+.2 T | transform (transformar) | padronizar, integrar, limpar e criar atributos. | datas no mesmo formato, merge por id
+.3 L | load (carregar) | gravar no destino e conferir. | tabela no BigQuery
+::nota No ELT, a transformação acontece no próprio destino (ex.: SQL no BigQuery).
+::pic 🍊🌳 | extrair
+::pic 🧽🥤 | transformar
+::pic 🧊🍾 | carregar
+::pic 📝🔁 | receita = pipeline repetível
+@@ Business Intelligence e tipos de análise
+::cot O painel do carro junta dados de vários sensores e mostra o essencial: velocidade, combustível, temperatura. Olhando o painel, você sabe o que aconteceu (descritiva) e por quê (diagnóstica: o motor esquentou porque falta água); o GPS prevê a hora de chegada (preditiva) e sugere outra rota (prescritiva).
+::fx Do dado ao valor
+\tex [[1|\text{dados}]] \to [[2|\text{informação}]] \to [[3|\text{valor}]]
+.1 \text{dados} | dados | registros brutos. | leituras dos sensores
+.2 \text{informação} | informação | dados organizados e interpretados (painéis, KPIs). | "tanque na reserva"
+.3 \text{valor} | valor | decisão melhor. | parar no próximo posto
+::pic 📜 | o que aconteceu? (descritiva)
+::pic 🔍 | por quê? (diagnóstica)
+::pic 🔮 | o que vai acontecer? (preditiva)
+::pic 🧭 | o que fazer? (prescritiva)
+@@ BigQuery e Power BI
+::cot Imagine pedir a uma biblioteca do tamanho de uma cidade: "conte quantos livros de cada autor existem". Você escreve o pedido num papel (SQL), milhares de bibliotecários contam ao mesmo tempo (servidores do Google) e você recebe só a tabelinha final. Depois, monta com ela um painel bonito no Power BI.
+::fx Nome completo de uma tabela no BigQuery
+\tex \texttt{`}[[1|\text{projeto}]].[[2|\text{conjunto}]].[[3|\text{tabela}]]\texttt{`}
+.1 \text{projeto} | projeto | o projeto do Google Cloud. | bigquery-public-data
+.2 \text{conjunto} | conjunto de dados (dataset) | a "pasta" das tabelas. | covid19_tracking
+.3 \text{tabela} | tabela | a tabela consultada. | city_level_cases_and_deaths
+::nota O nome vai entre crases (`) no FROM da consulta.
+::pic 📝 SQL | você escreve o pedido
+::pic ☁️🖥️🖥️🖥️ | milhares de servidores
+::pic 📋 | volta só o resultado
+::pic 📊 Power BI | painel interativo
+@@ Escalabilidade, processamento em lotes e speedup
+::cot Num restaurante lotado, você pode comprar um fogão maior (escalar verticalmente) ou contratar mais cozinheiros com mais fogões (horizontalmente). Se a encomenda é enorme, cozinha-se em fornadas (lotes). E 4 cozinheiros não fazem o serviço 4 vezes mais rápido se todos dependem da mesma pia.
+::fx Speedup
+\tex S(p) = \frac{[[1|T_s]]}{[[2|T_p]]}
+.1 T_s | tê esse | tempo da execução sequencial. | 40 s
+.2 T_p | tê pê | tempo com p processos em paralelo. | 13 s com 4 processos
+::nota S = 1: sem ganho; S > 1: paralelo mais rápido; S < 1: paralelo mais lento. No exemplo: 40/13 ≈ 3,1 (não chega a 4 por causa dos custos de comunicação e das partes sequenciais).
+::pic 🍳 | fogão maior (vertical)
+::pic 🍳🍳🍳 | mais fogões (horizontal)
+::pic 🥧🥧 fornadas | lotes
+::pic ÷ | speedup = antes ÷ depois
+@@ Tipos e escalas de atributos
+::cot Na ficha de um paciente: tipo sanguíneo é nominal (A, B, O... sem ordem); nível de dor (leve, moderada, intensa) é ordinal; temperatura em °C é intervalar (40 °C não é "o dobro" de 20 °C); peso é racional (80 kg é o dobro de 40 kg). A escala diz quais contas fazem sentido.
+::fx Operações permitidas por escala
+\tex [[1|\text{nominal}]] \subset [[2|\text{ordinal}]] \subset [[3|\text{intervalar}]] \subset [[4|\text{racional}]]
+.1 \text{nominal} | nominal | só distinguir: = e ≠. | tipo sanguíneo
+.2 \text{ordinal} | ordinal | também ordenar: < e >. | dor leve < intensa
+.3 \text{intervalar} | intervalar | também somar e subtrair (sem zero absoluto). | temperatura em °C
+.4 \text{racional} | racional | também multiplicar e dividir (zero absoluto). | peso, batimentos
+::pic 🅰️🅱️🅾️ | nominal
+::pic 😐 < 😣 < 😫 | ordinal
+::pic 🌡️ °C | intervalar
+::pic ⚖️ 0 kg = nada | racional
+@@ Mineração de dados e KDD
+::cot Consultar "quantos litros de leite vendemos ontem" é só perguntar ao banco. Mineração é descobrir algo que ninguém perguntou: que quem compra fralda na sexta à noite também leva cerveja. O KDD é o processo inteiro que leva a essa descoberta, da escolha dos dados até a interpretação.
+::fx Suporte e confiança de uma regra (A ⇒ B)
+\tex \text{suporte} = \frac{[[1|n(A \cap B)]]}{[[2|n]]} \qquad \text{confiança} = \frac{[[1|n(A \cap B)]]}{[[3|n(A)]]}
+.1 n(A \cap B) | ene de A e B | cestas com os dois itens. | 3 cestas com fralda e cerveja
+.2 n | ene | total de cestas. | 5
+.3 n(A) | ene de A | cestas com o item A. | 3 com fralda
+::nota Suporte = 3/5 = 0,6; confiança = 3/3 = 1: todo mundo que levou fralda levou cerveja.
+::pic 🧷🍺 | fralda e cerveja
+::pic 🛒🛒🛒 | muitas cestas
+::pic % juntas | suporte
+::pic 🧷 ⇒ 🍺 | confiança
+@@ CRISP-DM
+::cot Organizar uma viagem: entender o objetivo (descansar? conhecer museus?), ver o que você tem (dinheiro, dias), preparar (reservas, malas), montar o roteiro, conferir se cabe no orçamento e então viajar e contar como foi. Se algo não fecha, você volta e refaz uma etapa: o CRISP-DM é esse roteiro para projetos de dados.
+::fx As seis fases
+\tex [[1|\text{negócio}]] \to [[2|\text{dados}]] \to [[3|\text{preparação}]] \to [[4|\text{modelagem}]] \to [[5|\text{avaliação}]] \to [[6|\text{implantação}]]
+.1 \text{negócio} | compreensão do negócio | necessidade e critério de sucesso. | prever atendimentos por dia
+.2 \text{dados} | compreensão dos dados | fontes, atributos, qualidade. | registros de atendimentos
+.3 \text{preparação} | preparação dos dados | limpar, integrar, transformar (maior esforço). | tratar NA e datas
+.4 \text{modelagem} | modelagem | escolher e ajustar métodos. | regressão
+.5 \text{avaliação} | avaliação | responde à pergunta? sem vazamento? | erro no teste
+.6 \text{implantação} | implantação e comunicação | relatório, painel ou modelo em uso. | painel para a gestão
+::nota As setas podem voltar: o processo é iterativo e cíclico.
+::pic 🎯 | 1. entender o negócio
+::pic 🔎 | 2. entender os dados
+::pic 🧹 | 3. preparar
+::pic 🧠 | 4. modelar
+::pic ✅ | 5. avaliar
+::pic 🚀 | 6. implantar e comunicar
+@@ Análise exploratória de dados (EDA)
+::cot Antes de cozinhar com ingredientes novos, você olha, cheira e prova cada um, e vê quais combinam. Na EDA você faz o mesmo com os dados: resume cada variável, procura erros, desenha gráficos e mede quais variáveis andam juntas.
+::fx Correlação de Pearson
+\tex r = \frac{[[1|\text{cov}(x, y)]]}{[[2|s_x\, s_y]]}
+.1 \text{cov}(x, y) | covariância de x e y | como x e y variam juntas (depende da escala). | pétala: comprimento × largura
+.2 s_x\, s_y | desvio de x vezes desvio de y | "padroniza" a covariância para ficar entre −1 e 1. | dp das duas medidas
+::nota Spearman é Pearson calculado nos postos (ordens); Kendall conta pares concordantes e discordantes. Na íris: 0,963; 0,938; 0,807.
+::pic 👀 | olhar cada variável
+::pic 📊 | gráficos
+::pic 🔗 | quem anda junto?
+::pic 🐞 | achar erros
+@@ Problemas de qualidade dos dados
+::cot Uma lista de convidados chega com nomes repetidos (duplicados), telefones em branco (ausentes), uma criança de 2 anos "pesando 60 kg" (inconsistente) e um convidado de 3,10 m de altura (ruído). Antes de mandar os convites, você limpa a lista; senão, convida gente duas vezes e esquece outras.
+::fx Os quatro problemas
+\tex \text{limpeza} = \{[[1|\text{ausentes}]],\ [[2|\text{duplicados}]],\ [[3|\text{inconsistentes}]],\ [[4|\text{atípicos}]]\}
+.1 \text{ausentes} | ausentes | valores faltando (NA): eliminar ou imputar. | telefone em branco
+.2 \text{duplicados} | duplicados | a mesma unidade mais de uma vez: excluir ou mesclar. | nome repetido
+.3 \text{inconsistentes} | inconsistentes | conflito lógico: corrigir ou tratar como NA. | criança de 2 anos com 60 kg
+.4 \text{atípicos} | atípicos | ruído (erro) ou outlier (legítimo). | 3,10 m de altura
+::pic 👯 | duplicados
+::pic ⬜ | ausentes (NA)
+::pic 👶 60 kg?! | inconsistentes
+::pic 📏 3,10 m | atípicos (ruído ou outlier)
+@@ Normalização e padronização
+::cot Para escolher um apartamento você compara preço (R$ 300.000), área (70 m²) e quartos (2). Se somar tudo do jeito que está, o preço manda sozinho. Colocando cada medida na mesma régua (0 a 1, ou "quantos desvios acima da média"), cada uma passa a pesar de forma justa.
+::fx Normalização min-max
+\tex x' = \frac{x - [[1|\min]]}{[[2|\max]] - [[1|\min]]}
+.1 \min | mínimo | menor valor do atributo (no treino). | 150 cm
+.2 \max | máximo | maior valor do atributo (no treino). | 200 cm
+::pic 📏 150…200 | escala original
+::pic ➖ mín | desloca
+::pic ÷ amplitude | encolhe
+::pic 0…1 | nova régua
+::fx Padronização (z-score)
+\tex z = \frac{x - [[1|\bar{x}]]}{[[2|s]]}
+.1 \bar{x} | xis barra | média do atributo (no treino). | 172 cm
+.2 s | esse | desvio padrão do atributo (no treino). | 19,2 cm
+::pic x̄ ➖ | centra na média
+::pic ÷ s | em desvios
+::pic −3…3 | z-score
+::pic ⚖️ | todos com o mesmo peso
+@@ Codificação e discretização
+::cot Num formulário, "escolaridade" tem ordem natural: fundamental, médio, superior, pós (vira 0, 1, 2, 3). "Cidade" não tem ordem: dar 1 para Goiânia e 3 para Anápolis seria dizer que Anápolis vale o triplo. Por isso cada cidade ganha a sua coluna de 0 e 1 (one-hot). E idade pode virar faixa: criança, adulto, idoso.
+::fx One-hot encoding
+\tex \text{one-hot}(x) = \big([[1|\mathbb{1}_{x = c_1}]],\ \ldots,\ [[2|\mathbb{1}_{x = c_K}]]\big)
+.1 \mathbb{1}_{x = c_1} | indicadora de x igual a c um | 1 se x é a categoria c₁, senão 0. | cidade = Anápolis → 1
+.2 \mathbb{1}_{x = c_K} | indicadora da última categoria | uma coluna para cada uma das K categorias. | cidade = Rio Verde → 0
+::pic 🎓 0 1 2 3 | ordinal
+::pic 🏙️ → [0 1 0] | one-hot
+::pic 🔢 → 🏷️ | discretização
+@@ Engenharia de atributos e redução de dimensionalidade
+::cot Para prever se um bolo vai crescer, "proporção de fermento por farinha" diz mais que as duas quantidades soltas (criar atributo). E anotar 500 detalhes da cozinha, como a cor do pano de prato, só confunde: escolha o que importa (seleção) ou resuma em poucos indicadores (projeção).
+::fx TF-IDF
+\tex \text{TF-IDF}(t, d) = [[1|\text{TF}(t, d)]] \times [[2|\log\frac{N}{n_t}]]
+.1 \text{TF}(t, d) | frequência do termo | quantas vezes a palavra t aparece no documento d, dividido pelo total de palavras de d. | "dados" em d1: 2/3
+.2 \log\frac{N}{n_t} | log de N sobre n t (IDF) | raridade: N documentos, nₜ com a palavra. Palavra em todos os documentos → IDF = 0. | log(3/2) = 0,405
+::pic 📄📄📄 | documentos
+::pic 🔢 contar palavras | Bag of Words
+::pic ⭐ raras valem mais | IDF
+::pic ✖️ | TF × IDF
+@@ Dados desbalanceados
+::cot Um detector de incêndio que nunca apita "acerta" 99,9% dos dias, porque quase nunca há incêndio. Mas é inútil: falha justamente no dia que importa. Com classes desbalanceadas, a acurácia engana e é preciso tratar os dados ou olhar outras métricas.
+::fx Acurácia balanceada
+\tex \text{acurácia balanceada} = \frac{[[1|\text{sensibilidade}]] + [[2|\text{especificidade}]]}{2}
+.1 \text{sensibilidade} | sensibilidade (recall) | acerto na classe positiva (rara). | 0 fraudes detectadas de 10 → 0
+.2 \text{especificidade} | especificidade | acerto na classe negativa (comum). | 990 de 990 → 1
+::nota "Sempre ok": acurácia 0,99, mas acurácia balanceada (0 + 1)/2 = 0,5, igual a um chute.
+::pic 🔥 1 em 1000 | classe rara
+::pic 😴 sempre "não" | acerta 99,9%...
+::pic ⚖️ | olhar as duas classes
+::pic ⬆️ minoria · ⬇️ maioria | balancear o treino
+@@ Aprendizado supervisionado, não supervisionado e por reforço
+::cot Supervisionado é estudar com o gabarito: fotos de frutas já etiquetadas "maçã" e "laranja". Não supervisionado é receber uma caixa de frutas sem etiqueta e separá-las em grupos parecidos. Reforço é ensinar um cachorro: petisco quando acerta, nada quando erra.
+::fx Com e sem rótulo
+\tex \text{supervisionado}: ([[1|X]], [[2|y]]) \to h \qquad \text{não supervisionado}: [[1|X]] \to \text{grupos}
+.1 X | xis maiúsculo | as features (entradas) de cada objeto. | cor, peso e formato da fruta
+.2 y | ípsilon | o rótulo (saída conhecida): classe ou número. | "maçã"
+::pic 🍎🏷️ | supervisionado: com rótulo
+::pic 🍎🍊❓ | não supervisionado: sem rótulo
+::pic 🐶🦴 | reforço: recompensa
+@@ Regressão linear simples
+::cot Uma corrida de táxi custa uma bandeirada fixa mais um valor por quilômetro. Olhando várias corridas antigas (km, preço), a regressão descobre a reta: θ₀ é a bandeirada e θ₁ o preço por km. Com ela, você prevê o preço de uma corrida nova.
+::fx Hipótese (a reta)
+\tex h(x) = [[1|\theta_0]] + [[2|\theta_1]]\,[[3|x]]
+.1 \theta_0 | teta zero | intercepto: onde a reta corta o eixo y. | bandeirada (R$ 5)
+.2 \theta_1 | teta um | inclinação: quanto y sobe por unidade de x. | R$ 3 por km
+.3 x | xis | a entrada (feature). | 10 km
+::pic 🚕 | corridas antigas
+::pic 📍📍📍 | pontos (km, preço)
+::pic 📈 | a reta que passa no meio
+::pic 🔮 | prevê a corrida nova
+::fx Erro quadrático médio
+\tex MSE = \frac{1}{[[1|m]]}\sum_{i=1}^{m}\big([[2|y_i]] - [[3|h(x_i)]]\big)^2
+.1 m | eme | número de amostras. | 3 imóveis
+.2 y_i | ípsilon i | valor real. | R$ 329.900
+.3 h(x_i) | agá de xis i | valor previsto pela reta. | R$ 339.900
+::pic ↕️ | desvio de cada ponto
+::pic ² | ao quadrado
+::pic ➗ m | média
+::pic ⬇️ | escolhe θ que deixa o MSE mínimo
+@@ Gradiente descendente
+::cot Descer uma montanha num nevoeiro: você sente com o pé para que lado o chão desce mais e dá um passo para lá. Repete até chegar ao fundo do vale. Passos enormes fazem você pular de um lado para o outro; passos minúsculos levam o dia todo.
+::fx Regra de atualização
+\tex \theta_j := \theta_j - [[1|\alpha]]\,[[2|\frac{\partial J}{\partial \theta_j}]]
+.1 \alpha | alfa | taxa de aprendizagem: o tamanho do passo. | 0,05
+.2 \frac{\partial J}{\partial \theta_j} | derivada parcial de J em relação a teta j | inclinação do custo nessa direção (o gradiente). | média de (h − y)·x
+::nota O sinal de menos faz andar para o lado em que o custo DIMINUI.
+::pic 🏔️🌫️ | montanha no nevoeiro
+::pic 🦶 sente a inclinação | gradiente
+::pic 👣 passo de tamanho α | atualização
+::pic 🏁 fundo do vale | custo mínimo
+@@ Regressão linear múltipla
+::cot O preço de um carro usado depende do ano, da quilometragem, do modelo e do estado de conservação, tudo ao mesmo tempo. A regressão múltipla dá um peso para cada fator e soma: é uma "receita" de preço com vários ingredientes.
+::fx Modelo com várias entradas
+\tex h(x) = [[1|\theta_0]] + [[2|\theta_1 x_1 + \theta_2 x_2 + \cdots + \theta_n x_n]]
+.1 \theta_0 | teta zero | intercepto. | valor base
+.2 \theta_1 x_1 + \cdots + \theta_n x_n | soma dos efeitos | cada θⱼ é o efeito de xⱼ com as outras variáveis fixas. | −0,04 por mil km rodados
+::pic 🚗 ano | ingrediente 1
+::pic 🛣️ km | ingrediente 2
+::pic ✨ estado | ingrediente 3
+::pic ➕ | soma com pesos = preço
+@@ Regressão logística
+::cot Um aplicativo estima a chance de chover: com céu limpo, perto de 0%; com nuvens chegando, a chance sobe depressa; com tempo fechado, perto de 100%. A curva em S (sigmoide) transforma "quantidade de nuvens" em probabilidade; acima de 50%, o app avisa: leve guarda-chuva.
+::fx Função sigmoide
+\tex g(z) = \frac{1}{1 + e^{-[[1|z]]}}, \quad [[1|z]] = [[2|\theta_0 + \theta_1 x_1 + \cdots]]
+.1 z | zê | soma ponderada das entradas (a "nota" do caso). | 12,04 − 4,02 × peso
+.2 \theta_0 + \theta_1 x_1 + \cdots | combinação linear | a mesma forma da regressão linear. | z = −2 − x₁ + x₂
+::nota g(0) = 0,5: a fronteira de decisão é z = 0.
+::pic ☀️ 0% | z muito negativo
+::pic ⛅ 50% | z = 0
+::pic 🌧️ 100% | z muito positivo
+::pic ☂️ se ≥ 50% | classifica como 1
+@@ Árvore de decisão
+::cot No jogo "Quem é?", boas perguntas ("usa óculos?") dividem os suspeitos em grupos bem separados e você acerta com poucas perguntas. A árvore de decisão escolhe, a cada passo, a pergunta que mais "arruma" os grupos: a de maior ganho de informação.
+::fx Entropia de um grupo
+\tex \text{info}(T) = -\sum_{j} [[1|p_j]] \log_2 [[1|p_j]]
+.1 p_j | pê j | proporção da classe j no grupo. | 9/14 joga, 5/14 não joga
+::nota Grupo puro: entropia 0. Metade/metade: entropia 1. Exemplo do tênis: 0,940.
+::pic 🧺 misturado | entropia alta
+::pic 🧺 puro | entropia 0
+::pic ❓ | a pergunta que mais separa
+::pic 🌳 | vira um nó
+::fx Ganho de informação
+\tex \text{Ganho} = [[1|\text{info}(T)]] - \sum_i [[2|\frac{|T_i|}{|T|}]]\,[[3|\text{info}(T_i)]]
+.1 \text{info}(T) | entropia antes | bagunça do grupo antes da divisão. | 0,940
+.2 \frac{|T_i|}{|T|} | fração do ramo i | peso de cada ramo (tamanho relativo). | 5/14, 4/14, 5/14
+.3 \text{info}(T_i) | entropia do ramo i | bagunça depois de dividir. | sol 0,971; nublado 0; chuva 0,971
+::nota Ganho do atributo céu = 0,940 − 0,694 = 0,246: o maior, então céu é a raiz.
+::pic 🌀 antes | entropia inicial
+::pic ✂️ | divide pelo atributo
+::pic 🙂 depois | entropia média dos ramos
+::pic 🏆 maior ganho | escolhido
+@@ Random Forest
+::cot Para descobrir o melhor caminho até um lugar, você pergunta a 200 pessoas, cada uma conhecendo partes diferentes da cidade, e segue o que a maioria disse. Uma pessoa pode errar feio; a maioria de 200 erra muito menos. Cada árvore da floresta é uma dessas pessoas.
+::fx Previsão da floresta
+\tex \hat{y} = [[1|\text{maioria}]]\{[[2|h_1(x), h_2(x), \ldots, h_B(x)]]\}
+.1 \text{maioria} | voto da maioria | classe mais votada (na regressão: média). | "A" com 129 de 200 votos
+.2 h_1(x), \ldots, h_B(x) | previsões das B árvores | cada árvore treinada com amostra e atributos sorteados. | B = 200
+::pic 🌳🌳🌳🌳 | muitas árvores diferentes
+::pic 🗳️ | cada uma vota
+::pic 🏆 maioria | previsão final
+::pic 💪 | erra menos que uma só
+@@ k-vizinhos mais próximos (kNN)
+::cot Você se mudou e quer saber se o bairro é tranquilo. Pergunta aos 5 vizinhos mais próximos: 4 dizem que sim, então você conclui que sim. O kNN classifica um ponto novo do mesmo jeito: pela "opinião" dos k pontos mais parecidos com ele.
+::fx Distância euclidiana
+\tex d(x, y) = \sqrt{\sum_{i=1}^{n} ([[1|x_i - y_i]])^2}
+.1 x_i - y_i | diferença na coordenada i | o quanto os dois pontos diferem em cada atributo. | 3 − 1 = 2
+::nota Manhattan troca o quadrado e a raiz por módulos: Σ|xᵢ − yᵢ|. Minkowski generaliza com o expoente p.
+::pic 📍 novo | ponto a classificar
+::pic 📏 | distância até todos
+::pic 🏠🏠🏠 | os k mais perto
+::pic 🗳️ | maioria decide
+@@ Redes neurais: perceptron e MLP
+::cot Um porteiro decide quem entra somando pontos: +2 se tem convite, +1 se está bem vestido, −3 se está sem documento; se a soma passa do limite, entra. Esse é o perceptron. Quando erra, ele ajusta os pesos dos critérios. Para regras mais complicadas, monta-se uma equipe de porteiros em camadas (MLP).
+::fx Saída do perceptron
+\tex s = f\Big(\sum_{i=0}^{n} [[1|w_i]]\,[[2|x_i]]\Big)
+.1 w_i | dáblio i | peso da entrada i (w₀ é o viés). | +2 para "tem convite"
+.2 x_i | xis i | entrada i (x₀ = 1). | 1 = tem convite
+::nota f é a função de ativação (degrau: 1 se a soma ≥ 0).
+::pic ➕ | soma ponderada
+::pic 🚪 | ativação: entra ou não
+::pic 🔁 | ajusta os pesos quando erra
+::pic 🧠 camadas | MLP
+::fx Ajuste dos pesos
+\tex \Delta w_i = [[1|\eta]] \cdot [[2|x_i]] \cdot [[3|E]]
+.1 \eta | eta | taxa de aprendizagem. | 0,1
+.2 x_i | xis i | entrada i. | 1
+.3 E | é | erro: valor desejado − saída. | 1 − 0 = 1
+::pic ❌ | errou
+::pic E = y − s | mede o erro
+::pic Δw | ajusta o peso
+::pic ✅ | até acertar
+@@ Agrupamento k-means
+::cot Uma pizzaria quer abrir 3 pontos de entrega. Começa com 3 lugares quaisquer, cada cliente fica com o ponto mais próximo, e depois cada ponto se muda para o centro dos seus clientes. Repete até ninguém mais trocar de ponto: os 3 grupos de clientes são os clusters.
+::fx Função custo do k-means (WCSS)
+\tex J = \sum_{k=1}^{K} \sum_{x \in S_k} \lVert [[1|x - \mu_k]] \rVert^2
+.1 x - \mu_k | xis menos mi cá | distância do ponto x ao centroide do seu grupo. | cliente até o ponto de entrega
+::nota O k-means minimiza J; o "cotovelo" do gráfico J × k sugere o número de grupos.
+::pic 📍📍📍 | 3 centroides iniciais
+::pic 🏠➡️📍 | cada um vai ao mais perto
+::pic 📍➡️⊕ | centroide vai ao centro
+::pic 🔁 | repete até parar
+@@ Análise de componentes principais (PCA)
+::cot Para mandar a foto de uma escultura, você procura o ângulo que mostra mais detalhes numa imagem 2D. O PCA faz isso com os dados: encontra as direções em que eles mais variam e descreve tudo com poucos "ângulos" (componentes), perdendo o mínimo de informação.
+::fx Proporção da variância explicada
+\tex \text{prop}_k = \frac{[[1|\lambda_k]]}{[[2|\sum_j \lambda_j]]}
+.1 \lambda_k | lambda cá | variância do componente k (autovalor). | 1,708² = 2,92
+.2 \sum_j \lambda_j | soma das lambdas | variância total (= nº de atributos, se padronizados). | 4
+::nota Íris: PC1 explica 73% e PC1 + PC2 explicam 95,8%.
+::pic 🗿 | dados em várias dimensões
+::pic 📸 melhor ângulo | componente 1
+::pic 📸 segundo ângulo | componente 2
+::pic 95% em 2D | quase toda a informação
+@@ Treino, teste e validação cruzada
+::cot Um aluno que decora as respostas de uma lista e faz a prova com AS MESMAS questões tira 10 sem ter aprendido. Para saber se aprendeu, a prova precisa ter questões novas. Na validação cruzada, a turma é dividida em 5 grupos de questões e cada grupo vira "prova" uma vez.
+::fx Erro na validação cruzada k-fold
+\tex \text{erro}_{CV} = \frac{1}{[[1|k]]}\sum_{i=1}^{[[1|k]]} [[2|\text{erro}_i]]
+.1 k | cá | número de partes (folds). | 5
+.2 \text{erro}_i | erro i | erro no fold i, com o modelo treinado nos outros k − 1. | RMSE 2,13; 4,43; 3,38...
+::pic 📚 | dados
+::pic ✂️ 5 partes | folds
+::pic 📝 cada parte vira prova | treina nas outras
+::pic ➗ média | erro estimado
+@@ Matriz de confusão e métricas de classificação
+::cot Um teste de gravidez de farmácia: positivo e grávida é verdadeiro positivo; positivo sem gravidez, falso positivo (susto à toa); negativo estando grávida, falso negativo (o erro mais perigoso aqui). Cada métrica responde a uma pergunta diferente sobre esses acertos e erros.
+::fx Sensibilidade (recall) e precisão
+\tex \text{recall} = \frac{[[1|TP]]}{[[1|TP]] + [[2|FN]]} \qquad \text{precisão} = \frac{[[1|TP]]}{[[1|TP]] + [[3|FP]]}
+.1 TP | verdadeiros positivos | positivos que o modelo acertou. | 3
+.2 FN | falsos negativos | positivos que o modelo deixou passar. | 2
+.3 FP | falsos positivos | negativos que o modelo acusou como positivos. | 1
+::nota Recall = 3/5 = 0,6; precisão = 3/4 = 0,75.
+::pic ✅➕ TP | acertou positivo
+::pic ❌➕ FP | alarme falso
+::pic ❌➖ FN | deixou passar
+::pic ✅➖ TN | acertou negativo
+::fx F1
+\tex F_1 = \frac{2 \cdot [[1|\text{precisão}]] \cdot [[2|\text{recall}]]}{[[1|\text{precisão}]] + [[2|\text{recall}]]}
+.1 \text{precisão} | precisão | dos apontados como positivos, quantos eram. | 0,75
+.2 \text{recall} | recall | dos positivos, quantos foram achados. | 0,6
+::nota F1 = 2 × 0,75 × 0,6 / 1,35 = 0,667: média harmônica, fica perto do MENOR dos dois.
+::pic 🎯 precisão | não acusar à toa
+::pic 🔦 recall | não deixar passar
+::pic ⚖️ | equilíbrio
+::pic F1 | uma nota só
+@@ Métricas de regressão (MAE, RMSE e R²)
+::cot A previsão do tempo errou a temperatura por 1, 2, 0 e 9 graus em quatro dias. O MAE diz que ela erra 3 graus em média. O RMSE, que pune mais o dia do erro de 9, dá 4,6. O R² compara com quem sempre "chuta" a temperatura média: aqui, a previsão foi pior que o chute (R² negativo).
+::fx Raiz do erro quadrático médio
+\tex RMSE = \sqrt{\frac{1}{n}\sum ([[1|y_i - \hat{y}_i]])^2}
+.1 y_i - \hat{y}_i | ípsilon i menos ípsilon chapéu i | erro de cada previsão. | 30 − 39 = −9
+::pic ↕️ | erros
+::pic ² | ao quadrado (pesa os grandes)
+::pic ➗ n | média
+::pic √ | volta à unidade de y
+::fx Coeficiente de determinação
+\tex R^2 = 1 - \frac{[[1|\sum (y_i - \hat{y}_i)^2]]}{[[2|\sum (y_i - \bar{y})^2]]}
+.1 \sum (y_i - \hat{y}_i)^2 | soma dos quadrados dos resíduos | erro do modelo. | 86
+.2 \sum (y_i - \bar{y})^2 | soma dos quadrados total | erro de quem chuta sempre a média. | 56,75
+::nota R² = 1 − 86/56,75 = −0,515: pior que a média.
+::pic 🤖 erro do modelo | resíduos
+::pic 🎲 erro da média | chute
+::pic 1 − razão | R²
+::pic 1 = perfeito | 0 = igual à média

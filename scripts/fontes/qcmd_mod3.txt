@@ -1,0 +1,102 @@
+@G BigQuery: SQL na nuvem | #48cae4 | O SQL do Google BigQuery é o mesmo SELECT ... FROM ... WHERE ... GROUP BY que você já conhece, com nomes de tabela completos e funções próprias para datas. Aqui também estão o CASE WHEN e a contagem condicional, muito usados nas aulas. Os exemplos rodam no banco de treino da plataforma (SQLite); as diferenças para o BigQuery aparecem em cada item. Material: Fundamentos de Big Data, Aulas 7, 8 e 10.
+@@ CASE WHEN
+::k SQL (SQLite e BigQuery)
+::f Fundamentos de Big Data · Aula 8
+::o Cria uma coluna com lógica condicional dentro da consulta: avalia as condições WHEN em ordem e devolve o THEN da primeira verdadeira; se nenhuma valer, devolve o ELSE. É o ifelse()/case_when() do SQL.
+::q Na aula: categorizar cidades da Califórnia em "Alto" (mais de 2.000 casos), "Moderado" (entre 1.000 e 2.000) e "Baixo".
+::s
+SELECT coluna,
+  CASE
+    WHEN condição1 THEN 'valor1'
+    WHEN condição2 THEN 'valor2'
+    ELSE 'valor_padrão'
+  END AS nova_coluna
+FROM tabela
+::e
+SELECT nome, data_nasc,
+  CASE
+    WHEN data_nasc < '1960-01-01' THEN 'nascido antes de 1960'
+    WHEN data_nasc < '1980-01-01' THEN 'de 1960 a 1979'
+    ELSE '1980 ou depois'
+  END AS geracao
+FROM PACIENTE
+ORDER BY data_nasc
+::r
+           nome  data_nasc               geracao
+1  Márcia Rocha 1952-03-18 nascido antes de 1960
+2 Carlos Mendes 1956-09-03 nascido antes de 1960
+3 Beatriz Costa 1968-07-25        de 1960 a 1979
+4     Ana Silva 1981-04-12        1980 ou depois
+5  José Almeida 1985-11-30        1980 ou depois
+::a As condições são testadas em ordem: a primeira verdadeira "ganha". Coloque as mais restritivas primeiro.
+::a Sem ELSE, os casos que não se encaixam em nenhum WHEN viram NULL.
+::v COUNT(CASE WHEN ...) (contagem condicional) | if_else() | case_when() | WHERE
+@@ COUNT(CASE WHEN ...) (contagem condicional)
+::k SQL (SQLite e BigQuery)
+::f Fundamentos de Big Data · Aula 8
+::o Conta, numa mesma consulta, quantos registros atendem a cada condição: o CASE devolve 1 quando a condição vale (e NULL senão), e o COUNT só conta os não nulos. Com GROUP BY, faz uma "tabela cruzada" em SQL.
+::q Aula: COUNT(CASE WHEN cases_total > 10000 THEN 1 END) AS dias_mais_que_10k_casos, por localidade.
+::s
+SELECT grupo,
+  COUNT(CASE WHEN condição THEN 1 END) AS qtd_sim,
+  COUNT(CASE WHEN NOT condição THEN 1 END) AS qtd_nao
+FROM tabela
+GROUP BY grupo
+::e
+SELECT cidade,
+  COUNT(CASE WHEN sexo = 'F' THEN 1 END) AS mulheres,
+  COUNT(CASE WHEN sexo = 'M' THEN 1 END) AS homens,
+  COUNT(*) AS total
+FROM PACIENTE
+GROUP BY cidade
+ORDER BY cidade
+::r
+    cidade mulheres homens total
+1 Anápolis        0      1     1
+2 Brasília        2      0     2
+3  Goiânia        1      1     2
+::a SUM(CASE WHEN condição THEN 1 ELSE 0 END) dá o mesmo resultado.
+::v CASE WHEN | COUNT, SUM, AVG, MIN e MAX | GROUP BY
+@@ EXTRACT() e FORMAT_DATE() (BigQuery)
+::k SQL (BigQuery) · strftime() no SQLite
+::f Fundamentos de Big Data · Aula 8
+::o No BigQuery, EXTRACT(DAY | MONTH | YEAR FROM data) tira uma parte da data como número, e FORMAT_DATE('%d-%m-%Y', data) transforma a data em texto no formato escolhido. No SQLite (o banco de treino daqui), o equivalente é strftime().
+::q BigQuery: SELECT date, EXTRACT(MONTH FROM date) AS mes, FORMAT_DATE('%d-%m-%Y', date) AS data_formatada FROM ... . SQLite: strftime('%m', data), strftime('%d-%m-%Y', data).
+::s
+-- BigQuery
+SELECT EXTRACT(YEAR FROM data) AS ano, FORMAT_DATE('%d-%m-%Y', data) AS data_br FROM tabela
+-- SQLite (equivalente)
+SELECT CAST(strftime('%Y', data) AS INTEGER) AS ano, strftime('%d-%m-%Y', data) AS data_br FROM tabela
+::e
+SELECT id_internacao, data_entrada,
+  CAST(strftime('%m', data_entrada) AS INTEGER) AS mes,
+  CAST(strftime('%Y', data_entrada) AS INTEGER) AS ano,
+  strftime('%d-%m-%Y', data_entrada) AS data_formatada
+FROM INTERNACAO
+::r
+  id_internacao data_entrada mes  ano data_formatada
+1             1   2024-01-10   1 2024     10-01-2024
+2             2   2024-01-12   1 2024     12-01-2024
+3             3   2024-02-03   2 2024     03-02-2024
+4             4   2024-03-01   3 2024     01-03-2024
+5             5   2024-03-15   3 2024     15-03-2024
+::a Códigos de formato: %d dia, %m mês, %Y ano com 4 dígitos, %y com 2. FORMAT_DATE devolve TEXTO: para fazer contas, use a data original ou o EXTRACT.
+::v CASE WHEN | GROUP BY | format() | year(), month() e day()
+@@ Nome de tabela no BigQuery (`projeto.dataset.tabela`)
+::k SQL (BigQuery)
+::f Fundamentos de Big Data · Aulas 8 e 10
+::o No BigQuery, toda tabela pertence a um conjunto de dados (dataset), que pertence a um projeto. No FROM, escreve-se o nome completo entre crases: `projeto.dataset.tabela`. Bases públicas ficam no projeto bigquery-public-data.
+::q FROM `bigquery-public-data.covid19_tracking.city_level_cases_and_deaths`. Para consultar pelo R, use uma tabela de um projeto SEU: `meu-projeto.covidPrivado.casos`.
+::s
+SELECT colunas
+FROM `projeto.conjunto_de_dados.tabela`
+WHERE ...
+::e
+SELECT state, SUM(cases_total) AS total_casos, SUM(deaths_total) AS total_mortes
+FROM `bigquery-public-data.covid19_tracking.city_level_cases_and_deaths`
+GROUP BY state
+ORDER BY total_casos DESC
+LIMIT 10
+::a Esta consulta só roda no console do BigQuery (ou pelo R/Power BI com o seu projeto), não no banco de treino daqui.
+::a As crases são obrigatórias quando o nome tem hífen (como bigquery-public-data).
+::v bq_project_query() e bq_table_download() (bigrquery) | GROUP BY | SELECT e FROM | C:BigQuery e Power BI

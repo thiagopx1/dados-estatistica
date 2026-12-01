@@ -753,3 +753,815 @@ f1..4 row 12 72 6
 > Neyman manda os fiscais para onde há mais variação: as grandes.
 f1..4 row 66 72 8 a=bounce
 ny 50 86 a=pop
+
+@@ Big Data e os 5 Vs
+::cena O supermercado que não para
++ v1 🏔️ 9 "Volume"
++ v2 ⚡ 9 "Velocidade"
++ v3 🧩 9 "Variedade"
++ v4 🔍 9 "Veracidade"
++ v5 💰 9 "Valor"
++ t1 "milhões/dia" 2.4 #9aa1b4
++ t2 "na hora do caixa" 2.4 #9aa1b4
++ t3 "cupom, app, câmera" 2.4 #9aa1b4
++ t4 "duplicados?" 2.4 #9aa1b4
++ t5 "o que repor ✅" 2.4 #7ee07e
+> Uma rede de supermercados gera dados o tempo todo. Eles têm 5 características.
+v1 10 34 a=pop
+t1 10 52
+> Muitos dados (volume)...
+v1 a=pulse
+> ... chegando o tempo todo (velocidade)...
+v2 30 34 a=pop
+t2 30 64
+> ... de vários formatos (variedade)...
+v3 50 34 a=pop
+t3 50 52
+> ... nem sempre confiáveis (veracidade)...
+v4 70 34 a=pop
+t4 70 64
+> ... e que só importam se gerarem decisão (valor).
+v5 90 34 a=bounce
+t5 90 64
+
+@@ Dados estruturados, semiestruturados e não estruturados
+::cena O celular da família
++ tb 📊 12 "lista de compras"
++ js 💬 12 "mensagens do grupo"
++ ft 🖼️ 12 "fotos e áudios"
++ e1 "ESTRUTURADO" 2.6 #4aa3ff
++ e2 "SEMIESTRUTURADO" 2.6 #ffd166
++ e3 "NÃO ESTRUTURADO" 2.6 #ff9f43
++ fe "cada tipo pede uma ferramenta: SQL, NoSQL, data lake" 2.6 #7ee07e
+> No celular há três tipos de dados.
+tb 18 34
+js 50 34
+ft 82 34
+> A lista de compras tem colunas fixas: item, quantidade, preço.
+e1 18 58
+tb a=pulse
+> As mensagens têm nome, hora e texto livre: algo de estrutura, mas flexível (como JSON).
+tb a=-
+e2 50 68
+js a=pulse
+> Fotos e áudios não têm estrutura nenhuma.
+js a=-
+e3 82 58
+ft a=pulse
+> Cada tipo precisa de uma ferramenta diferente.
+ft a=-
+fe 50 86 a=pop
+
+@@ Computação distribuída e paralela
+::cena Arrumando a festa
++ eu 🧑 9
++ a1..4 🧑 7
++ t1 "sozinho: 10 horas 🐢" 2.8 #ff9f43
++ t2 "dividindo: cada um faz uma parte" 2.8 #4aa3ff
++ t3 "pronto bem antes ⚡ (mas todos esperam o mais lento)" 2.6 #7ee07e
++ cl ⏰ 8
+> Arrumar a festa sozinho leva o dia todo.
+eu 50 30
+cl 70 30 a=shake
+t1 50 52
+> Chamamos amigos e dividimos o trabalho: cada um com uma parte.
+eu 18 30
+cl o=0
+a1..4 row 34 30 16
+t2 50 64
+> Todos trabalham ao mesmo tempo: o paralelismo.
+a1..4 a=bounce
+> Termina bem antes. Mas, se alguém pega a parte mais demorada, todos esperam por ele.
+t3 50 78 a=pop
+
+@@ MapReduce e Hadoop
+::cena Apuração dos votos
++ u1 🗳️ 8 "seção 1"
++ u2 🗳️ 8 "seção 2"
++ u3 🗳️ 8 "seção 3"
++ m1 "(A,1) (B,1) (A,1)" 2.4 #4aa3ff
++ m2 "(B,1) (A,1)" 2.4 #4aa3ff
++ m3 "(A,1) (B,1) (B,1)" 2.4 #4aa3ff
++ ra "A: 1 + 1 + 1 + 1 = 4" 3 #7ee07e
++ rb "B: 1 + 1 + 1 + 1 = 4" 3 #ffd166
++ tm "MAP: cada seção gera pares (chave, 1)" 2.6 #4aa3ff
++ tr "REDUCE: junta por candidato e soma" 2.6 #7ee07e
+> Cada seção eleitoral tem a sua urna.
+u1 18 22
+u2 50 22
+u3 82 22
+> MAP: cada seção conta a sua urna e produz pares (candidato, 1).
+m1 18 40
+m2 50 40
+m3 82 40
+tm 50 54
+> REDUCE: a central agrupa os pares pelo candidato e soma.
+ra 50 68 a=pop
+rb 50 78 a=pop
+tr 50 90
+> Ninguém precisou levar todas as urnas para um só lugar.
+u1 a=bounce
+u2 a=bounce
+u3 a=bounce
+
+@@ Computação em nuvem
+::cena Luz na tomada
++ us 🏭 12 "usina"
++ ca 🏠 10 "sua casa"
++ to 🔌 7
++ dc ☁️ 14 "data center"
++ pc 💻 9 "você"
++ t1 "ninguém constrói uma usina para ter luz" 2.6 #9aa1b4
++ t2 "liga quando precisa e paga o que usou" 2.6 #ffd166
++ t3 "nuvem: servidores por aluguel, pela internet ☁️" 2.6 #4aa3ff
+> Ninguém constrói uma usina em casa para ter luz.
+us 20 26
+ca 80 26
+t1 50 48
+> Você liga na tomada e paga pelo que consumiu.
+to 50 26 a=pulse
+t2 50 58
+> A nuvem faz o mesmo com computadores: data centers remotos acessados pela internet.
+us o=0
+ca o=0
+to o=0
+t1 o=0
+t2 o=0
+dc 30 26 a=pop
+pc 72 26
+t3 50 60
+> Precisou de mais? Liga mais servidores. Acabou? Desliga e para de pagar.
+dc a=pulse s=1.3
+
+@@ Data Lake e Data Warehouse
+::cena O estoque e a cozinha
++ cx1..4 📦 6
++ lk "DATA LAKE: tudo bruto" 2.4 #4aa3ff
++ et 🔪 8 "ETL"
++ pt1..4 🫙 6
++ dw "WAREHOUSE: organizado" 2.4 #7ee07e
++ bi 📊 9 "relatórios"
+> No restaurante, o estoque recebe tudo do jeito que chega: caixas, sacos, peixe inteiro.
+cx1..4 grid 12 28 9 14 2
+lk 24 60
+> A cozinha prepara: lava, corta, separa (o ETL).
+et 50 34 a=spin
+> E guarda em potes etiquetados, prontos para os pratos.
+et a=-
+pt1..4 grid 70 28 9 14 2
+dw 76 60
+> Com tudo organizado, montar os pratos (os relatórios) é rápido.
+bi 50 80 a=bounce
+
+@@ ETL, ELT e pipeline de dados
+::cena O suco da semana
++ la 🍊 8 "extrair"
++ es 🥤 8 "transformar"
++ gf 🍾 8 "carregar"
++ a1 "➜" 5 #9aa1b4
++ a2 "➜" 5 #9aa1b4
++ t1 "colher laranjas de vários pés (fontes)" 2.4 #9aa1b4
++ t2 "lavar, espremer, coar (limpar e padronizar)" 2.4 #9aa1b4
++ t3 "encher as garrafas (destino)" 2.4 #9aa1b4
++ rc "📝 a receita anotada = pipeline: dá para repetir igual" 2.6 #7ee07e
+> EXTRAIR: colhemos laranjas de vários pés (as fontes de dados).
+la 18 30 a=pop
+t1 50 52
+> TRANSFORMAR: lavar, espremer e coar (limpar, padronizar, integrar).
+a1 34 30
+es 50 30 a=pop
+t1 o=0
+t2 50 52
+> CARREGAR: encher as garrafas na geladeira (o destino).
+a2 66 30
+gf 82 30 a=pop
+t2 o=0
+t3 50 52
+> Com a receita anotada, qualquer um repete o mesmo suco: é o pipeline.
+rc 50 74 a=pop
+
+@@ Business Intelligence e tipos de análise
+::cena O painel do carro
++ pn 🚗 12
++ d1 "📜 o que aconteceu? — andou 300 km" 2.6 #4aa3ff
++ d2 "🔍 por quê? — gastou mais na serra" 2.6 #ffd166
++ d3 "🔮 o que vai acontecer? — chega às 18h" 2.6 #ff9f43
++ d4 "🧭 o que fazer? — pegue a outra rota" 2.6 #7ee07e
+> O painel junta dados de vários sensores e mostra o essencial. Isso é BI.
+pn 50 18 a=pulse
+> DESCRITIVA: o que aconteceu?
+d1 50 40
+> DIAGNÓSTICA: por que aconteceu?
+d2 50 52
+> PREDITIVA: o que deve acontecer?
+d3 50 64
+> PRESCRITIVA: o que devemos fazer?
+d4 50 76 a=pop
+
+@@ BigQuery e Power BI
+::cena A biblioteca gigante
++ bb 🏛️ 14 "dados enormes"
++ pd 📝 8 "SQL"
++ s1..6 🧑‍💼 4.5
++ rs 📋 8 "resultado"
++ pb 📊 9 "Power BI"
++ t1 "SELECT autor, COUNT(*) ... GROUP BY autor" 2.4 #4aa3ff
++ t2 "milhares de servidores contam ao mesmo tempo" 2.4 #ffd166
+> Uma "biblioteca" do tamanho de uma cidade: petabytes de dados na nuvem.
+bb 50 22
+> Você só escreve o pedido em SQL.
+pd 16 22 a=pop
+t1 50 44
+> Milhares de servidores trabalham em paralelo para responder.
+s1..6 row 22 60 11 a=bounce
+t2 50 72
+> Volta só a tabela pronta, que pode virar um painel interativo.
+rs 76 86 a=pop
+pb 90 86 a=pop
+
+@@ Escalabilidade, processamento em lotes e speedup
+::cena O restaurante lotado
++ f1 🍳 7
++ f2 🍳 7
++ f3 🍳 7
++ f4 🍳 7
++ v "VERTICAL: um fogão maior" 2.6 #4aa3ff
++ h "HORIZONTAL: mais fogões" 2.6 #ffd166
++ lt "LOTES: fornada por fornada" 2.6 #ff9f43
++ b1..3 🥧 5
++ sp "speedup = 40 s ÷ 13 s ≈ 3 (não chega a 4)" 2.6 #7ee07e
+> Um restaurante lotado: dá para trocar o fogão por um maior (vertical)...
+f1 20 30 s=1.8
+v 20 54
+> ... ou pôr mais fogões trabalhando juntos (horizontal).
+f2 52 30
+f3 66 30
+f4 80 30
+h 66 54
+> Encomenda enorme? Cozinha em fornadas (lotes) e junta tudo no final.
+b1..3 row 40 70 10 a=pop
+lt 50 82
+> Com 4 fogões, o serviço não fica 4 vezes mais rápido: dividir e combinar também custa.
+sp 50 93 a=pop
+
+@@ Tipos e escalas de atributos
+::cena A ficha do paciente
++ n 🅰️ 8 "tipo sanguíneo"
++ o 😣 8 "dor"
++ i 🌡️ 8 "temperatura °C"
++ r ⚖️ 8 "peso"
++ tn "NOMINAL" 2.4 #9aa1b4
++ to "ORDINAL" 2.4 #4aa3ff
++ ti "INTERVALAR" 2.4 #ffd166
++ tr "RACIONAL" 2.4 #7ee07e
++ x1 "40 °C não é o dobro de 20 °C (0 °C não é 'sem calor')" 2.4 #ff9f43
++ x2 "80 kg é o dobro de 40 kg (0 kg = nada)" 2.4 #7ee07e
+> Na ficha do paciente há atributos de escalas diferentes.
+n 14 26
+o 38 26
+i 62 26
+r 86 26
+> Tipo sanguíneo só distingue (nominal); dor tem ordem (ordinal).
+tn 14 50
+to 38 50
+> Temperatura em °C permite diferenças, mas não razões (intervalar).
+ti 62 50
+x1 50 68
+> Peso tem zero absoluto: dá até para dizer "o dobro" (racional).
+tr 86 50
+x2 50 80 a=pop
+
+@@ Mineração de dados e KDD
+::cena Fraldas e cerveja
++ c1..5 🛒 6
++ fr1 🧷 4
++ fr2 🧷 4
++ fr3 🧷 4
++ ce1 🍺 4
++ ce2 🍺 4
++ ce3 🍺 4
++ q "consultar: 'quanto leite vendemos?' (NÃO é mineração)" 2.4 #9aa1b4
++ m "descobrir: quem leva fralda na sexta também leva cerveja!" 2.4 #ffd166
++ kdd "KDD: seleção → limpeza → transformação → MINERAÇÃO → interpretação" 2.2 #7ee07e
+> Milhares de cestas de compras passam pelo caixa.
+c1..5 row 14 30 18
+> Responder perguntas diretas ao banco é só consulta.
+q 50 52
+> Mineração é achar um padrão escondido: fralda e cerveja juntas nas sextas à noite.
+fr1 14 42
+ce1 18 42
+fr2 50 42
+ce2 54 42
+fr3 86 42
+ce3 90 42
+m 50 64 a=pop
+> O caminho completo até essa descoberta é o KDD.
+kdd 50 82
+
+@@ CRISP-DM
+::cena O roteiro de um projeto de dados
++ p1 🎯 7 "negócio"
++ p2 🔎 7 "dados"
++ p3 🧹 7 "preparar"
++ p4 🧠 7 "modelar"
++ p5 ✅ 7 "avaliar"
++ p6 🚀 7 "implantar"
++ vt "↩️ não ficou bom? volte uma etapa" 2.6 #ffd166
++ cc "🔁 e o ciclo recomeça com dados novos" 2.6 #7ee07e
+> Um projeto de dados segue seis fases.
+p1..6 row 10 34 16
+> Entender o problema, conhecer os dados, preparar (a parte mais trabalhosa)...
+p3 a=pulse
+> ... modelar, avaliar e entregar o resultado.
+p3 a=-
+p6 a=bounce
+> Se a avaliação não convencer, volta-se a etapas anteriores.
+vt 50 62
+p5 a=shake
+> E, depois da entrega, o ciclo pode recomeçar.
+p5 a=-
+cc 50 78 a=pop
+
+@@ Análise exploratória de dados (EDA)
+::cena Provando os ingredientes
++ i1 🍅 8
++ i2 🧅 8
++ i3 🥕 8
++ i4 🍓 8
++ t1 "olhar cada um: resumo e gráfico 📊" 2.6 #4aa3ff
++ t2 "achar o estragado: erros e ausentes 🐞" 2.6 #ff7b7b
++ t3 "ver o que combina: correlação 🔗" 2.6 #7ee07e
+> Antes de cozinhar, olhamos cada ingrediente.
+i1..4 row 20 30 20
+t1 50 52
+> Achamos o que está estragado.
+i4 a=shake
+t2 50 64
+> E vemos quais combinam: tomate com cebola, sim; morango com cebola, nem tanto.
+i4 a=-
+i1 a=pulse
+i2 a=pulse
+t3 50 76 a=pop
+
+@@ Problemas de qualidade dos dados
+::cena A lista de convidados
++ l1 "Ana · (62) 9999-0001" 2.6
++ l2 "Ana · (62) 9999-0001" 2.6 #ff9f43
++ l3 "Bia · ______" 2.6 #ff7b7b
++ l4 "Caio · 2 anos · 60 kg" 2.6 #ffd166
++ l5 "Davi · 3,10 m" 2.6 #c792ea
++ d1 "duplicado 👯" 2.4 #ff9f43
++ d2 "ausente ⬜" 2.4 #ff7b7b
++ d3 "inconsistente 🤔" 2.4 #ffd166
++ d4 "atípico (ruído?) 📏" 2.4 #c792ea
++ ok "limpar antes de usar 🧹" 3 #7ee07e
+> A lista de convidados chegou assim.
+l1 34 16
+l2 34 30
+l3 34 44
+l4 34 58
+l5 34 72
+> Um nome repetido: DUPLICADO.
+d1 76 30 a=pop
+> Telefone em branco: AUSENTE.
+d2 76 44 a=pop
+> Criança de 2 anos com 60 kg: INCONSISTENTE.
+d3 76 58 a=pop
+> 3,10 m de altura: provavelmente erro de digitação (RUÍDO).
+d4 76 72 a=pop
+> Antes de mandar os convites, a lista é limpa.
+ok 50 90 a=pop
+
+@@ Normalização e padronização
+::cena Comparando apartamentos
++ ap 🏢 10
++ p "preço: R$ 300.000" 2.6 #ff9f43
++ a "área: 70 m²" 2.6 #4aa3ff
++ q "quartos: 2" 2.6 #7ee07e
++ b1 bar #ff9f43 10
++ b2 bar #4aa3ff 10
++ b3 bar #7ee07e 10
++ t1 "sem ajuste, o preço manda sozinho" 2.6 #9aa1b4
++ t2 "na mesma régua (0 a 1 ou z), cada um pesa igual" 2.6 #ffd166
+> Comparamos apartamentos por preço, área e quartos.
+ap 50 14
+p 20 32
+a 50 32
+q 80 32
+> Nos números originais, o preço é milhares de vezes maior: dominaria qualquer conta.
+b1 20 86 h=40
+b2 50 86 h=2
+b3 80 86 h=1
+t1 50 46
+> Normalizando, cada atributo vai para a mesma régua.
+b1 h=26
+b2 h=24
+b3 h=22
+t1 o=0
+t2 50 46 a=pop
+
+@@ Codificação e discretização
+::cena Do formulário para números
++ e "escolaridade" 2.6 #9aa1b4
++ e1 "fundamental → 0" 2.4 #4aa3ff
++ e2 "médio → 1" 2.4 #4aa3ff
++ e3 "superior → 2" 2.4 #4aa3ff
++ c "cidade" 2.6 #9aa1b4
++ c1 "Goiânia → [1 0 0]" 2.4 #ffd166
++ c2 "Anápolis → [0 1 0]" 2.4 #ffd166
++ c3 "Rio Verde → [0 0 1]" 2.4 #ffd166
++ dz "idade 5, 34, 80 → criança, adulto, idoso" 2.4 #7ee07e
+> Escolaridade tem ORDEM: vira 0, 1, 2 (ordinal).
+e 25 14
+e1 25 28
+e2 25 38
+e3 25 48
+> Cidade NÃO tem ordem: cada cidade ganha a sua coluna de 0 e 1 (one-hot).
+c 75 14
+c1 75 28
+c2 75 38
+c3 75 48
+> E um número pode virar faixa: é a discretização.
+dz 50 72 a=pop
+
+@@ Engenharia de atributos e redução de dimensionalidade
+::cena O bolo e o caderno de anotações
++ bo 🎂 10
++ f "farinha: 500 g" 2.4 #9aa1b4
++ fe "fermento: 10 g" 2.4 #9aa1b4
++ nv "NOVO ATRIBUTO: fermento por farinha = 2%" 2.6 #ffd166
++ ca 📒 9
++ lx "cor do pano, dia da semana, música tocando..." 2.4 #ff7b7b
++ sl "SELEÇÃO: fique com o que importa ✂️" 2.6 #7ee07e
+> Para prever se o bolo vai crescer, anotamos os ingredientes.
+bo 50 14
+f 30 32
+fe 70 32
+> Uma combinação diz mais que os números soltos: criamos um atributo novo.
+nv 50 46 a=pop
+> Anotar detalhes demais só atrapalha (a maldição da dimensionalidade).
+ca 20 66
+lx 58 66
+> Selecionamos (ou resumimos) só o que ajuda a prever.
+lx o=0.3
+sl 58 82 a=pop
+
+@@ Dados desbalanceados
+::cena O detector que nunca apita
++ d 🚨 10
++ dd1..9 😴 4
++ fg 🔥 5
++ t1 "999 dias sem fogo, 1 com fogo" 2.6 #9aa1b4
++ t2 "'nunca apitar' acerta 99,9%..." 2.6 #ffd166
++ t3 "... e falha justo no dia do fogo ❌" 2.6 #ff7b7b
++ t4 "balancear o treino e usar recall, F1, acurácia balanceada" 2.4 #7ee07e
+> Quase todos os dias não há incêndio; um dia, há.
+dd1..9 row 10 34 9
+fg 91 34
+t1 50 52
+> Um detector que nunca apita acerta quase todos os dias.
+d 50 14
+t2 50 62
+> Mas falha justamente no dia que importa.
+fg a=shake
+t3 50 72
+> Com classes desbalanceadas, trate os dados e olhe outras métricas.
+t4 50 86 a=pop
+
+@@ Aprendizado supervisionado, não supervisionado e por reforço
+::cena Três jeitos de aprender
++ m1 🍎 7 "maçã"
++ m2 🍊 7 "laranja"
++ s1 "supervisionado: com etiqueta" 2.2 #4aa3ff
++ x1 🍎 6
++ x2 🍊 6
++ x3 🍎 6
++ x4 🍊 6
++ s2 "não supervisionado: sem etiqueta" 2.2 #ffd166
++ dg 🐶 8
++ os 🦴 6
++ s3 "reforço: recompensa" 2.2 #7ee07e
+> Supervisionado: estudar com o gabarito (frutas já etiquetadas).
+m1 10 30
+m2 24 30
+s1 20 54
+> Não supervisionado: separar frutas sem etiqueta em grupos parecidos.
+x1 44 26
+x2 56 26
+x3 44 36
+x4 56 36
+s2 50 66
+> Os grupos se formam sozinhos.
+x2 60 26
+x3 42 30
+x4 60 36
+> Reforço: o cachorro ganha um petisco quando acerta.
+dg 78 30
+os 90 30 a=bounce
+s3 82 54
+
+@@ Regressão linear simples
+::cena O preço da corrida de táxi
++ p1..5 🚕 5
++ ln1..9 "•" 3 #ff7b7b
++ b "θ₀ = bandeirada (onde a reta começa)" 2.4 #4aa3ff
++ k "θ₁ = preço por km (a inclinação)" 2.4 #ffd166
++ nv "corrida de 12 km? a reta prevê o preço 🔮" 2.4 #7ee07e
+> Anotamos corridas antigas: quilômetros (→) e preço (↑).
+p1 15 76
+p2 30 64
+p3 45 58
+p4 60 44
+p5 75 34
+> Traçamos a reta que passa no meio dos pontos.
+ln1..9 row 10 79 9.5
+ln1 10 79
+ln2 19.5 73
+ln3 29 67
+ln4 38.5 61
+ln5 48 55
+ln6 57.5 49
+ln7 67 43
+ln8 76.5 37
+ln9 86 31
+> O começo da reta é a bandeirada; a inclinação, o preço por km.
+b 50 12
+k 50 22
+> Com a reta, prevemos o preço de uma corrida nova.
+nv 50 92 a=pop
+
+@@ Gradiente descendente
+::cena Descendo a montanha no nevoeiro
++ m1..7 "▲" 6 #3a4157
++ h 🧍 6
++ n "🌫️ não dá para ver o fundo" 2.4 #9aa1b4
++ t1 "sente onde desce mais e dá um passo (α)" 2.4 #ffd166
++ t2 "passo enorme: pula de um lado para o outro" 2.4 #ff7b7b
++ t3 "chegou ao fundo: custo mínimo 🏁" 2.6 #7ee07e
+> Você está no alto de uma montanha, no nevoeiro, e quer chegar ao vale.
+m1 14 60
+m2 26 72
+m3 38 82
+m4 50 88
+m5 62 82
+m6 74 72
+m7 86 60
+h 16 46
+n 50 14
+> Sente com o pé para onde o chão desce mais e dá um passo desse tamanho (α).
+h 28 58
+t1 50 24
+> E outro... e outro: cada passo diminui o custo.
+h 40 70
+> Passos grandes demais fariam você pular de um lado para o outro do vale.
+t2 50 34
+> Com passos certos, você chega ao fundo: os melhores parâmetros.
+t2 o=0
+h 50 76 a=bounce
+t3 50 34
+
+@@ Regressão linear múltipla
+::cena O preço do carro usado
++ c 🚗 10
++ a "ano: +R$ 2 mil por ano mais novo" 2.4 #4aa3ff
++ k "km: −R$ 400 a cada 10 mil km" 2.4 #ff9f43
++ e "conservação: +R$ 3 mil se impecável" 2.4 #7ee07e
++ pr "preço = base + todos os efeitos juntos" 2.8 #ffd166
+> O preço de um carro usado depende de várias coisas ao mesmo tempo.
+c 50 16
+> Cada fator recebe o seu peso (θ), com os outros fixos.
+a 50 36
+k 50 48
+e 50 60
+> A regressão múltipla soma todos os efeitos.
+pr 50 78 a=pop
+
+@@ Regressão logística
+::cena A chance de chover
++ s1 ☀️ 8
++ s2 ⛅ 8
++ s3 🌧️ 8
++ c1..9 "•" 3 #f15bb5
++ p0 "0%" 2.6 #9aa1b4
++ p5 "50%" 2.6 #ffd166
++ p1 "100%" 2.6 #9aa1b4
++ gc "☂️ acima de 50%: leve o guarda-chuva" 2.6 #7ee07e
+> Céu limpo: chance de chuva perto de 0%.
+s1 14 22
+p0 14 80
+> Com nuvens chegando, a chance sobe rápido...
+s2 50 22
+p5 50 80
+> ... e com tempo fechado se aproxima de 100%. A curva tem formato de S.
+s3 86 22
+p1 86 80
+c1 14 70
+c2 24 69
+c3 34 66
+c4 42 60
+c5 50 52
+c6 58 44
+c7 66 38
+c8 76 35
+c9 86 34
+> Passou de 50%? Classifica como "vai chover".
+gc 50 93 a=pop
+
+@@ Árvore de decisão
+::cena O jogo "Quem é?"
++ g1..8 🧑 5
++ q1 "usa óculos?" 2.8 #ffd166
++ q2 "tem chapéu?" 2.8 #ffd166
++ r1 "sim → 4" 2.4 #4aa3ff
++ r2 "não → 4" 2.4 #4aa3ff
++ ach "🎯 achou com poucas perguntas: as que mais separam" 2.6 #7ee07e
+> Oito suspeitos. Qual pergunta separa melhor?
+g1..8 row 12 20 10.8
+> "Usa óculos?" divide em dois grupos do mesmo tamanho: muita informação ganha.
+q1 50 38 a=pop
+r1 30 50
+r2 70 50
+g1..4 row 12 64 6
+g5..8 row 64 64 6
+> No grupo que sobrou, nova pergunta: "tem chapéu?"
+q2 30 78
+g3..4 o=0.25
+> Com poucas perguntas, chega-se à resposta: é assim que a árvore escolhe cada nó.
+ach 50 92 a=pop
+
+@@ Random Forest
+::cena Perguntando o caminho a 200 pessoas
++ t1..8 🌳 6
++ v1..5 "A" 3 #4aa3ff
++ v6..8 "B" 3 #ff9f43
++ m "maioria: A ✅" 3.2 #7ee07e
++ ex "cada árvore viu uma parte diferente dos dados" 2.4 #9aa1b4
+> Em vez de uma árvore, plantamos muitas, cada uma treinada com dados sorteados.
+t1..8 row 12 30 10.8
+ex 50 14
+> Cada árvore dá o seu palpite.
+v1..5 row 12 46 10.8
+v6..8 row 66 46 10.8
+> A floresta segue a maioria: erra bem menos que uma árvore sozinha.
+m 50 66 a=pop
+
+@@ k-vizinhos mais próximos (kNN)
+::cena O bairro novo
++ n 🏠 8 "você"
++ a1..3 🙂 6
++ b1..2 😠 6
++ k "k = 5 vizinhos mais próximos" 2.6 #4aa3ff
++ v "3 dizem 'tranquilo', 2 dizem 'barulhento' → tranquilo ✅" 2.4 #7ee07e
++ al "com k = 1, dependeria de um só vizinho (ruidoso)" 2.4 #ff9f43
+> Você se mudou e quer saber se o bairro é tranquilo.
+n 50 44 a=pulse
+> Pergunta aos 5 vizinhos mais próximos.
+a1 34 30
+a2 64 30
+a3 62 60
+b1 36 62
+b2 74 46
+k 50 12
+> A maioria decide.
+v 50 80 a=pop
+> Mas k muda tudo: com k = 1, dependeria de um vizinho só.
+al 50 92
+
+@@ Redes neurais: perceptron e MLP
+::cena O porteiro que soma pontos
++ po 💂 10
++ c1 "convite: +2" 2.6 #7ee07e
++ c2 "bem vestido: +1" 2.6 #7ee07e
++ c3 "sem documento: −3" 2.6 #ff7b7b
++ sm "soma ≥ 0? entra ✅ · senão ✋" 2.8 #ffd166
++ aj "errou? ajusta os pesos (Δw = η·x·erro)" 2.4 #4aa3ff
++ eq1..3 💂 6
++ mlp "regras difíceis? uma equipe em camadas (MLP) 🧠" 2.4 #c792ea
+> O porteiro decide quem entra somando pontos de cada critério (os pesos).
+po 50 16
+c1 22 36
+c2 50 36
+c3 78 36
+> Se a soma passa do limite, a pessoa entra: é a função de ativação.
+sm 50 52 a=pop
+> Quando erra, o porteiro ajusta os pesos: assim o perceptron aprende.
+aj 50 64
+> Para regras mais complicadas (como o XOR), uma equipe em camadas: o MLP.
+eq1..3 row 30 80 20 a=bounce
+mlp 50 93
+
+@@ Agrupamento k-means
+::cena Três pontos de entrega
++ h1..9 🏠 4.5
++ p1 📍 6
++ p2 📍 6
++ p3 📍 6
++ t1 "1. começa com 3 pontos quaisquer" 2.4 #9aa1b4
++ t2 "2. cada casa fica com o ponto mais perto" 2.4 #4aa3ff
++ t3 "3. cada ponto vai para o centro das suas casas" 2.4 #ffd166
++ t4 "4. repete até ninguém trocar: 3 grupos ✅" 2.4 #7ee07e
+> Casas espalhadas pela cidade.
+h1 14 30
+h2 20 40
+h3 12 46
+h4 50 70
+h5 58 78
+h6 46 82
+h7 82 30
+h8 88 40
+h9 80 46
+> Escolhemos 3 pontos de entrega ao acaso.
+p1 40 30
+p2 60 50
+p3 70 80
+t1 50 10
+> Cada casa fica com o ponto mais próximo.
+t2 50 18
+> Cada ponto se muda para o centro das suas casas.
+p1 15 38 a=bounce
+p2 84 38 a=bounce
+p3 51 77 a=bounce
+t3 50 26
+> Repetimos até ninguém mais trocar de grupo.
+t4 50 60 a=pop
+
+@@ Análise de componentes principais (PCA)
+::cena A melhor foto da escultura
++ es 🗿 14
++ c1 📸 7 "ângulo 1"
++ c2 📸 7 "ângulo 2"
++ t1 "ângulo 1 mostra quase tudo (73%)" 2.4 #ffd166
++ t2 "ângulo 2 completa (mais 23%)" 2.4 #4aa3ff
++ t3 "2 fotos ≈ 96% da informação de 4 medidas ✅" 2.6 #7ee07e
+> Queremos mostrar uma escultura com poucas fotos.
+es 50 30
+> A primeira foto pega o ângulo que mostra mais detalhes: o 1º componente.
+c1 18 30 a=pop
+t1 50 58
+> A segunda pega o que faltou, de outro ângulo: o 2º componente.
+c2 82 30 a=pop
+t2 50 68
+> Com duas fotos, quase toda a informação está lá.
+t3 50 82 a=pop
+
+@@ Treino, teste e validação cruzada
+::cena A prova com questões novas
++ l 📚 9 "lista de exercícios"
++ pv1 📝 7 "prova igual à lista"
++ pv2 📝 7 "prova com questões novas"
++ t1 "decorou: tira 10 sem ter aprendido 😏" 2.4 #ff9f43
++ t2 "questões novas medem se aprendeu ✅" 2.4 #7ee07e
++ f1..5 📄 5
++ cv "validação cruzada: cada parte vira prova uma vez" 2.4 #4aa3ff
+> O aluno estuda com uma lista de exercícios (o treino).
+l 20 26
+> Se a prova tiver as mesmas questões, ele tira 10 só decorando.
+pv1 50 26
+t1 50 46
+> A prova de verdade tem questões novas (o teste).
+pv2 80 26 a=pop
+t2 50 56
+> Na validação cruzada, os dados viram 5 partes e cada uma é "prova" uma vez.
+f1..5 row 20 74 15
+f3 a=pulse
+cv 50 90
+
+@@ Matriz de confusão e métricas de classificação
+::cena O teste de farmácia
++ tp "✅ positivo e grávida (TP)" 2.6 #7ee07e
++ fp "❌ positivo sem gravidez (FP)" 2.6 #ffd166
++ fn "❌ negativo estando grávida (FN)" 2.6 #ff7b7b
++ tn "✅ negativo sem gravidez (TN)" 2.6 #4aa3ff
++ m1 "recall: dos casos reais, quantos achou?" 2.4 #9aa1b4
++ m2 "precisão: dos positivos, quantos eram?" 2.4 #9aa1b4
+> Um teste de gravidez pode acertar de dois jeitos...
+tp 28 26
+tn 72 26
+> ... e errar de dois jeitos.
+fp 28 46
+fn 72 46
+fn a=shake
+> Cada métrica olha para uma parte dessa tabela.
+m1 50 68
+m2 50 80
+
+@@ Métricas de regressão (MAE, RMSE e R²)
+::cena A previsão do tempo
++ d1 "dia 1: errou 1°" 2.6
++ d2 "dia 2: errou 2°" 2.6
++ d3 "dia 3: errou 0°" 2.6
++ d4 "dia 4: errou 9° 😬" 2.6 #ff7b7b
++ ma "MAE = 3° (erro médio)" 2.8 #4aa3ff
++ rm "RMSE = 4,6° (pesa mais o erro grande)" 2.8 #ffd166
++ r2 "R² < 0: pior que chutar a média 😅" 2.8 #ff9f43
+> A previsão do tempo errou um pouco em quatro dias.
+d1 25 18
+d2 25 30
+d3 25 42
+d4 25 54
+> Em média, errou 3 graus: é o MAE.
+ma 70 26
+> O RMSE eleva os erros ao quadrado: o dia do erro de 9° pesa muito.
+rm 70 42
+> O R² compara com quem sempre chuta a média; aqui, perdeu para o chute.
+r2 70 58 a=pop

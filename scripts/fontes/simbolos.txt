@@ -559,3 +559,78 @@
 ::pic 🏘️ ≈ | vizinhos parecidos
 ::pic EPA > 1 | precisa de mais
 ::pic EPA < 1 | estratificar ajuda
+
+@G Aprendizado de máquina | Notação dos modelos de Big Data Analytics: parâmetros, previsões, taxas de aprendizagem e métricas.
+@@ \theta_0 \text{ e } \theta_1 | teta zero e teta um (parâmetros da reta) | teta zero, teta um
+::s Parâmetros da regressão linear h(x) = θ₀ + θ₁x: θ₀ é o intercepto (onde a reta corta o eixo y) e θ₁ a inclinação. Em estatística, aparecem como β₀ e β₁. θ (vetor) reúne todos os parâmetros.
+::x mtcars: mpg = 37,29 − 5,34 × peso → θ₀ = 37,29 e θ₁ = −5,34.
+::r coef(lm(mpg ~ wt, data = mtcars))
+::c Regressão linear simples | Gradiente descendente | Regressão linear múltipla
+::pic 📍 θ₀ | onde a reta começa
+::pic 📐 θ₁ | inclinação
+::pic 📈 | a reta inteira
+@@ \hat{y} | y chapéu (valor previsto) | ípsilon chapéu
+::s O valor PREVISTO pelo modelo para uma observação, h(x). A diferença y − ŷ é o erro (resíduo).
+::x Táxi: ŷ = 5 + 3 × 10 = R$ 35 para uma corrida de 10 km.
+::r predict(modelo, novos_dados)
+::c Regressão linear simples | Métricas de regressão (MAE, RMSE e R²)
+::pic 🎩 | chapéu = previsto
+::pic y real vs ŷ | comparar
+::pic y − ŷ | erro
+@@ \eta | eta (taxa de aprendizagem) | eta
+::s Taxa de aprendizagem nas redes neurais: o tamanho do ajuste dos pesos a cada erro (Δw = η·x·E). No gradiente descendente da regressão, a aula usa α para o mesmo papel.
+::x η = 0,1: cada erro muda os pesos em 10% da entrada.
+::r eta <- 0.1
+::c Redes neurais: perceptron e MLP | Gradiente descendente
+::pic 👣 | tamanho do passo
+::pic 🐇 grande | pode passar do ponto
+::pic 🐢 pequeno | demora a aprender
+@@ g(z) | g de z (função sigmoide) | gê de zê
+::s Função logística g(z) = 1/(1 + e⁻ᶻ): transforma qualquer número z numa probabilidade entre 0 e 1, com formato de S. g(0) = 0,5.
+::x z = 2 → g(2) = 0,881; z = −2 → 0,119.
+::r 1 / (1 + exp(-z))  ·  plogis(z)
+::c Regressão logística
+::pic ➖∞ → 0 | z muito negativo
+::pic 0 → 0,5 | meio
+::pic ➕∞ → 1 | z muito positivo
+@@ R^2 | R ao quadrado (coeficiente de determinação) | erre dois
+::s Proporção da variabilidade de y explicada pelo modelo: 1 − Σ(y − ŷ)²/Σ(y − ȳ)². 1 = perfeito; 0 = tão bom quanto prever sempre a média; no teste pode ser negativo.
+::x Regressão múltipla das casas simuladas: R² = 0,82 no teste.
+::r summary(modelo)$r.squared
+::c Métricas de regressão (MAE, RMSE e R²) | Regressão linear múltipla
+::pic 🧩 explicado | parte que o modelo explica
+::pic 1 = 💯 | perfeito
+::pic 0 = média | sem ganho
+@@ TP,\ FP,\ FN,\ TN | TP, FP, FN e TN (matriz de confusão) | tê pê, efe pê, efe ene, tê ene
+::s Verdadeiros positivos (True Positive), falsos positivos, falsos negativos e verdadeiros negativos: as quatro células da matriz de confusão de um classificador binário.
+::x Recall = TP/(TP + FN); precisão = TP/(TP + FP).
+::r table(Previsto = prev, Real = real)
+::c Matriz de confusão e métricas de classificação | Dados desbalanceados
+::pic ✅➕ | TP
+::pic ❌➕ | FP (alarme falso)
+::pic ❌➖ | FN (deixou passar)
+::pic ✅➖ | TN
+@@ S(p) | S de p (speedup) | esse de pê
+::s Speedup com p processos: S(p) = Tₛ/Tₚ, a razão entre o tempo sequencial e o paralelo. S = 1: sem ganho; S > 1: mais rápido; S < 1: mais lento.
+::x 40 s sequencial e 13 s com 4 processos: S(4) ≈ 3,1.
+::r t_seq / t_par
+::c Escalabilidade, processamento em lotes e speedup | Computação distribuída e paralela
+::pic 🐢 Tₛ | sequencial
+::pic 🐇 Tₚ | paralelo
+::pic ÷ | quantas vezes mais rápido
+@@ d(x, y) | d de x e y (distância) | dê de xis e ípsilon
+::s Distância entre dois pontos: euclidiana √Σ(xᵢ − yᵢ)², Manhattan Σ|xᵢ − yᵢ| ou Minkowski (Σ|xᵢ − yᵢ|ᵖ)^(1/p). É a base do kNN e do k-means.
+::x (0, 0) e (3, 4): euclidiana 5; Manhattan 7.
+::r dist(rbind(x, y), method = "euclidean")
+::c k-vizinhos mais próximos (kNN) | Agrupamento k-means
+::pic 📏 | linha reta (euclidiana)
+::pic 🏙️ | quarteirões (Manhattan)
+::pic 👥 | quem está mais perto
+@@ \mu_k | mi cá (centroide do grupo k) | mi cá
+::s No k-means, μₖ é o centroide (a média) do grupo k. O algoritmo alterna entre atribuir cada ponto ao μₖ mais próximo e recalcular cada μₖ.
+::x Três grupos de pontos: μ₁ = (8,0; 1,1), μ₂ = (4,1; −9,2), μ₃ = (−4,0; −9,1).
+::r kmeans(x, 3)$centers
+::c Agrupamento k-means
+::pic 📍 | centro do grupo
+::pic 🏠➡️📍 | pontos vão ao mais perto
+::pic 📍➡️ média | centro se move

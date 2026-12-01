@@ -1,0 +1,1075 @@
+@G Big Data: conceitos e arquitetura | #48cae4 | O que torna um conjunto de dados "Big Data" e como ele é guardado e processado: os 5 Vs, tipos de dados, computação distribuída e paralela, MapReduce e Hadoop, nuvem, data lake e data warehouse, ETL, BI, BigQuery e escalabilidade. (Fundamentos de Big Data, Aulas 1 a 12, e Big Data Analytics, Aulas 2, 4 e 13)
+@@ Big Data e os 5 Vs
+::f Fundamentos de Big Data · Aula 2 · Big Data Analytics · Aula 2
+::o Big Data são dados com maior variedade, que chegam em volumes crescentes e com velocidade cada vez maior, a ponto de os sistemas tradicionais não darem conta de armazená-los e processá-los. São descritos pelos 5 Vs: Volume, Velocidade, Variedade, Veracidade e Valor.
+::q Dados são como petróleo: valem muito, mas só depois de extraídos e refinados. Um tanque gigante (volume) que enche sem parar (velocidade), com óleo, água e areia misturados (variedade), às vezes adulterado (veracidade), só serve se virar combustível (valor).
+::w cincov
+::p Volume | quantidade massiva de registros, atributos ou arquivos (terabytes, petabytes...). Uma única UTI pode gerar petabytes por ano.
+::p Velocidade | ritmo de produção e a necessidade de processar rápido, às vezes em tempo real (sensores IoT, transações, redes sociais).
+::p Variedade | tabelas, textos, imagens, áudios, vídeos, logs, JSON...
+::p Veracidade | qualidade, integridade e confiabilidade: inconsistências, vieses e incertezas.
+::p Valor | potencial de gerar informação útil para decidir; para muitos, o V mais importante.
+::s
+Big Data = Volume + Velocidade + Variedade (os 3 Vs) + Veracidade + Valor (os 5 Vs)
+Potências: 10⁶ mega · 10⁹ giga · 10¹² tera · 10¹⁵ peta · 10¹⁸ exa · 10²¹ zetta · 10²⁴ yotta
+::x
+Em 60 segundos na internet são enviados milhões de mensagens e buscas (fonte da aula: digitalinformationworld, 2024).
+Desafios estatísticos: uma amostra enorme não corrige erros de medição, seleção ou representatividade; bases integradas podem ter o mesmo paciente várias vezes; com n gigante, resultados "significativos" podem não ter relevância prática.
+::e
+bytes <- c(mega = 1e6, giga = 1e9, tera = 1e12, peta = 1e15)
+bytes / 1e9                       # em gigabytes
+fotos_por_dia <- 2e9; tamanho_foto <- 3e6   # 2 bilhões de fotos de 3 MB
+fotos_por_dia * tamanho_foto / 1e15         # petabytes por dia
+::r
+ mega  giga  tera  peta 
+1e-03 1e+00 1e+03 1e+06 
+[1] 6
+::i Big Data é a parte do "contexto" (armazenar, acessar, processar); Big Data Analytics é a parte da análise (estatística, mineração, aprendizado de máquina, visualização) para responder perguntas.
+::a Quantidade não é qualidade. Milhões de registros de saúde de quem usa um serviço não representam quem não usa.
+::v C:Dados estruturados, semiestruturados e não estruturados | C:Computação distribuída e paralela | C:Problemas de qualidade dos dados
+@@ Dados estruturados, semiestruturados e não estruturados
+::f Fundamentos de Big Data · Aula 2 · Big Data Analytics · Aula 2
+::o Estruturados são organizados em tabelas com colunas fixas (bancos relacionais, SQL). Semiestruturados têm alguma organização, mas flexível (JSON, XML, logs). Não estruturados não têm estrutura definida (textos, fotos, vídeos, áudio) e exigem pré-processamento para virar informação. Bancos NoSQL (MongoDB, Cassandra) e o Hadoop lidam com os dois últimos.
+::q Uma planilha de notas é estruturada; uma ficha de cadastro em que cada aluno preenche campos diferentes (JSON) é semiestruturada; a foto da turma ou um áudio do WhatsApp é não estruturado.
+::w tiposdados
+::p Estruturado | linhas e colunas fixas; ex.: registros de pacientes, dados de laboratório. Ferramentas: MySQL, PostgreSQL, BigQuery.
+::p Semiestruturado | marcações e pares chave-valor; ex.: logs de servidores, sensores em JSON ou XML.
+::p Não estruturado | sem esquema; ex.: vídeos, fotos, textos de redes sociais.
+::p Relacional × não relacional | tabelas com esquema e SQL × documentos, chave-valor, colunas ou grafos (NoSQL), mais flexíveis e escaláveis.
+::s
+Estruturado → banco relacional (SQL) · Semiestruturado e não estruturado → NoSQL, data lake, Hadoop
+::x
+JSON de um sensor: {"id": 17, "temp": 36.2, "alerta": false}. Os campos podem variar de um registro para outro.
+Na aula, o atributo-valor: cada linha é um objeto (vetor de características) e cada coluna um atributo; a última pode ser o rótulo (classe ou valor a prever).
+::e
+pacientes <- data.frame(id = 1:3, idade = c(34, 51, 27), pressao = c(120, 140, 115))  # estruturado
+str(pacientes)
+log_json <- c('{"id":1,"temp":36.5}', '{"id":2,"temp":38.1,"alerta":true}')          # semiestruturado
+as.numeric(sub('.*"temp":([0-9.]+).*', "\\1", log_json))
+::r
+'data.frame':	3 obs. of  3 variables:
+ $ id     : int  1 2 3
+ $ idade  : num  34 51 27
+ $ pressao: num  120 140 115
+[1] 36.5 38.1
+::i No R, pacotes como jsonlite (fromJSON()) transformam JSON em data frame; textos viram números com técnicas como Bag of Words e TF-IDF (Aula 6 de Big Data Analytics).
+::a Semiestruturado não é "bagunçado": tem regras (chaves, marcações), só não obriga todas as linhas a terem as mesmas colunas.
+::v C:Big Data e os 5 Vs | C:Data Lake e Data Warehouse | C:Tipos e escalas de atributos | str()
+@@ Computação distribuída e paralela
+::f Fundamentos de Big Data · Aula 3 · Big Data Analytics · Aula 13
+::o Em vez de processar tudo numa só máquina (monolítico), divide-se o trabalho entre vários núcleos ou computadores (nós) que trabalham ao mesmo tempo. Em Big Data, "nada cabe na memória de uma única máquina". No R, o pacote parallel cria clusters de núcleos (makeCluster) e executa tarefas em paralelo (parLapply).
+::q Arrumar uma festa sozinho leva 10 horas; com 5 amigos, cada um cuidando de uma parte, leva bem menos. Mas se um amigo ficar com a parte mais demorada, todos esperam por ele, e combinar quem faz o quê também toma tempo.
+::w speedup
+::p Monolítico | tudo centralizado numa aplicação/servidor: simples no início, difícil de escalar; uma falha derruba tudo.
+::p Distribuído | partes do software em vários nós que trocam mensagens; escalabilidade horizontal e tolerância a falhas.
+::p Núcleos (cores) | unidades de processamento de um computador: detectCores().
+::p lapply × parLapply | aplica uma função a cada elemento: um de cada vez × vários ao mesmo tempo (em um cluster).
+::p Overhead | criar mais processos do que núcleos faz o sistema alternar entre tarefas e pode deixar tudo mais lento.
+::s
+cl <- makeCluster(detectCores() − 1) → parLapply(cl, dados, funcao) → stopCluster(cl)
+Paralelismo de dados: mesma operação em partes diferentes · Paralelismo de tarefas: operações diferentes ao mesmo tempo
+::x
+Aula 3: uma função "custosa" (Sys.sleep(2)) aplicada a 10 números leva cerca de 20 s com lapply() e bem menos com parLapply() em vários núcleos.
+Aula 13: três processos recebem tarefas de 2, 3 e 10 segundos: mesmo em paralelo, o total leva pelo menos 10 s (desequilíbrio de carga).
+::e
+minha_funcao <- function(x) x^2            # na aula: Sys.sleep(2) para simular custo
+dados <- 1:12
+partes <- split(dados, rep(1:3, each = 4)) # divide os dados em 3 "nós"
+parciais <- lapply(partes, function(p) sum(sapply(p, minha_funcao)))   # cada nó processa a sua parte
+parciais
+Reduce(`+`, parciais)                      # combina os resultados
+::r
+$`1`
+[1] 30
+
+$`2`
+[1] 174
+
+$`3`
+[1] 446
+
+[1] 650
+::i O código acima imita o paralelismo de dados (dividir, processar, combinar). No RStudio, com library(parallel): cl <- makeCluster(detectCores() − 1); parLapply(cl, 1:10, minha_funcao); stopCluster(cl).
+::a Paralelizar não garante ganho: criar processos, transferir dados e sincronizar custa tempo. Tarefas pequenas podem ficar MAIS lentas em paralelo.
+::v detectCores() e makeCluster() | parLapply() e stopCluster() | lapply(), sapply(), tapply() e mapply() | C:Escalabilidade, processamento em lotes e speedup | C:MapReduce e Hadoop
+@@ MapReduce e Hadoop
+::f Fundamentos de Big Data · Aula 3
+::o MapReduce é um modelo de programação paralela criado pelo Google: a fase Map transforma cada pedaço dos dados em pares chave-valor, processados em nós diferentes; a fase Reduce agrupa os pares pela chave e combina os valores. O Hadoop dá a infraestrutura completa: HDFS (armazenamento distribuído com réplicas) e YARN (gerência de CPU e memória do cluster).
+::q Contar os votos de uma eleição: cada seção conta os seus (Map: "candidato A": 1, "candidato B": 1...), e a central soma os totais por candidato (Reduce).
+::w mapreduce
+::p Map | divide a entrada e gera pares (chave, valor), ex.: ("apple", 1).
+::p Shuffle | agrupa os pares de mesma chave (feito pelo framework).
+::p Reduce | combina os valores de cada chave, ex.: ("apple", 2).
+::p HDFS | Hadoop Distributed File System: distribui e replica os dados nos nós (tolerância a falhas).
+::p YARN | Yet Another Resource Negotiator: aloca CPU e memória para as tarefas.
+::p Limitações | grava resultados intermediários em disco (latência), ineficiente para muitas passagens; código complexo.
+::s
+Map: documento → [(palavra, 1), (palavra, 1), ...]
+Reduce: (palavra, [1, 1, 1]) → (palavra, 3)
+Hadoop = HDFS (armazenamento) + YARN (recursos) + MapReduce (processamento)
+::x
+Contagem de palavras (aula): Map → ("apple", 1), ("banana", 1), ("apple", 1), ("cherry", 1). Reduce → ("apple", 2), ("banana", 1), ("cherry", 1).
+Frameworks: Apache Hadoop, Spark, Flink. Ferramentas gerenciadas: Google BigQuery, Amazon EMR, Azure HDInsight.
+::e
+docs <- c("apple banana apple", "cherry apple", "banana cherry banana")
+mapa <- unlist(lapply(docs, function(d) { p <- strsplit(d, " ")[[1]]; setNames(rep(1, length(p)), p) }))
+head(mapa)                         # Map: pares (palavra, 1)
+tapply(mapa, names(mapa), sum)     # Reduce: soma por chave
+::r
+ apple banana  apple cherry  apple banana 
+     1      1      1      1      1      1 
+ apple banana cherry 
+     3      3      2 
+::i Você quase nunca programa MapReduce "na mão": frameworks (Spark) e ferramentas (BigQuery) implementam o modelo por trás de comandos simples, como um GROUP BY.
+::a O MapReduce é só o modelo de PROCESSAMENTO; ele não guarda os dados. Quem guarda é o HDFS (no Hadoop) ou o armazenamento da nuvem.
+::v strsplit() | lapply(), sapply(), tapply() e mapply() | GROUP BY | C:Computação distribuída e paralela | C:Computação em nuvem
+@@ Computação em nuvem
+::f Fundamentos de Big Data · Aula 4
+::o Entrega de serviços de TI (servidores, armazenamento, bancos de dados, software) pela internet, a partir de data centers remotos, sob demanda e pagando pelo uso (pay-as-you-go). Dá escalabilidade e flexibilidade para guardar e processar Big Data sem comprar e manter hardware próprio.
+::q É como a energia elétrica: você não constrói uma usina em casa, liga na tomada e paga pelo que consumiu. Na nuvem, você "liga" servidores quando precisa e desliga depois.
+::w nuvem
+::p Vantagens | escalabilidade, redução de custos, flexibilidade (acesso de qualquer lugar), inovação rápida.
+::p Desvantagens | segurança e privacidade, dependência de internet, custos de longo prazo.
+::p Tipos | pública (AWS, Azure, Google), privada (dedicada a uma organização) e híbrida (as duas).
+::p Serviços | Google: BigQuery, Cloud Storage, Spark gerenciado, Colab (CPU, GPU, TPU); AWS: S3, EMR, Redshift; Azure: Data Lake Storage, HDInsight, Synapse; IBM; Snowflake.
+::s
+Nuvem = recursos sob demanda + pagamento pelo uso + acesso pela internet
+::x
+Usos em Big Data: data lakes na nuvem (Cloud Storage, S3), processamento paralelo com Spark em clusters, análise de streaming em tempo real (Kafka).
+Google Colab: notebooks na nuvem com GPU/TPU gratuitas, que também rodam R (Runtime → R).
+::e
+horas_uso <- c(jan = 40, fev = 10, mar = 120)   # horas de servidor por mês
+preco_hora <- 0.50                              # nuvem: paga só o que usa
+servidor_proprio <- 30                          # custo mensal fixo (compra + manutenção)
+rbind(nuvem = horas_uso * preco_hora, proprio = servidor_proprio)
+::r
+        jan fev mar
+nuvem    20   5  60
+proprio  30  30  30
+::i A nuvem viabiliza o processamento distribuído "de aluguel": em vez de montar um cluster, você usa um serviço que já distribui o trabalho em milhares de servidores (como o BigQuery).
+::a "Pagar pelo uso" pode sair caro em uso contínuo e intenso: compare com o custo de ter os próprios servidores.
+::v C:Data Lake e Data Warehouse | C:BigQuery e Power BI | C:Computação distribuída e paralela
+@@ Data Lake e Data Warehouse
+::f Fundamentos de Big Data · Aula 5 · Big Data Analytics · Aula 4
+::o Data lake é um repositório de dados BRUTOS, em qualquer formato (estruturado, semi e não estruturado), guardados como chegam, para usos futuros (inclusive machine learning). Data warehouse é um repositório de dados já limpos, estruturados e organizados para consultas rápidas, relatórios e BI. Os dois costumam coexistir, ligados por ETL.
+::q O data lake é o depósito onde chegam todas as compras do supermercado, ainda nas caixas. O data warehouse são as prateleiras arrumadas, com etiqueta e preço, prontas para o cliente pegar. Sem cuidado, o depósito vira um "pântano".
+::w lakedw
+::p Data lake | dados brutos, muitos formatos, armazenados sem processamento prévio; ex.: Google Cloud Storage, Amazon S3, Azure Data Lake.
+::p Data warehouse | dados estruturados e limpos, otimizados para consultas SQL e relatórios; ex.: Google BigQuery, Amazon Redshift, Azure Synapse.
+::p Quando usar o lake | não se sabe ainda como os dados serão usados; logs, imagens, sensores; ML.
+::p Quando usar o warehouse | consultas frequentes, relatórios, dashboards, BI.
+::p Pântano de dados | lake sem organização nem metadados: ninguém acha nada.
+::s
+Fontes → Data Lake (bruto) → ETL → Data Warehouse (estruturado) → BI e relatórios
+::x
+Aula 5: o GCS (Google Cloud Storage) guarda dados massivos não estruturados que depois são processados pelo BigQuery ou pelo Dataflow.
+O ETL "acontece entre" o lake e o warehouse, mas é executado por uma ferramenta de processamento (não precisa ocorrer fisicamente dentro de nenhum dos dois).
+::e
+lake <- list(planilha = data.frame(cidade = c("GO", "go ", "DF"), casos = c("10", "5", "7")),
+             log = '{"cidade":"GO","casos":3}')                 # bruto e misturado
+dw <- lake$planilha
+dw$cidade <- toupper(trimws(dw$cidade)); dw$casos <- as.numeric(dw$casos)
+aggregate(casos ~ cidade, data = dw, sum)                     # pronto para relatório
+::r
+  cidade casos
+1     DF     7
+2     GO    15
+::i Arquiteturas modernas usam os dois: o lake recebe tudo; o warehouse guarda o que já foi preparado para as perguntas frequentes.
+::a O BigQuery é chamado de data warehouse, mas também consulta dados externos (por exemplo, do Cloud Storage).
+::v C:ETL, ELT e pipeline de dados | C:BigQuery e Power BI | C:Business Intelligence e tipos de análise
+@@ ETL, ELT e pipeline de dados
+::f Big Data Analytics · Aula 4 · Fundamentos de Big Data · Aulas 5 e 9
+::o ETL (extract, transform, load) é o processo de extrair dados de uma ou mais fontes, transformá-los (padronizar, integrar, limpar, criar atributos) e carregá-los num destino (arquivo, banco, data warehouse). No ELT, carrega-se primeiro e transforma-se no destino (ex.: SQL no BigQuery). Um pipeline organiza essas operações de forma repetível e documentada.
+::q Fazer um suco: extrair (colher as laranjas de vários pés), transformar (lavar, descascar, espremer, coar) e carregar (pôr na jarra da geladeira). Se você anotar a receita, qualquer um repete o mesmo suco amanhã: é o pipeline.
+::w etl
+::p Extração | obter os dados das fontes (arquivos, SQL, APIs, sistemas). Conferir estrutura, quantidade, identificadores e origem.
+::p Transformação | padronizar tipos, datas e unidades; integrar tabelas pelo identificador; tratar inconsistências e duplicatas; criar atributos.
+::p Carga | gravar no destino (CSV, banco, warehouse), de uma vez ou incremental; conferir se registros e atributos foram preservados.
+::p ETL × ELT | transforma antes de carregar (ex.: no R) × carrega e transforma no destino (ex.: SQL no BigQuery).
+::p Pipeline | sequência organizada e automatizável de extração, validação, transformação, integração e armazenamento.
+::s
+Fontes → Extract → Transform → Load → destino analítico   (ETL)
+Fontes → Extract → Load → Transform no destino             (ELT)
+::x
+Exemplo da aula: cadastro de pacientes (id, idade, município) num sistema e exames (id, data, resultado) noutro. Extrai as duas tabelas, integra pelo identificador, padroniza datas e unidades, identifica duplicatas e carrega a base consolidada.
+Pergunta analítica: como os resultados de exames variam entre grupos etários?
+::e
+cadastro <- data.frame(id = c(1, 2, 3, 3), idade = c(34, 67, 45, 45))
+exames <- data.frame(id = c(1, 2, 3), data = c("05/03/2024", "2024-03-07", "08/03/2024"), glicose = c(92, 130, 101))
+cadastro <- unique(cadastro)                                        # remove a duplicata
+exames$data <- as.Date(ifelse(grepl("/", exames$data),
+                       format(as.Date(exames$data, "%d/%m/%Y")), exames$data))   # padroniza datas
+base <- merge(cadastro, exames, by = "id")                          # integra
+base$faixa <- cut(base$idade, c(0, 40, 60, 120), labels = c("até 40", "41-60", "61+"))
+base
+nrow(base)                                                          # confere a quantidade
+::r
+  id idade       data glicose  faixa
+1  1    34 2024-03-05      92 até 40
+2  2    67 2024-03-07     130    61+
+3  3    45 2024-03-08     101  41-60
+[1] 3
+::i Depois de cada transformação, confira se a quantidade de registros é a esperada e se as transformações deram certo. Documente o pipeline para que ele possa ser executado de novo com o mesmo resultado.
+::a Nem toda transformação apaga dados: muitas só mudam a representação (datas, unidades). Em Big Data, parte do ETL roda em lotes, no banco ou na nuvem, porque não cabe na memória.
+::v merge() | unique() | as.Date() | cut() | C:Data Lake e Data Warehouse | C:Problemas de qualidade dos dados
+@@ Business Intelligence e tipos de análise
+::f Fundamentos de Big Data · Aulas 6 e 9
+::o Business Intelligence (BI) é o conjunto de processos, tecnologias e ferramentas que transformam dados em informação acionável para decidir. Seu ciclo contínuo: coleta → preparação (ETL) → armazenamento (warehouse) → análise → visualização (dashboards) → decisão → monitoramento. As análises podem ser descritivas, diagnósticas, preditivas ou prescritivas.
+::q Um painel de carro é BI: junta dados de vários sensores (coleta), mostra velocidade e combustível de forma clara (visualização) e você decide se abastece (decisão). O GPS que sugere outra rota por causa do trânsito já é análise prescritiva.
+::w analises
+::p Descritiva | o que aconteceu? (dados históricos, indicadores, gráficos).
+::p Diagnóstica | por que aconteceu? (causas e fatores).
+::p Preditiva | o que pode acontecer? (modelos, machine learning).
+::p Prescritiva | o que deve ser feito? (sugere ações, compara alternativas).
+::p Decisões | estratégicas (longo prazo), táticas (médio prazo) e operacionais (dia a dia).
+::p Ferramentas | Power BI, Qlik Sense, Looker (Google Data Studio), Tableau.
+::s
+Dados → Informação → Valor
+Ciclo do BI: coleta → ETL → armazenamento → análise → visualização → decisão → monitoramento
+::x
+Cuidados com gráficos (aula): cores e legendas claras; não sobrecarregar; proporções corretas; escalas e eixos consistentes (eixo que não começa em zero distorce); sempre com contexto (período e fonte).
+Gráfico de linha para tempo; barras para comparar grupos; setores para proporção de um todo; dispersão para duas quantitativas; histograma para a distribuição de uma.
+::e
+vendas <- data.frame(mes = 1:6, valor = c(120, 135, 128, 150, 162, 171))
+mean(vendas$valor)                                         # descritiva
+coef(lm(valor ~ mes, data = vendas))                       # tendência
+predict(lm(valor ~ mes, data = vendas), data.frame(mes = 7))   # preditiva: próximo mês
+::r
+[1] 144.3333
+(Intercept)         mes 
+  108.53333    10.22857 
+       1 
+180.1333 
+::i KPI (indicador-chave de desempenho) é o número que o painel destaca para acompanhar uma meta, como vendas do mês ou tempo médio de atendimento.
+::a Um eixo y que não começa no zero pode fazer uma diferença de 2% parecer enorme num gráfico de barras.
+::v C:BigQuery e Power BI | C:Escolha do gráfico | C:Data Lake e Data Warehouse
+@@ BigQuery e Power BI
+::f Fundamentos de Big Data · Aulas 7 a 10
+::o O Google BigQuery é um data warehouse serverless da Google Cloud que executa consultas SQL sobre volumes enormes (petabytes), distribuindo o trabalho em milhares de servidores, sem que o usuário gerencie infraestrutura. Integra-se com o R (pacote bigrquery), com o Power BI (dashboards) e com o Google Sheets. O sandbox permite usar sem cartão de crédito.
+::q É como pedir para uma biblioteca gigante "conte quantos livros de cada autor existem": você escreve o pedido (SQL), e um exército de bibliotecários (servidores) faz a contagem em segundos. Você só recebe a tabelinha pronta, não precisa carregar a biblioteca para casa.
+::w ferramentas
+::p Nome completo da tabela | `projeto.conjunto_de_dados.tabela`, entre crases. Ex.: `bigquery-public-data.covid19_tracking.city_level_cases_and_deaths`.
+::p Sandbox | grátis e sem cartão: até 10 GiB de armazenamento, 1 TiB de consultas por mês e tabelas que expiram em 60 dias.
+::p R + BigQuery | bigrquery: bq_project_query(projeto, sql) envia a consulta; bq_table_download() traz o resultado como data frame.
+::p Power BI | conecta direto ao BigQuery (ID do projeto e instrução SQL) e monta dashboards interativos.
+::p R × Power BI | R: manipulação, estatística, modelos, processamento programável. Power BI: visualização interativa, filtros, compartilhamento de relatórios.
+::s
+SELECT state, SUM(cases_total) AS total_casos FROM `projeto.dataset.tabela` GROUP BY state ORDER BY total_casos DESC
+R: tb <- bq_project_query(project_id, query); dados <- bq_table_download(tb)
+::x
+Aula 8 (base pública covid19_tracking): SELECT *, colunas específicas, DISTINCT, AS, EXTRACT(DAY/MONTH/YEAR FROM date), FORMAT_DATE('%d-%m-%Y', date), WHERE, IN/NOT IN, IS NULL, BETWEEN, CASE WHEN, ORDER BY, LIMIT, MAX/MIN/AVG/SUM, GROUP BY, COUNT(CASE WHEN ...), HAVING.
+Aula 10: carregar city-level-cases-and-death.csv num conjunto privado (covidPrivado) e consultar pelo R e pelo Power BI.
+::e
+casos <- data.frame(state = c("CA", "CA", "NY", "NY", "TX"),
+                    cases_total = c(1200, 800, 3000, 500, 900))
+# SELECT state, SUM(cases_total) AS total_casos ... GROUP BY state ORDER BY total_casos DESC
+r <- aggregate(cases_total ~ state, data = casos, sum)
+r[order(-r$cases_total), ]
+::r
+  state cases_total
+2    NY        3500
+1    CA        2000
+3    TX         900
+::i O conjunto público do BigQuery não aceita consulta externa pelo R: crie um projeto seu (o sandbox cria um automaticamente), suba a tabela e consulte pelo seu project_id.
+::a Consultas no BigQuery são cobradas (ou contam na cota) pelo volume de dados LIDO: selecione só as colunas necessárias em vez de SELECT *.
+::v bq_project_query() e bq_table_download() (bigrquery) | GROUP BY | CASE WHEN | Nome de tabela no BigQuery (`projeto.dataset.tabela`) | C:Data Lake e Data Warehouse
+@@ Escalabilidade, processamento em lotes e speedup
+::f Big Data Analytics · Aulas 13 e 14
+::o Escalabilidade é a capacidade de lidar com mais demanda mantendo o desempenho: verticalmente (máquina mais potente) ou horizontalmente (mais máquinas). Quando os dados não cabem na memória, processa-se em lotes (batches): particionar, ler, processar, armazenar resultados parciais e consolidar. O speedup S(p) = Tₛ/Tₚ mede o ganho do paralelismo.
+::q Lavar a louça de um restaurante: comprar uma pia maior é escalar verticalmente; contratar mais lavadores é escalar horizontalmente. Se a pilha não cabe na pia, lava-se em lotes. E 4 lavadores não deixam o serviço 4 vezes mais rápido se todos dividem a mesma torneira.
+::w speedup
+::p Vertical (scale-up) | mais RAM, CPU e disco na mesma máquina (8 GB → 32 GB).
+::p Horizontal (scale-out) | mais máquinas ou unidades dividindo o trabalho.
+::p Lote (batch) | grupo de registros processado separadamente; o tamanho do lote equilibra memória × número de operações.
+::p Processamento incremental | carrega um lote, processa, guarda o resultado e libera a memória antes do próximo.
+::p Speedup S(p) | Tₛ/Tₚ: S = 1 sem ganho; S > 1 paralelo mais rápido; S < 1 paralelo mais lento.
+::p Balanceamento de carga | distribuir o trabalho por igual; o tempo total é o da tarefa mais demorada.
+::s
+S(p) = Tₛ / Tₚ   (Tₛ = tempo sequencial, Tₚ = tempo com p processos)
+Lotes: particionar → ler → processar → armazenar parciais → consolidar
+::x
+100 milhões de registros num computador com 8 GB de RAM: carregar só as colunas necessárias, dividir em partes, processar cada parte e combinar os resultados parciais.
+Aula 14: 3 milhões de registros de táxis vindos do BigQuery em 3 lotes de 1 milhão (35,4 s de transferência, 45,8 MB); depois da limpeza, 2.975.435 registros; Random Forest sequencial × paralelo.
+::e
+set.seed(1)
+valores <- runif(1e6, 0, 100)                       # "base grande"
+lotes <- split(valores, ceiling(seq_along(valores) / 250000))   # 4 lotes
+parciais <- sapply(lotes, function(l) c(soma = sum(l), n = length(l)))
+parciais
+sum(parciais["soma", ]) / sum(parciais["n", ])      # consolida: média geral
+Ts <- 40; Tp <- c(p1 = 40, p2 = 22, p4 = 13, p8 = 11)
+round(Ts / Tp, 2)                                    # speedup
+::r
+            1        2        3        4
+soma 12500752 12485116 12503196 12503164
+n      250000   250000   250000   250000
+[1] 49.99223
+  p1   p2   p4   p8 
+1.00 1.82 3.08 3.64 
+::i A média pode ser consolidada a partir de somas e contagens parciais. Já a mediana não: ela não se "soma" por lotes (precisa de outra estratégia).
+::a Dividir em lotes não reduz a memória se você mantiver todos os lotes carregados ao mesmo tempo.
+::v split() | system.time() | parLapply() e stopCluster() | C:Computação distribuída e paralela | C:BigQuery e Power BI
+
+@G Mineração de dados e preparação | #f4845f | Antes de modelar, é preciso entender e preparar os dados: tipos e escalas de atributos, mineração de dados e KDD, CRISP-DM, análise exploratória, problemas de qualidade, normalização, codificação, engenharia de atributos, redução de dimensionalidade e dados desbalanceados. (Big Data Analytics, Aulas 2, 3, 5 e 6)
+@@ Tipos e escalas de atributos
+::f Big Data Analytics · Aula 2
+::o Cada atributo tem um TIPO (categórico ou numérico; binário, discreto ou contínuo) e uma ESCALA, que define as operações que fazem sentido: nominal (só = e ≠), ordinal (também < e >), intervalar (também + e −, mas sem zero absoluto) e racional (também × e ÷, com zero absoluto).
+::q Dá para dizer que 40 °C é "o dobro" de 20 °C? Não: 0 °C não é ausência de calor (escala intervalar). Mas 120 batimentos por minuto é o dobro de 60, porque 0 bpm é ausência total de batimentos (escala racional).
+::w escalas
+::p Nominal | categorias sem ordem: cor dos olhos, sexo (binário).
+::p Ordinal | categorias com ordem, sem distância definida: dor leve < moderada < intensa.
+::p Intervalar | ordem e diferenças com sentido, sem zero absoluto: temperatura em °C, datas.
+::p Racional | ordem, diferenças e razões, com zero absoluto: frequência cardíaca, peso, renda.
+::p Operações | distinção (= ≠), ordem (< >), adição/subtração (+ −), multiplicação/divisão (× ÷).
+::s
+Nominal: = ≠ · Ordinal: = ≠ < > · Intervalar: = ≠ < > + − · Racional: = ≠ < > + − × ÷
+::x
+Temperatura: 10 °C < 20 °C e a diferença de 10 °C faz sentido; mas o "dobro" de 10 °C é 293,15 °C (convertendo para kelvin: 283,15 K × 2 = 566,3 K).
+Datas: a diferença entre 10/02/2004 e 10/02/2026 é de 8.036 dias, mas não existe "o dobro de uma data".
+::e
+dor <- factor(c("leve", "intensa", "moderada", "leve"), levels = c("leve", "moderada", "intensa"), ordered = TRUE)
+dor < "intensa"                          # ordinal: dá para comparar a ordem
+as.numeric(as.Date("2026-02-10") - as.Date("2004-02-10"))   # intervalar: diferença em dias
+(10 + 273.15) * 2 - 273.15               # "dobro" de 10 °C, de verdade
+::r
+[1]  TRUE FALSE  TRUE  TRUE
+[1] 8036
+[1] 293.15
+::i Conhecer o tipo e a escala orienta a preparação (codificação, normalização) e a escolha do modelo.
+::a Códigos numéricos não tornam um atributo numérico: CEP, CID ou "1 = branca, 2 = preta" são nominais, mesmo escritos com números.
+::v factor() | as.Date() | C:Tipos de variável | C:Codificação e discretização
+@@ Mineração de dados e KDD
+::f Big Data Analytics · Aula 3
+::o Mineração de dados é a descoberta de padrões e relações NÃO óbvios em grandes bases (associação, classificação, agrupamento, anomalias). Ela é uma etapa do KDD (Knowledge Discovery in Databases), o processo interativo e iterativo de identificar padrões válidos, novos, úteis e compreensíveis: seleção → pré-processamento → transformação → mineração → interpretação.
+::q Consultar "quais produtos mais venderam" é só uma pergunta ao banco. Descobrir que quem compra fralda na sexta à noite também leva cerveja é mineração: um padrão escondido que ninguém procurou diretamente.
+::w kdd
+::p Não é mineração | armazenar, consultar, resumir, visualizar, filtrar ou calcular saldos.
+::p É mineração | compras casadas, prever cancelamento (churn), perfis parecidos para recomendar, detectar fraudes.
+::p Padrão interessante | novidade, imprevisibilidade, validade, interpretabilidade e utilidade.
+::p Etapas do KDD | 1. objetivo; 2. seleção; 3. pré-processamento (limpeza); 4. transformação; 5. mineração; 6. interpretação e avaliação.
+::p Desafios em Big Data | volume, variedade, velocidade, veracidade, escalabilidade, dimensionalidade, privacidade e ética.
+::s
+KDD: dados → seleção → pré-processamento → transformação → MINERAÇÃO → interpretação → conhecimento
+(o processo é iterativo: pode voltar a etapas anteriores)
+::x
+Fraldas e cerveja (lojas americanas): consumidores de sexta à noite compravam os dois. Regra nova, imprevisível, válida, interpretável e útil.
+PUC-Rio: "mulher que trabalha e é aprovada com boas notas não se matricula" (provavelmente passou na universidade pública). Uso: oferecer bolsas.
+::e
+cestas <- list(c("fralda", "cerveja", "pão"), c("fralda", "cerveja"), c("leite", "pão"),
+               c("fralda", "cerveja", "leite"), c("pão", "café"))
+tem <- function(item) sapply(cestas, function(x) item %in% x)
+suporte <- mean(tem("fralda") & tem("cerveja"))                 # % das cestas com os dois
+confianca <- sum(tem("fralda") & tem("cerveja")) / sum(tem("fralda"))   # dos que levam fralda, quantos levam cerveja
+c(suporte = suporte, confianca = confianca)
+::r
+  suporte confianca 
+      0.6       1.0 
+::i A mineração não exige Big Data: funciona em bases de qualquer tamanho. Em Big Data, os algoritmos podem precisar de processamento distribuído e de critérios para filtrar a montanha de padrões encontrados.
+::a Leis são locais, a internet é global: antes de minerar, verifique permissão de coleta e uso, privacidade (LGPD) e ética.
+::v C:CRISP-DM | C:Análise exploratória de dados (EDA) | C:Problemas de qualidade dos dados
+@@ CRISP-DM
+::f Big Data Analytics · Aula 3
+::o CRISP-DM (Cross-Industry Standard Process for Data Mining) é uma metodologia para conduzir projetos de dados do problema à entrega, em 6 fases iterativas e cíclicas: compreensão do negócio, compreensão dos dados, preparação, modelagem, avaliação e implantação/comunicação.
+::q É a receita de um projeto, não um algoritmo: entender o pedido do cliente, olhar os ingredientes, preparar, cozinhar, provar e servir. Se ao provar algo der errado, você volta e ajusta o preparo; e o prato pode ser refeito com ingredientes novos.
+::w crisp
+::p 1. Negócio | a necessidade e o critério de sucesso (unidade, horizonte temporal, utilidade).
+::p 2. Dados | fontes, atributos, cobertura, tipos e problemas de qualidade (exploração inicial).
+::p 3. Preparação | seleção, integração, limpeza, transformação; costuma ser a maior parte do esforço. Registre as decisões!
+::p 4. Modelagem | métodos compatíveis com a tarefa (regressão, classificação, agrupamento); não só desempenho, também interpretabilidade e custo.
+::p 5. Avaliação | responde à pergunta? Dados apropriados, sem vazamento; consequências dos erros.
+::p 6. Implantação | relatório, painel ou modelo em produção, com limitações e recomendações.
+::s
+Negócio ⇄ Dados → Preparação ⇄ Modelagem → Avaliação → Implantação → (recomeça)
+::x
+Exemplo da aula: estimar o número de atendimentos de um serviço de saúde para planejar equipes. A pergunta precisa dizer a unidade (por dia? por unidade?), o horizonte (próxima semana? mês?) e o uso da estimativa.
+::e
+fases <- c("Negócio", "Dados", "Preparação", "Modelagem", "Avaliação", "Implantação")
+esforco <- c(10, 15, 45, 15, 10, 5)          # % típico do tempo (ilustrativo)
+setNames(paste0(esforco, "%"), fases)
+::r
+    Negócio       Dados  Preparação   Modelagem   Avaliação Implantação 
+      "10%"       "15%"       "45%"       "15%"       "10%"        "5%" 
+::i Iterativo: dá para voltar (da modelagem para a preparação, por exemplo). Cíclico: depois da implantação, o processo recomeça para atualizar modelos ou atender novas necessidades.
+::a Nem todo projeto termina com um modelo "em produção": um relatório bem comunicado também é implantação.
+::v C:Mineração de dados e KDD | C:Treino, teste e validação cruzada
+@@ Análise exploratória de dados (EDA)
+::f Big Data Analytics · Aula 5 · prática com a base iris
+::o EDA (Tukey, 1977) é investigar os dados para descobrir padrões, achar erros e entender relações antes de modelar: estrutura das variáveis, estatísticas descritivas (frequência, posição, dispersão, forma), análise bivariada (covariância, correlações de Pearson, Spearman e Kendall, tabelas) e visualizações.
+::q Antes de cozinhar com ingredientes novos, você olha, cheira e prova cada um. A EDA é essa "inspeção" dos dados: revela o que está estragado (erros), o que combina (correlações) e como usar cada coisa.
+::w correlacao
+::p Univariada | frequências, média, mediana, moda, quartis e percentis, amplitude, variância, desvio, AAD, MAD, IQR, assimetria e curtose.
+::p Covariância | como duas variáveis variam juntas (depende da escala).
+::p Pearson (r) | correlação linear de −1 a 1; sensível a outliers.
+::p Spearman (ρ) | usa os postos (ranks): relações monotônicas, dados ordinais ou não normais.
+::p Kendall (τ) | baseado em pares concordantes e discordantes; bom para amostras pequenas.
+::p Gráficos | histograma, linha, barras, colunas, setores, dispersão, box-plot, mapa de calor, matriz de dispersão (pairs), coordenadas paralelas.
+::s
+Pearson: r = cov(x, y) / (sₓ s_y) ;  Spearman: Pearson aplicado aos postos ;  Kendall: τ = (concordantes − discordantes) / total de pares
+::x
+Iris (150 flores, 3 espécies, 4 medidas): sem NA; 1 registro duplicado (não necessariamente erro); 50 de cada espécie.
+Pétalas separam bem as espécies (setosa tem pétalas bem menores); comprimento e largura da pétala têm correlação de Pearson ≈ 0,96.
+::e
+data(iris)
+dim(iris); colSums(is.na(iris)); sum(duplicated(iris))
+round(sapply(iris[, 1:4], function(x) c(media = mean(x), dp = sd(x), mediana = median(x))), 2)
+round(c(pearson = cor(iris$Petal.Length, iris$Petal.Width),
+        spearman = cor(iris$Petal.Length, iris$Petal.Width, method = "spearman"),
+        kendall = cor(iris$Petal.Length, iris$Petal.Width, method = "kendall")), 3)
+::r
+[1] 150   5
+Sepal.Length  Sepal.Width Petal.Length  Petal.Width      Species 
+           0            0            0            0            0 
+[1] 1
+        Sepal.Length Sepal.Width Petal.Length Petal.Width
+media           5.84        3.06         3.76        1.20
+dp              0.83        0.44         1.77        0.76
+mediana         5.80        3.00         4.35        1.30
+ pearson spearman  kendall 
+   0.963    0.938    0.807 
+::i Problemas de qualidade a procurar na EDA: ausentes, duplicados, inconsistentes e atípicos (ruído ou outlier). Documente o que encontrou para a etapa de preparação.
+::a Correlação não implica causalidade, e correlação de Pearson perto de 0 não significa "sem relação": pode haver relação não linear.
+::v summary() | cor() | pairs() | boxplot() | C:Correlação | C:Problemas de qualidade dos dados
+@@ Problemas de qualidade dos dados
+::f Big Data Analytics · Aulas 5 e 6
+::o Dados reais têm valores ausentes, duplicados, inconsistentes e atípicos (ruídos e outliers), por falha humana, de coleta, de integração, de equipamento ou fraude. A limpeza minimiza esses problemas: eliminar, imputar, mesclar, corrigir ou manter (quando o atípico é justamente o objetivo, como fraude).
+::q Uma lista de convidados com nomes repetidos (duplicados), telefone em branco (ausente), uma criança de 2 anos pesando 60 kg (inconsistente) e um convidado de 3,10 m de altura (ruído ou outlier). Antes de enviar os convites, você arruma a lista.
+::w qualidade
+::p Ausentes | MCAR (falta por puro acaso, ex.: sensor que piscou) ou MNAR (falta por um motivo: recusa em informar peso; renda não se aplica a crianças). A ausência pode ser informação!
+::p Tratar ausentes | eliminar objetos/atributos com muitos NA (ex.: > 50%) ou imputar (especialista, média/mediana com cuidado, MICE, KNN, MissForest).
+::p Duplicados | pesam mais no modelo (viés), podem causar vazamento de dados e custo extra; "quase duplicados" (mesma pessoa com endereços diferentes).
+::p Inconsistentes | conflito lógico (criança de 2 anos com 60 kg) ou contradição (mesmos sintomas, diagnósticos diferentes).
+::p Atípicos | ruído (valor errado) ou outlier (valor discrepante legítimo); podem causar overfitting.
+::s
+Ausentes: eliminar | imputar      Duplicados: excluir iguais | mesclar
+Inconsistentes: tratar como NA | corrigir | aplicar critério      Atípicos: excluir | tratar como NA | corrigir | manter
+::x
+Prática da Aula 6 (Melbourne Housing): seleciona Price, Rooms, Distance, Bathroom, Car e Landsize, conta os NA por variável e mantém só as amostras completas (complete.cases), registrando quantas foram excluídas.
+Prática de PCA (Aula 11): imputa os NA pela média de cada coluna.
+::e
+d <- data.frame(id = c(1, 2, 2, 3, 4, 5), idade = c(2, 35, 35, NA, 41, 38), peso = c(60, 70, 70, 82, NA, 410))
+sum(duplicated(d)); d <- unique(d)                  # duplicados
+colSums(is.na(d))                                   # ausentes por coluna
+d$peso[d$idade < 5 & d$peso > 30] <- NA             # inconsistência vira NA
+d$peso[d$peso > 300] <- NA                          # ruído (erro de digitação)
+d$peso[is.na(d$peso)] <- median(d$peso, na.rm = TRUE)   # imputação pela mediana
+d
+::r
+[1] 1
+   id idade  peso 
+    0     1     1 
+  id idade peso
+1  1     2   76
+2  2    35   70
+4  3    NA   82
+5  4    41   76
+6  5    38   76
+::i Depois da limpeza, refaça a estatística descritiva e os gráficos e compare antes × depois.
+::a Imputar pela média ou mediana "achata" a variabilidade e pode distorcer relações; use com cuidado e registre o que foi feito.
+::v is.na() e !is.na() | complete.cases() | duplicated() e anyDuplicated() | na.omit() | C:Outliers (valores atípicos) | C:Valores ignorados (NA e o código 99)
+@@ Normalização e padronização
+::f Big Data Analytics · Aulas 6 e 10
+::o Transformações que colocam atributos numéricos numa escala comparável, evitando que um atributo "domine" os outros só por ter números maiores. Normalização min-max leva os valores para um intervalo (em geral [0, 1]); padronização (z-score) deixa média 0 e desvio 1 e lida melhor com outliers. Também há transformações matemáticas (log, raiz, 1/x).
+::q Comparar candidatos por altura em centímetros (150 a 200) e por número de idiomas (1 a 4): numa conta de distância, a altura dominaria tudo. Colocando os dois na mesma régua (0 a 1, ou em desvios), cada um pesa o que deve.
+::w normaliza
+::p Min-max | x' = (x − mín)/(máx − mín), entre 0 e 1 (ou entre novos mínimo e máximo).
+::p Z-score | z = (x − x̄)/s: média 0, desvio 1; valores em geral entre −3 e 3.
+::p log, √, 1/x | aproximam dados assimétricos de uma distribuição normal.
+::p Quem precisa | métodos baseados em distância (kNN, k-means), redes neurais, gradiente descendente, PCA.
+::s
+Min-max: x' = (x − mín) / (máx − mín) · (novo_máx − novo_mín) + novo_mín
+Z-score: z = (x − x̄) / s
+::x
+Prática de classificação (Aula 10): os atributos de treino são padronizados com scale(), e o TESTE usa a média e o desvio do TREINO (center = medias, scale = desvios), para não vazar informação.
+::e
+x <- c(150, 160, 170, 180, 200)
+minmax <- (x - min(x)) / (max(x) - min(x))
+z <- (x - mean(x)) / sd(x)
+round(rbind(original = x, minmax = minmax, zscore = z), 3)
+round(as.vector(scale(x)), 3)             # o mesmo z-score com scale()
+::r
+            [,1]    [,2]    [,3]    [,4]    [,5]
+original 150.000 160.000 170.000 180.000 200.000
+minmax     0.000   0.200   0.400   0.600   1.000
+zscore    -1.144  -0.624  -0.104   0.416   1.456
+[1] -1.144 -0.624 -0.104  0.416  1.456
+::i Para não vazar informação, calcule mínimo, máximo, média e desvio SÓ no treino e aplique os mesmos números no teste.
+::a Min-max é muito sensível a outliers: um único valor enorme espreme todos os outros perto de 0.
+::v scale() | C:Distribuição normal e escore z | C:k-vizinhos mais próximos (kNN) | C:Treino, teste e validação cruzada
+@@ Codificação e discretização
+::f Big Data Analytics · Aula 6
+::o Conversões de tipo para que os dados sirvam ao método: categórico → numérico (encoding: ordinal, label, one-hot) e numérico → categórico (discretização em intervalos de mesma largura, mesma frequência, quartis ou definidos pelo usuário).
+::q Escolaridade tem ordem natural, então vira 0, 1, 2, 3 (ordinal). Já "cidade" não tem ordem: dar 1 para Goiânia e 3 para Anápolis inventaria que Anápolis é "o triplo"; por isso cria-se uma coluna 0/1 para cada cidade (one-hot).
+::w codifica
+::p Ordinal encoding | números que refletem a ordem (fundamental 0, médio 1, superior 2, pós 3); para atributos de entrada.
+::p Label encoding | números arbitrários para as classes da variável-alvo (diagnóstico A = 0, B = 1, C = 2).
+::p One-hot | uma coluna 0/1 por categoria, sem relação de ordem; todas as distâncias iguais.
+::p Discretização | transforma um número em faixas: idade → "criança", "adulto", "idoso".
+::s
+One-hot: categoria k → vetor com 1 na posição k e 0 nas demais
+Discretização: cut(x, breaks) (larguras) · cut(x, quantile(x, 0:4/4)) (quartis, mesma frequência)
+::x
+Escolaridade: Ensino Fundamental 0, Médio 1, Superior 2, Pós-graduação 3 (ordinal).
+Diagnóstico (classe): códigos arbitrários, como Tuberculose = 2 (label encoding).
+::e
+esc <- c("Médio", "Superior", "Fundamental", "Pós")
+match(esc, c("Fundamental", "Médio", "Superior", "Pós")) - 1     # ordinal: 0, 1, 2, 3
+cidade <- factor(c("Goiânia", "Anápolis", "Goiânia", "Rio Verde"))
+as.data.frame(model.matrix(~ cidade - 1))                       # one-hot
+idade <- c(5, 17, 34, 62, 80)
+cut(idade, breaks = c(0, 12, 59, Inf), labels = c("criança", "adulto", "idoso"))
+::r
+[1] 1 2 0 3
+  cidadeAnápolis cidadeGoiânia cidadeRio Verde
+1              0             1               0
+2              1             0               0
+3              0             1               0
+4              0             0               1
+[1] criança adulto  adulto  idoso   idoso  
+Levels: criança adulto idoso
+::i No R, lm() e glm() fazem a codificação de fatores sozinhos (dummies). Métodos de distância (kNN, k-means) precisam que você crie as colunas numéricas.
+::a Codificar uma categoria nominal com 1, 2, 3 e tratá-la como número é um erro clássico: o modelo "acha" que existe ordem e distância.
+::v factor() | cut() | model.matrix() | C:Tipos e escalas de atributos | C:Classes (intervalos de classe)
+@@ Engenharia de atributos e redução de dimensionalidade
+::f Big Data Analytics · Aulas 6 e 11
+::o Engenharia de atributos melhora a representação dos dados: criar atributos (IMC = peso/altura²), extrair (Bag of Words, TF-IDF, características de séries e imagens) e reduzir dados (agregação, amostragem, seleção de atributos, projeção como o PCA). Muitos atributos para poucos objetos causam a "maldição da dimensionalidade" (Bellman, 1961).
+::q Para prever se um bolo vai dar certo, "proporção de farinha por ovo" diz mais que as duas quantidades separadas (criar atributo). E anotar 500 detalhes da cozinha (cor do pano de prato...) só confunde: escolha o que importa (seleção).
+::w dimensao
+::p Construção | combinar variáveis: densidade = massa/volume; valor total = quantidade × preço; IMC.
+::p Bag of Words | texto → vetor com a contagem de cada palavra do vocabulário.
+::p TF-IDF | TF (frequência do termo no documento) × IDF (raridade do termo no conjunto de documentos).
+::p Agregação | cidades → estados; dias → meses: dados mais estáveis.
+::p Seleção | filtros (correlação com a classe, SelectKBest), wrapper (testa subconjuntos, RFE) e embutida (árvores, regressão).
+::p Projeção | combina atributos em poucos novos eixos (PCA, MDS), perdendo interpretabilidade.
+::p Maldição da dimensionalidade | o espaço fica esparso, distâncias perdem sentido e o número de objetos necessários cresce exponencialmente.
+::s
+TF(t, d) = (vezes que t aparece em d) / (total de palavras de d) ;  IDF(t) = log(N / nº de documentos com t) ;  TF-IDF = TF × IDF
+::x
+IMC: manter peso e altura e eliminar o IMC para prever doença; manter só o IMC para representar o estado nutricional. Não há regra universal: depende da tarefa.
+Atributos redundantes: frequência cardíaca e frequência de pulso. Irrelevantes: ID do paciente para diagnóstico.
+::e
+docs <- c(d1 = "dados grandes dados", d2 = "dados na nuvem", d3 = "nuvem grande")
+palavras <- strsplit(docs, " ")
+voc <- sort(unique(unlist(palavras)))
+bow <- t(sapply(palavras, function(p) table(factor(p, levels = voc))))
+bow                                                     # Bag of Words
+tf <- bow / rowSums(bow); idf <- log(nrow(bow) / colSums(bow > 0))
+round(sweep(tf, 2, idf, `*`), 3)                        # TF-IDF
+::r
+   dados grande grandes na nuvem
+d1     2      0       1  0     0
+d2     1      0       0  1     1
+d3     0      1       0  0     1
+   dados grande grandes    na nuvem
+d1 0.270  0.000   0.366 0.000 0.000
+d2 0.135  0.000   0.000 0.366 0.135
+d3 0.000  0.549   0.000 0.000 0.203
+::i Palavras que aparecem em todos os documentos ganham IDF = 0: não ajudam a distinguir um texto do outro.
+::a Projeções como o PCA perdem os atributos originais: o modelo fica menos interpretável.
+::v strsplit() | table() | prcomp() | C:Análise de componentes principais (PCA) | C:Problemas de qualidade dos dados
+@@ Dados desbalanceados
+::f Big Data Analytics · Aulas 6 e 12
+::o Quando uma classe é muito mais frequente que outra (ex.: 99% transações legítimas e 1% fraudes), muitos algoritmos favorecem a classe dominante e a acurácia engana. Trata-se no nível do algoritmo (boosting, classificação de classe única, custos) ou dos dados (sobreamostragem da minoritária, subamostragem da majoritária).
+::q Um "detector de fraude" que sempre diz "não é fraude" acerta 99% das vezes... e não pega nenhuma fraude. É por isso que, com classes desbalanceadas, a acurácia sozinha não serve.
+::w desbal
+::p Sobreamostragem (oversampling) | aumenta a classe minoritária: replica (aleatória) ou cria exemplos sintéticos; risco de overfitting.
+::p Subamostragem (undersampling) | reduz a classe majoritária: aleatória ou informada; risco de perder informação (underfitting).
+::p Boosting | combina modelos fracos em sequência, focando nos erros anteriores (ex.: AdaBoost).
+::p Classe única | aprende só uma classe e marca o que foge dela (One-Class SVM, detecção de anomalias).
+::p Métricas | acurácia balanceada, recall, precisão, F1, AUC.
+::s
+Acurácia balanceada = (sensibilidade + especificidade) / 2
+::x
+Aula 12: 100 casos, 5 positivos e 95 negativos. Um modelo que diz "negativo" para todos tem acurácia de 95%, mas sensibilidade 0%.
+Balancear não significa necessariamente chegar a 50/50.
+::e
+set.seed(1)
+classe <- factor(c(rep("fraude", 10), rep("ok", 990)))
+table(classe)
+prev <- factor(rep("ok", 1000), levels = levels(classe))     # "sempre ok"
+c(acuracia = mean(prev == classe), recall_fraude = mean(prev[classe == "fraude"] == "fraude"))
+idx_ok <- sample(which(classe == "ok"), 40)                  # subamostragem da maioria
+table(classe[c(which(classe == "fraude"), idx_ok)])
+::r
+classe
+fraude     ok 
+    10    990 
+     acuracia recall_fraude 
+         0.99          0.00 
+
+fraude     ok 
+    10     40 
+::i Balanceie só o TREINO; o teste deve manter a proporção real das classes para medir o desempenho de verdade.
+::a Sobreamostrar ANTES de separar treino e teste faz cópias da mesma observação caírem nos dois lados: vazamento de dados.
+::v sample() | table() | C:Matriz de confusão e métricas de classificação | C:Treino, teste e validação cruzada
+
+@G Aprendizado de máquina | #f15bb5 | Como o computador aprende padrões a partir de dados: paradigmas, regressão linear e logística, gradiente descendente, árvores, Random Forest, kNN, redes neurais, k-means, PCA e a avaliação honesta dos modelos (treino/teste, validação cruzada e métricas). (Big Data Analytics, Aulas 7 a 12)
+@@ Aprendizado supervisionado, não supervisionado e por reforço
+::f Big Data Analytics · Aula 7
+::o Aprendizado de máquina é induzir uma função (hipótese) a partir de experiências passadas, sem programar as regras explicitamente (Arthur Samuel, 1959). No supervisionado, os dados têm rótulo (regressão prevê números; classificação prevê classes). No não supervisionado, não há rótulo (agrupamento, redução de dimensão). No reforço, o agente aprende com recompensas e punições.
+::q Supervisionado: aprender a diferenciar maçã de laranja com uma pilha de frutas já etiquetadas. Não supervisionado: receber uma caixa de frutas sem etiqueta e separar em grupos parecidos. Reforço: treinar um cachorro com petiscos quando ele acerta.
+::w paradigmas
+::p Sistemas especialistas | antes do ML: regras extraídas de especialistas e codificadas à mão (subjetividade, falta de cooperação).
+::p Supervisionado | dados rotulados ("professor"): regressão linear/logística, árvores, SVM, redes neurais, Random Forest.
+::p Regressão × classificação | prever um valor numérico × prever um rótulo (binária ou multiclasse).
+::p Não supervisionado | sem rótulos: clusterização (k-means, hierárquico), redução de dimensionalidade (PCA).
+::p Reforço | recompensas e punições (robô no labirinto).
+::s
+Supervisionado: X (features) + y (rótulo) → modelo h(x) ≈ y
+Não supervisionado: só X → grupos ou estrutura
+Reforço: ação → recompensa → ajusta a estratégia
+::x
+Classificação binária: spam ou não, doente ou não; multiclasse: dígitos 0 a 9, tipos de animal. Regressão: preço de um imóvel. Agrupamento: perfis de clientes, filtro de spam, fake news.
+::e
+data(iris)
+coef(lm(Petal.Width ~ Petal.Length, data = iris))     # supervisionado (regressão): há um y
+set.seed(1)
+table(grupo = kmeans(iris[, 3:4], centers = 3)$cluster, especie = iris$Species)   # não supervisionado: sem usar o rótulo
+::r
+ (Intercept) Petal.Length 
+  -0.3630755    0.4157554 
+     especie
+grupo setosa versicolor virginica
+    1      0         48         4
+    2      0          2        46
+    3     50          0         0
+::i Na tabela, o k-means formou grupos sem nunca ver a espécie, e ainda assim eles quase coincidem com as espécies: o padrão estava nos próprios dados.
+::a Aprender ≠ decorar: o objetivo é generalizar para dados novos (Aula 12).
+::v lm() | kmeans() | C:Regressão linear simples | C:Agrupamento k-means
+@@ Regressão linear simples
+::f Big Data Analytics · Aula 8 · prática Melbourne Housing
+::o Modelo que prevê uma variável de saída y a partir de uma entrada x por uma reta h(x) = θ₀ + θ₁x. Os parâmetros são escolhidos para minimizar o erro quadrático médio (MSE) entre os valores reais e os previstos; o desvio de cada ponto é yᵢ − h(xᵢ).
+::q Prever o preço de um apartamento pelo tamanho: você traça a reta que passa "no meio" dos pontos (tamanho, preço) de apartamentos já vendidos. θ₁ diz quantos reais a mais cada m² acrescenta.
+::w regressao
+::p θ₀ (intercepto) | onde a reta corta o eixo y (valor previsto quando x = 0).
+::p θ₁ (inclinação) | quanto y muda, em média, quando x aumenta 1 unidade.
+::p Desvio (resíduo) | yᵢ − ŷᵢ.
+::p MSE | média dos desvios ao quadrado (a função custo J; às vezes dividida por 2m por conveniência no gradiente).
+::p Dataset | m amostras com features (x) e outcome (y).
+::s
+h(x) = θ₀ + θ₁ x
+desvioᵢ = yᵢ − h(xᵢ)
+MSE = (1/m) Σ (yᵢ − h(xᵢ))²   ;   J(θ₀, θ₁) = (1/2m) Σ (h(xᵢ) − yᵢ)²
+::x
+Terra tão tão distante (aula): tamanhos 2104, 1600, 2400 com preços 399.900, 329.900, 369.000 e previsões 399.800, 339.900, 367.000.
+Desvios: 100, −10.000, 2.000 → quadrados 10.000, 100.000.000, 4.000.000 → soma 104.010.000 → MSE = 34.670.000. (O slide registra (−10.000)² como 10.000.000, por isso mostra soma 14.010.000, e divide por 2m = 6, obtendo 2.335.000; com o quadrado correto, J = 104.010.000 ÷ 6 = 17.335.000.)
+Prática: lm(Price ~ Rooms, data = treino) com 80% treino e 20% teste.
+::e
+x <- c(2104, 1600, 2400); y <- c(399900, 329900, 369000)
+pred <- c(399800, 339900, 367000)
+desvio <- y - pred
+c(soma_quadrados = sum(desvio^2), MSE = mean(desvio^2))
+data(mtcars)
+modelo <- lm(mpg ~ wt, data = mtcars)          # consumo × peso do carro
+coef(modelo)
+::r
+soma_quadrados            MSE 
+     104010000       34670000 
+(Intercept)          wt 
+  37.285126   -5.344472 
+::i No R, lm() encontra θ₀ e θ₁ pela fórmula de mínimos quadrados (sem precisar do gradiente). summary(modelo) mostra os coeficientes, os testes e o R².
+::a "Linear" é nos PARÂMETROS: h(x) = θ₀ + θ₁x + θ₂x² ainda é regressão linear (ajusta curvas).
+::v lm() | summary() de modelos (lm e glm) | predict() | C:Gradiente descendente | C:Regressão linear múltipla | C:Gráfico de dispersão
+@@ Gradiente descendente
+::f Big Data Analytics · Aulas 8 e 10
+::o Algoritmo iterativo que encontra os parâmetros que minimizam a função custo: calcula o gradiente (as derivadas parciais) e dá um passo na direção oposta, de tamanho controlado pela taxa de aprendizagem α. Repete até um critério de parada (número de épocas, erro mínimo ou custo que não muda).
+::q Descer uma montanha no nevoeiro: você sente com o pé para onde o chão desce mais e dá um passo. Passos grandes demais (α alto) fazem você pular de um lado para o outro do vale; passos pequenos demais (α baixo) levam uma eternidade.
+::w gradiente
+::p Função custo J | o "terreno" a ser descido (MSE na regressão).
+::p Gradiente | derivadas parciais de J em relação a cada parâmetro: a direção de maior subida.
+::p α (taxa de aprendizagem) | tamanho do passo.
+::p Época | uma passada de ajuste pelos dados de treino.
+::p Critérios de parada | número de épocas; erro mínimo atingido; sem alteração após n épocas.
+::s
+θⱼ := θⱼ − α · ∂J/∂θⱼ
+Regressão linear:  θ₀ := θ₀ − α (1/m) Σ (h(xᵢ) − yᵢ) ;   θ₁ := θ₁ − α (1/m) Σ (h(xᵢ) − yᵢ) xᵢ
+::x
+α alto: o custo oscila ou explode; α baixo: o custo cai devagar; α "bom": o custo cai rápido e estabiliza.
+O mesmo princípio treina a regressão logística e as redes neurais (Δw = −η ∂E/∂w).
+::e
+x <- c(1, 2, 3, 4, 5); y <- c(2.2, 4.1, 6.3, 7.9, 10.2)
+t0 <- 0; t1 <- 0; alfa <- 0.05; m <- length(x)
+for (epoca in 1:2000) {
+  h <- t0 + t1 * x
+  t0 <- t0 - alfa * mean(h - y)
+  t1 <- t1 - alfa * mean((h - y) * x)
+}
+round(c(theta0 = t0, theta1 = t1), 4)
+round(coef(lm(y ~ x)), 4)                 # a mesma resposta pelo lm()
+::r
+theta0 theta1 
+  0.20   1.98 
+(Intercept)           x 
+       0.20        1.98 
+::i Com atributos em escalas muito diferentes, o gradiente "zigue-zagueia": normalizar os atributos acelera a convergência.
+::a Com α grande demais (teste 0.2 no código acima), os parâmetros divergem e viram Inf ou NaN.
+::v for | C:Regressão linear simples | C:Redes neurais: perceptron e MLP | C:Normalização e padronização
+@@ Regressão linear múltipla
+::f Big Data Analytics · Aula 8 · prática Melbourne Housing
+::o Extensão da regressão linear para várias entradas: h(x) = θ₀ + θ₁x₁ + θ₂x₂ + ... + θₙxₙ. Cada θⱼ é o efeito de xⱼ mantendo as outras variáveis fixas. Avalia-se no teste com MAE, RMSE e R².
+::q O preço de um imóvel não depende só do tamanho: quartos, banheiros, vagas, distância do centro e tamanho do terreno também contam. A regressão múltipla pesa cada um desses fatores ao mesmo tempo.
+::w regressao
+::p x₁, ..., xₙ | as features (área, quartos, andares, idade...).
+::p θⱼ | efeito de xⱼ com as demais constantes (cuidado com variáveis muito correlacionadas).
+::p Transformações | x², log(x) etc. continuam sendo modelos lineares nos parâmetros.
+::p Comparação | modelo simples × múltiplo pelas métricas no conjunto de TESTE.
+::s
+h(x) = θ₀ + θ₁x₁ + θ₂x₂ + ... + θₙxₙ = θᵀx  (com x₀ = 1)
+J(θ) = (1/2m) Σ (h(xᵢ) − yᵢ)²
+::x
+Prática da Aula 8 (Melbourne Housing): lm(Price ~ Rooms) × lm(Price ~ Rooms + Distance + Bathroom + Car + Landsize), treinados com 80% dos dados e comparados no teste por MAE, RMSE e R². O modelo múltiplo erra menos.
+::e
+data(mtcars)
+set.seed(123)
+i <- sample(seq_len(nrow(mtcars)), size = floor(0.8 * nrow(mtcars)))
+treino <- mtcars[i, ]; teste <- mtcars[-i, ]
+simples <- lm(mpg ~ wt, data = treino)
+multipla <- lm(mpg ~ wt + hp + qsec, data = treino)
+avaliar <- function(r, p) { e <- r - p; c(MAE = mean(abs(e)), RMSE = sqrt(mean(e^2)), R2 = 1 - sum(e^2) / sum((r - mean(r))^2)) }
+round(rbind(simples = avaliar(teste$mpg, predict(simples, teste)),
+            multipla = avaliar(teste$mpg, predict(multipla, teste))), 3)
+::r
+           MAE  RMSE    R2
+simples  1.685 2.022 0.655
+multipla 2.146 2.645 0.409
+::i A função avaliar() é a mesma da prática: MAE, RMSE e R² calculados no conjunto de teste. Aqui, com só 32 carros (6 no teste), o modelo múltiplo foi PIOR no teste: mais variáveis nem sempre ajudam.
+::a Mais variáveis sempre melhoram o ajuste no TREINO, mas podem piorar no teste (overfitting). Compare sempre em dados novos.
+::v lm() | predict() | C:Métricas de regressão (MAE, RMSE e R²) | C:Regressão linear simples
+@@ Regressão logística
+::f Big Data Analytics · Aulas 9 e 10
+::o Modelo de classificação binária que passa a combinação linear z = θ₀ + θ₁x₁ + ... pela função logística (sigmoide) g(z) = 1/(1 + e⁻ᶻ), que dá uma probabilidade entre 0 e 1. Classifica como 1 se g(z) ≥ 0,5 (isto é, z ≥ 0): a fronteira de decisão.
+::q Um termômetro de "chance de chover": a curva em S começa perto de 0% com céu limpo, sobe rápido conforme as nuvens aumentam e se aproxima de 100% com tempo fechado. Acima de 50%, você leva o guarda-chuva.
+::w sigmoide
+::p Sigmoide | g(z) = 1/(1 + e⁻ᶻ): formato de S, vai de 0 a 1, vale 0,5 em z = 0.
+::p h(x) | probabilidade estimada de y = 1.
+::p Fronteira de decisão | z = 0 (g = 0,5); pode ser não linear se usar termos como x².
+::p Função logística geral | L/(1 + e^(−k(x − x₀))): L = máximo, k = declividade, x₀ = ponto médio.
+::p Custo | −log(h) se y = 1 e −log(1 − h) se y = 0 (entropia cruzada).
+::s
+z = θ₀ + θ₁x₁ + θ₂x₂ ;   h(x) = g(z) = 1 / (1 + e^(−z))
+ŷ = 1 se h(x) ≥ 0,5 (z ≥ 0) ;  ŷ = 0 caso contrário
+Custo: −[y log h(x) + (1 − y) log(1 − h(x))]
+::x
+Exemplo da aula: θ₀ = −2, θ₁ = −1, θ₂ = 1 → z = −2 − x₁ + x₂: prevê 1 quando x₂ ≥ 2 + x₁ (uma reta no plano).
+Prática da Aula 10: glm(FaixaPreco ~ Rooms + Distance + Bathroom + Car + Landsize, family = binomial()) e prob ≥ 0,5 → "Alto".
+::e
+g <- function(z) 1 / (1 + exp(-z))
+round(g(c(-4, -2, 0, 2, 4)), 3)
+data(mtcars)
+mod <- glm(am ~ wt, data = mtcars, family = binomial())   # câmbio manual (1) pelo peso
+round(coef(mod), 3)
+prob <- predict(mod, data.frame(wt = c(2, 3, 4)), type = "response")
+round(prob, 3); ifelse(prob >= 0.5, "manual", "automático")
+::r
+[1] 0.018 0.119 0.500 0.881 0.982
+(Intercept)          wt 
+     12.040      -4.024 
+    1     2     3 
+0.982 0.492 0.017 
+           1            2            3 
+    "manual" "automático" "automático" 
+::i predict(..., type = "response") devolve a probabilidade; sem esse argumento, devolve z (o log da chance).
+::a Apesar do nome, a regressão logística é um método de CLASSIFICAÇÃO.
+::v glm(family = binomial) | predict() | exp() | C:Matriz de confusão e métricas de classificação
+@@ Árvore de decisão
+::f Big Data Analytics · Aulas 9 e 10
+::o Modelo em forma de árvore: cada nó interno testa um atributo, cada ramo é um valor ou intervalo e cada folha é uma classe. O atributo de cada divisão é o que dá maior ganho de informação (redução da entropia). ID3 trata atributos categóricos; C4.5, contínuos; CART é outro algoritmo. A poda evita overfitting.
+::q O jogo "Quem é?": cada pergunta ("usa óculos?", "tem chapéu?") divide os suspeitos. Boas perguntas separam os grupos ao máximo, e você chega à resposta com poucas perguntas.
+::w arvore
+::p Raiz, nós internos e folhas | primeiro teste, testes intermediários e respostas (classes).
+::p Entropia | info(T) = −Σ p log₂ p: 0 = grupo puro; 1 = metade/metade (2 classes).
+::p Ganho de informação | entropia antes − entropia média depois da divisão; escolhe-se o maior.
+::p Poda | pré-poda (para de dividir se o ganho é pequeno) e pós-poda (corta ramos que não reduzem o erro).
+::p rpart() | implementa CART no R; rpart.plot() desenha a árvore.
+::s
+info(T) = − Σⱼ (freq(Cⱼ, T)/|T|) · log₂(freq(Cⱼ, T)/|T|)
+Ganho(T, atributo) = info(T) − Σᵢ (|Tᵢ|/|T|) · info(Tᵢ)
+::x
+Jogar tênis? 14 dias: 9 "joga" e 5 "não joga" → info(T) = 0,940.
+Ganhos (slide): céu 0,246; umidade 0,151; vento 0,048; temperatura 0,015 → céu é a raiz. "Nublado" vira folha (sempre joga); no ramo "sol", a umidade (ganho 0,971) é o próximo nó. Temperatura nem entra na árvore final.
+::e
+entropia <- function(n) { p <- n / sum(n); p <- p[p > 0]; -sum(p * log2(p)) }
+info_T <- entropia(c(9, 5))
+ramos <- list(sol = c(2, 3), nublado = c(4, 0), chuva = c(3, 2))   # (joga, não joga)
+info_ceu <- sum(sapply(ramos, function(r) sum(r) / 14 * entropia(r)))
+round(c(info_T = info_T, ganho_ceu = info_T - info_ceu), 4)
+library(rpart)
+arv <- rpart(Species ~ ., data = iris, method = "class")
+arv
+::r
+   info_T ganho_ceu 
+   0.9403    0.2467 
+n= 150 
+
+node), split, n, loss, yval, (yprob)
+      * denotes terminal node
+
+1) root 150 100 setosa (0.33333333 0.33333333 0.33333333)  
+  2) Petal.Length< 2.45 50   0 setosa (1.00000000 0.00000000 0.00000000) *
+  3) Petal.Length>=2.45 100  50 versicolor (0.00000000 0.50000000 0.50000000)  
+    6) Petal.Width< 1.75 54   5 versicolor (0.00000000 0.90740741 0.09259259) *
+    7) Petal.Width>=1.75 46   1 virginica (0.00000000 0.02173913 0.97826087) *
+::i Árvores são fáceis de explicar (são regras "se... então") e fazem seleção de atributos automaticamente.
+::a Árvores muito profundas decoram o treino (overfitting): limite a profundidade (maxdepth), o tamanho mínimo dos nós (minsplit) ou pode (cp).
+::v rpart() e rpart.plot() | C:Random Forest | C:Treino, teste e validação cruzada
+@@ Random Forest
+::f Big Data Analytics · Aulas 9, 10 e 14
+::o Combina muitas árvores de decisão, cada uma treinada com uma amostra diferente dos dados (bootstrap) e sorteando um subconjunto de atributos em cada divisão. A previsão final é o voto da maioria (classificação) ou a média (regressão). Generaliza melhor e é mais estável que uma árvore só, além de medir a importância dos atributos.
+::q Em vez de perguntar o caminho a uma pessoa, você pergunta a 200 pessoas que conhecem partes diferentes da cidade e segue a resposta da maioria. Uma pode errar; a multidão erra bem menos.
+::w floresta
+::p Bootstrap | cada árvore vê uma amostra com reposição dos registros.
+::p Atributos sorteados | em cada divisão, só alguns atributos são candidatos (diversidade entre as árvores).
+::p Voto / média | junta as previsões das árvores.
+::p Importância | quanto cada atributo contribui para as previsões (importance()).
+::p Limitações | menos interpretável, mais tempo e memória, depende de hiperparâmetros (ntree, mtry, tamanho dos nós).
+::s
+Previsão (classificação) = moda das previsões das árvores ;  (regressão) = média
+::x
+Prática da Aula 10: randomForest(FaixaPreco ~ Rooms + Distance + Bathroom + Car + Landsize, ntree = 200, importance = TRUE) e gráfico de barras da importância.
+Aula 14: o treinamento da Random Forest é comparado em modo sequencial e paralelo (as árvores são independentes, então dá para treiná-las ao mesmo tempo).
+::e
+set.seed(1)
+votos <- replicate(200, sample(c("A", "B"), 1, prob = c(0.65, 0.35)))   # 200 árvores, cada uma acerta "A" 65% das vezes
+table(votos)
+names(which.max(table(votos)))                                       # voto da maioria
+mean(replicate(2000, mean(sample(c(1, 0), 25, TRUE, c(0.65, 0.35))) > 0.5))   # chance de a maioria de 25 árvores acertar
+::r
+votos
+  A   B 
+129  71 
+[1] "A"
+[1] 0.9395
+::i No R: library(randomForest); rf <- randomForest(y ~ ., data = treino, ntree = 200, importance = TRUE); predict(rf, teste); importance(rf).
+::a A "sabedoria da multidão" só funciona se as árvores forem diferentes entre si: por isso cada uma usa amostras e atributos sorteados.
+::v randomForest() e importance() | C:Árvore de decisão | C:Escalabilidade, processamento em lotes e speedup
+@@ k-vizinhos mais próximos (kNN)
+::f Big Data Analytics · Aula 10
+::o Método supervisionado e não paramétrico: para classificar um ponto novo, encontra os k pontos de treino mais próximos (por uma distância) e usa a classe da maioria (ou a média, na regressão). Os hiperparâmetros são k e a métrica de distância. É "preguiçoso": não treina nada, guarda tudo e calcula na hora.
+::q Mudou para um bairro novo e quer saber se ele é tranquilo: pergunta aos 5 vizinhos mais próximos. Se 4 dizem que sim, você conclui que sim. Com só 1 vizinho, a opinião pode ser de um "chato"; com 50, você ouve gente que mora longe.
+::w knn
+::p Euclidiana | √Σ(xᵢ − yᵢ)²: a linha reta; sensível a outliers.
+::p Manhattan | Σ|xᵢ − yᵢ|: soma das diferenças (como andar em quarteirões); melhor com outliers ou muitas dimensões.
+::p Minkowski | (Σ|xᵢ − yᵢ|ᵖ)^(1/p): p = 1 Manhattan, p = 2 Euclidiana.
+::p Escolha de k | k pequeno = fronteiras ruidosas; k grande = vizinhos distantes. Na prática 3, 5 ou 7 (ímpar evita empate); ajuste por validação cruzada.
+::p Desvantagens | não escala (calcula todas as distâncias), sofre com alta dimensionalidade, sensível à escala (normalize!).
+::s
+d_Euclidiana(x, y) = √Σ (xᵢ − yᵢ)²   ;   d_Manhattan(x, y) = Σ |xᵢ − yᵢ|   ;   d_Minkowski = (Σ |xᵢ − yᵢ|ᵖ)^(1/p)
+ŷ = classe mais frequente entre os k vizinhos (regressão: média dos k)
+::x
+Slide: o mesmo ponto é "não se pode afirmar" com k = 1, vermelho com k = 3 e azul com k = 7: a classe muda com k e com a distância.
+Prática da Aula 10: class::knn(train = x_treino, test = x_teste, cl = treino$FaixaPreco, k = 7), com atributos padronizados.
+::e
+treino <- data.frame(x1 = c(1, 2, 2, 6, 7, 8), x2 = c(1, 1, 2, 6, 7, 6), classe = c("azul", "azul", "azul", "verde", "verde", "verde"))
+novo <- c(x1 = 3, x2 = 3)
+d <- sqrt((treino$x1 - novo["x1"])^2 + (treino$x2 - novo["x2"])^2)   # euclidiana
+round(d, 2)
+vizinhos <- order(d)[1:3]
+table(treino$classe[vizinhos])                                       # voto dos 3 vizinhos
+library(class)
+knn(train = treino[, 1:2], test = rbind(novo), cl = treino$classe, k = 3)
+::r
+[1] 2.83 2.24 1.41 4.24 5.66 5.83
+
+azul 
+   3 
+[1] azul
+Levels: azul verde
+::i Sempre padronize os atributos antes do kNN (scale()); senão o atributo com números maiores decide sozinho quem é "vizinho".
+::a Em Big Data, o kNN é caro: para cada ponto novo, calcula a distância até TODOS os pontos de treino.
+::v knn() (class) | dist() | scale() | C:Normalização e padronização | C:Agrupamento k-means
+@@ Redes neurais: perceptron e MLP
+::f Big Data Analytics · Aula 10
+::o O perceptron (Rosenblatt, 1958) soma as entradas multiplicadas por pesos (mais um viés, x₀ = 1) e aplica uma função de ativação (degrau, sigmoide...). Os pesos são ajustados pelo erro: Δw = η·x·E. Um perceptron só separa classes linearmente separáveis (faz AND e OR, mas não XOR). O MLP (perceptron multicamadas) tem camadas ocultas e é treinado por backpropagation; muitas camadas = deep learning.
+::q Um perceptron é como um porteiro que decide "entra ou não entra" somando pontos: +2 se tem convite, +1 se está bem vestido, −3 se está sem documento. Se a soma passa de um limite, entra. Com um porteiro só, há regras que ele não consegue aplicar (XOR); com uma equipe em camadas, consegue.
+::w perceptron
+::p Entradas e pesos | x₁, ..., xₙ e w₁, ..., wₙ; x₀ = 1 com peso w₀ (viés).
+::p Ativação | degrau (0/1), sigmoide, ReLU...: transforma a soma na saída.
+::p Regra de aprendizagem | erro E = y − s; Δwᵢ = η·xᵢ·E; repete até E = 0.
+::p η (taxa de aprendizagem) | tamanho do ajuste dos pesos.
+::p MLP | camada de entrada (nº de features), camadas ocultas (arbitrárias) e camada de saída (nº de classes); backpropagation.
+::p Deep learning | redes com muitas camadas que aprendem representações (CNN para imagens, RNN/LSTM, Transformers).
+::s
+s = f(Σᵢ wᵢ xᵢ) = f(wᵀx),  x₀ = 1
+E = y − s ;  Δwᵢ = η · xᵢ · E  (gradiente: Δwᵢⱼ = −η ∂E/∂wᵢⱼ)
+XOR = AND(OR(x₁, x₂), NAND(x₁, x₂))
+::x
+Perceptron aprende AND e OR (linearmente separáveis), mas não XOR. A solução da aula: combinar um perceptron OR e um NAND numa camada oculta e um AND na saída.
+Prática da Aula 10: neuralnet(Alto ~ ..., hidden = c(4, 2), act.fct = "logistic", linear.output = FALSE) com atributos padronizados.
+::e
+X <- cbind(1, c(0, 0, 1, 1), c(0, 1, 0, 1)); y <- c(0, 0, 0, 1)   # porta AND (x0 = 1 é o viés)
+w <- c(0, 0, 0); eta <- 0.1
+degrau <- function(v) as.numeric(v >= 0)
+for (epoca in 1:20) for (i in 1:4) {
+  E <- y[i] - degrau(sum(w * X[i, ]))
+  w <- w + eta * X[i, ] * E
+}
+w
+degrau(X %*% w)          # saídas: 0 0 0 1 = AND
+::r
+[1] -0.2  0.2  0.1
+[1] 0 0 0 1
+::i Normalize as entradas de uma rede neural: atributos em escalas muito diferentes atrapalham o treinamento.
+::a Uma rede sem camada oculta é só um perceptron: não resolve problemas não lineares como o XOR.
+::v neuralnet() | for | C:Gradiente descendente | C:Regressão logística
+@@ Agrupamento k-means
+::f Big Data Analytics · Aula 11 · prática K-means
+::o Algoritmo não supervisionado que divide os dados em k grupos: escolhe k centroides iniciais, atribui cada ponto ao centroide mais próximo, recalcula cada centroide como a média do seu grupo e repete até nenhum ponto mudar de grupo. Minimiza a WCSS (soma dos quadrados dentro dos grupos). O k é escolhido pelo "cotovelo" ou pela silhueta.
+::q Abrir 3 pontos de entrega numa cidade: comece com 3 lugares quaisquer, cada cliente vai para o ponto mais perto, depois mude cada ponto para o "centro" dos seus clientes; repita até ninguém mais trocar de ponto.
+::w kmeans
+::p Centroide | média (centro) de um grupo.
+::p WCSS | soma das distâncias quadráticas dos pontos aos centroides dos seus grupos (tot.withinss); menor = grupos compactos.
+::p Cotovelo (elbow) | gráfico da WCSS × k: o k onde a curva "dobra".
+::p Silhueta | de −1 a 1: perto de 1 bem agrupado; perto de 0 na fronteira; negativo, grupo errado.
+::p nstart | número de inicializações aleatórias: o resultado depende do começo, então teste várias e fique com a melhor.
+::s
+J = Σₖ Σ_{x ∈ Sₖ} ‖x − μₖ‖²   (WCSS, minimizada pelo k-means)
+Silhueta de um ponto: s = (b − a)/máx(a, b), a = distância média ao próprio grupo, b = ao grupo vizinho mais próximo
+::x
+Prática da Aula 11: 270 pontos simulados em 3 nuvens; kmeans(dados, centers = 3, nstart = 1) × nstart = 20, comparados por WCSS e silhueta média (cluster::silhouette()).
+Outros métodos: hierárquico (dendrograma), mistura gaussiana, agrupamento difuso, BIRCH, mean-shift, DBSCAN, espectral (kernlab::specc()).
+::e
+set.seed(123)
+dados <- data.frame(X1 = c(rnorm(30, -4, 0.8), rnorm(30, 4, 0.8), rnorm(30, 8, 0.8)),
+                    X2 = c(rnorm(30, -9, 0.9), rnorm(30, -9, 0.9), rnorm(30, 1, 0.9)))
+km <- kmeans(dados, centers = 3, nstart = 20)
+round(km$centers, 2)
+table(km$cluster)
+wcss <- sapply(1:6, function(k) kmeans(dados, centers = k, nstart = 20)$tot.withinss)
+round(wcss)                     # cotovelo em k = 3
+::r
+     X1    X2
+1  8.02  1.14
+2  4.14 -9.17
+3 -4.04 -9.08
+
+ 1  2  3 
+30 30 30 
+[1] 4496 1120  116   94   80   68
+::i Padronize as variáveis antes do k-means quando estiverem em escalas diferentes: ele usa distâncias.
+::a Não existe um agrupamento "certo" absoluto: o critério deve servir ao objetivo da análise. E o k-means sempre devolve k grupos, mesmo que os dados não tenham grupos.
+::v kmeans() | silhouette() (cluster) | dist() | C:k-vizinhos mais próximos (kNN) | C:Aprendizado supervisionado, não supervisionado e por reforço
+@@ Análise de componentes principais (PCA)
+::f Big Data Analytics · Aula 11 · prática Correlação e PCA
+::o Técnica de redução de dimensionalidade que cria novas variáveis (componentes principais), combinações lineares das originais, não correlacionadas entre si e ordenadas pela variância que explicam. Mantendo só os primeiros componentes, resume-se a informação com poucas dimensões. Os dados são padronizados antes.
+::q Fotografar um objeto 3D: há um ângulo que mostra o máximo de detalhes numa foto 2D. O PCA procura esse "melhor ângulo" para os dados: as direções em que eles mais variam.
+::w pca
+::p Componente principal | eixo novo = combinação linear dos atributos padronizados.
+::p Variância explicada | quanto da variabilidade total cada componente captura (summary(prcomp)).
+::p Cargas (loadings) | pesos de cada atributo em cada componente (rotation).
+::p Escores | coordenadas das observações nos novos eixos (x).
+::p Correlação | atributos muito correlacionados carregam informação redundante; o PCA a junta.
+::s
+CP₁ = a₁₁x₁ + a₁₂x₂ + ... + a₁ₚxₚ (direção de maior variância) ;  CP₂ ⟂ CP₁ ...
+Proporção explicada pelo CPₖ = λₖ / Σ λⱼ   (λ = autovalores da matriz de correlação)
+::x
+Prática da Aula 11 (Melbourne Housing): matriz de correlação (corrplot), padronização com scale() e prcomp() dos atributos Rooms, Distance, Bathroom, Car e Landsize; poucos componentes já explicam a maior parte da variância.
+::e
+data(iris)
+pca <- prcomp(iris[, 1:4], scale. = TRUE)
+summary(pca)
+round(pca$rotation[, 1:2], 3)
+::r
+Importance of components:
+                          PC1    PC2     PC3     PC4
+Standard deviation     1.7084 0.9560 0.38309 0.14393
+Proportion of Variance 0.7296 0.2285 0.03669 0.00518
+Cumulative Proportion  0.7296 0.9581 0.99482 1.00000
+                PC1    PC2
+Sepal.Length  0.521 -0.377
+Sepal.Width  -0.269 -0.923
+Petal.Length  0.580 -0.024
+Petal.Width   0.565 -0.067
+::i Com scale. = TRUE, o prcomp() padroniza os atributos (usa a matriz de correlação). Sem isso, atributos com números maiores dominam os componentes.
+::a Os componentes perdem o significado direto dos atributos originais: o modelo fica menos interpretável.
+::v prcomp() | scale() | cor() | C:Engenharia de atributos e redução de dimensionalidade | C:Correlação
+@@ Treino, teste e validação cruzada
+::f Big Data Analytics · Aula 12 (e práticas das Aulas 8 e 10)
+::o Para medir a GENERALIZAÇÃO (desempenho em dados novos), separa-se um conjunto de teste que o algoritmo nunca vê no aprendizado. Holdout faz uma partição (ex.: 80/20 ou treino/validação/teste); a validação cruzada k-fold usa cada parte uma vez como teste e tira a média. Underfitting é modelo simples demais; overfitting é modelo que decora o treino. Vazamento de dados (data leakage) infla as métricas.
+::q Estudar só decorando as respostas de uma lista e fazer a prova com AS MESMAS questões não mede se você aprendeu. A prova de verdade (o teste) precisa ter questões novas.
+::w validacao
+::p Holdout | uma partição: ⅔/⅓, 80/20 ou 70/30; rápido (Big Data, deep learning), mas "refém da sorte" da divisão.
+::p Treino/validação/teste | a validação compara modelos e ajusta hiperparâmetros; o teste fica para a avaliação final.
+::p k-fold | k partes (em geral 5 ou 10); treina em k − 1 e testa na restante; média das k performances. Stratified k-fold mantém a proporção das classes.
+::p Séries temporais | walk-forward (janela expansiva) ou janela deslizante: nunca usar o futuro para prever o passado.
+::p Underfitting × overfitting | erro alto no treino e no teste × erro baixo no treino e alto no teste.
+::p Data leakage | informação do teste no treino (normalizar com tudo, duplicados nos dois lados...). Regra: o algoritmo nunca pode ver o teste.
+::s
+Holdout: dados → treino (80%) | teste (20%)
+k-fold: desempenho = (1/k) Σ desempenho no fold i (treinando nos outros k − 1)
+::x
+Práticas das Aulas 8 e 10: set.seed(123); indices_treino <- sample(seq_len(nrow(dados)), size = floor(0.80 * nrow(dados))); treino <- dados[indices_treino, ]; teste <- dados[-indices_treino, ].
+Na Aula 10, até o limite das classes (a mediana do preço) e a padronização são calculados só no treino.
+::e
+data(mtcars)
+set.seed(123)
+k <- 5; folds <- sample(rep(1:k, length.out = nrow(mtcars)))
+rmse <- sapply(1:k, function(f) {
+  tr <- mtcars[folds != f, ]; te <- mtcars[folds == f, ]
+  m <- lm(mpg ~ wt + hp, data = tr)
+  sqrt(mean((te$mpg - predict(m, te))^2))
+})
+round(rmse, 3)
+round(mean(rmse), 3)          # estimativa do erro em dados novos
+::r
+[1] 2.129 4.434 3.381 2.232 2.064
+[1] 2.848
+::i Para Big Data, a validação cruzada pode ser feita só na parte de treino, reservando o teste para a avaliação final. Ajuste de hiperparâmetros (tuning) também usa a validação, nunca o teste.
+::a Erro de treino (resubstituição) quase sempre é otimista. Só o erro em dados não vistos diz se o modelo generaliza.
+::v sample() | predict() | C:Matriz de confusão e métricas de classificação | C:Métricas de regressão (MAE, RMSE e R²) | C:Dados desbalanceados
+@@ Matriz de confusão e métricas de classificação
+::f Big Data Analytics · Aulas 10 e 12
+::o A matriz de confusão cruza o previsto com o real: verdadeiros positivos (TP), falsos positivos (FP), falsos negativos (FN) e verdadeiros negativos (TN). Dela saem acurácia, sensibilidade (recall), especificidade, precisão, F1 e acurácia balanceada. A curva ROC mostra recall × taxa de falsos positivos para todos os limiares; a área sob ela (AUC) vai de 0,5 (aleatório) a 1 (perfeito).
+::q Um teste de gravidez de farmácia: positivo quando a pessoa está grávida é TP; positivo sem gravidez é FP (falso alarme); negativo com gravidez é FN (o erro mais grave aqui). Cada métrica olha para um desses erros.
+::w confusao
+::p Acurácia | (TP + TN)/total; engana com classes desbalanceadas.
+::p Sensibilidade (recall) | TP/(TP + FN): dos positivos de verdade, quantos o modelo achou.
+::p Especificidade | TN/(TN + FP): dos negativos, quantos o modelo acertou.
+::p Precisão | TP/(TP + FP): dos que o modelo disse positivo, quantos eram.
+::p F1 | média harmônica de precisão e recall.
+::p ROC e AUC | curva recall × (1 − especificidade) variando o limiar; AUC = área sob a curva.
+::s
+Acurácia = (TP + TN)/(TP + TN + FP + FN)   ;   Recall = TP/(TP + FN)   ;   Especificidade = TN/(TN + FP)
+Precisão = TP/(TP + FP)   ;   F1 = 2 · Precisão · Recall/(Precisão + Recall)   ;   Acurácia balanceada = (Recall + Especificidade)/2
+::x
+Aula 12: 100 casos, 5 positivos e 95 negativos. Um modelo que só diz "negativo" tem acurácia de 95% e recall de 0%. Por isso, com classes desbalanceadas, use acurácia balanceada, recall, precisão e F1.
+Prática da Aula 10: a função avaliar_classificador() monta table(Previsto, Real) e calcula as métricas para logística, árvore, Random Forest, kNN e MLP.
+::e
+real <- factor(c(1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0), levels = c(1, 0))
+prev <- factor(c(1, 1, 1, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0), levels = c(1, 0))
+m <- table(Previsto = prev, Real = real); m
+TP <- m["1", "1"]; FN <- m["0", "1"]; FP <- m["1", "0"]; TN <- m["0", "0"]
+prec <- TP / (TP + FP); rec <- TP / (TP + FN)
+round(c(acuracia = (TP + TN) / sum(m), recall = rec, especificidade = TN / (TN + FP),
+        precisao = prec, F1 = 2 * prec * rec / (prec + rec)), 3)
+::r
+        Real
+Previsto 1 0
+       1 3 1
+       0 2 9
+      acuracia         recall especificidade       precisao             F1 
+         0.800          0.600          0.900          0.750          0.667 
+::i Escolha a métrica pelo custo do erro: em triagem de doença, recall alto (não deixar doentes passarem); em filtro de spam, precisão alta (não jogar e-mail bom no lixo).
+::a Mudar o limiar de decisão (0,5) troca um tipo de erro pelo outro: é isso que a curva ROC mostra.
+::v table() | C:Dados desbalanceados | C:Erros tipo I e II | C:Regressão logística | C:Treino, teste e validação cruzada
+@@ Métricas de regressão (MAE, RMSE e R²)
+::f Big Data Analytics · Aulas 8 e 12
+::o Medem o erro de modelos que preveem números, calculadas no conjunto de teste: MAE (erro absoluto médio), RMSE (raiz do erro quadrático médio, que pune mais os erros grandes, na mesma unidade de y) e R² (proporção da variabilidade de y explicada pelo modelo; 1 = perfeito, 0 = tão bom quanto prever sempre a média).
+::q Uma previsão do tempo errou 1, 2 e 9 graus em três dias. O MAE diz "erra 4 graus em média". O RMSE dá mais peso ao dia em que errou 9 (≈ 5,3). O R² compara com quem sempre chuta a temperatura média.
+::w metricasreg
+::p MAE | média de |y − ŷ|: fácil de interpretar.
+::p RMSE | √(média de (y − ŷ)²): penaliza erros grandes; mesma unidade de y.
+::p MSE | média de (y − ŷ)² (unidade ao quadrado).
+::p R² | 1 − SQ_res/SQ_tot: no teste pode até ser negativo (pior que a média).
+::s
+MAE = (1/n) Σ |yᵢ − ŷᵢ|   ;   RMSE = √[(1/n) Σ (yᵢ − ŷᵢ)²]   ;   R² = 1 − Σ(yᵢ − ŷᵢ)² / Σ(yᵢ − ȳ)²
+::x
+Prática da Aula 8: avaliar <- function(reais, previstos) { erros <- reais − previstos; c(MAE, RMSE, R2) }, aplicada aos modelos simples e múltiplo no teste.
+::e
+real <- c(20, 22, 25, 30); prev <- c(21, 20, 25, 39)
+e <- real - prev
+round(c(MAE = mean(abs(e)), RMSE = sqrt(mean(e^2)), R2 = 1 - sum(e^2) / sum((real - mean(real))^2)), 3)
+::r
+   MAE   RMSE     R2 
+ 3.000  4.637 -0.515 
+::i RMSE ≥ MAE sempre; se o RMSE for muito maior que o MAE, há alguns erros grandes.
+::a Compare modelos pelas métricas no TESTE, na mesma base e na mesma unidade.
+::v predict() | lm() | C:Regressão linear múltipla | C:Treino, teste e validação cruzada

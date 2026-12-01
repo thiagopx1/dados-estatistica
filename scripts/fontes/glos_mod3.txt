@@ -133,3 +133,143 @@
 @@ Monte Carlo (simulação)
 ::o Repetir muitas vezes o sorteio e o cálculo do estimador numa população conhecida para ver sua distribuição: viés, variância, EQM, cobertura dos IC.
 ::v replicate() | C:Viés, variância, EQM e CV de um estimador
+
+@G Big Data e aprendizado de máquina | #48cae4 | Palavras de Fundamentos de Big Data e de Big Data Analytics.
+@@ Big Data
+::o Dados com grande volume, velocidade e variedade (além de veracidade e valor), que exigem ferramentas e arquiteturas especiais para armazenar e processar.
+::v C:Big Data e os 5 Vs
+@@ Big Data Analytics
+::o Métodos, técnicas e processos para analisar grandes volumes de dados de várias fontes e formatos e apoiar decisões: estatística, mineração, aprendizado de máquina e visualização.
+::v C:Big Data e os 5 Vs
+@@ NoSQL
+::o Bancos de dados não relacionais (documentos, chave-valor, colunas, grafos), como MongoDB e Cassandra: esquema flexível e escalabilidade horizontal.
+::v C:Dados estruturados, semiestruturados e não estruturados
+@@ JSON e XML
+::o Formatos de texto semiestruturados que organizam os dados em chaves e valores (JSON) ou marcações (XML). Muito usados em APIs, logs e sensores.
+::v C:Dados estruturados, semiestruturados e não estruturados
+@@ IoT (Internet das Coisas)
+::o Dispositivos com sensores conectados à internet (relógios, máquinas, carros) que geram dados continuamente, em alta velocidade.
+::v C:Big Data e os 5 Vs
+@@ Cluster (de computadores) e nó
+::o Conjunto de computadores (nós) ligados em rede que trabalham juntos como um sistema só. No R, makeCluster() cria um "cluster" de processos no próprio computador.
+::v C:Computação distribuída e paralela | detectCores() e makeCluster()
+@@ Escalabilidade horizontal e vertical
+::o Horizontal (scale-out): acrescentar máquinas. Vertical (scale-up): deixar uma máquina mais potente (mais RAM, CPU).
+::v C:Escalabilidade, processamento em lotes e speedup
+@@ MapReduce
+::o Modelo de programação paralela do Google: Map gera pares chave-valor a partir de cada pedaço dos dados; Reduce agrupa por chave e combina os valores.
+::v C:MapReduce e Hadoop
+@@ Hadoop, HDFS e YARN
+::o Hadoop: plataforma de processamento distribuído. HDFS: seu sistema de arquivos distribuído, com réplicas. YARN: o gerenciador de recursos (CPU e memória) do cluster.
+::v C:MapReduce e Hadoop
+@@ Apache Spark
+::o Framework de processamento distribuído que trabalha em memória, mais rápido que o MapReduce clássico em tarefas com muitas passagens pelos dados.
+::v C:MapReduce e Hadoop | C:Computação em nuvem
+@@ Computação em nuvem (IaaS, nuvem pública, privada e híbrida)
+::o Serviços de TI pela internet, sob demanda e pagos pelo uso. Pública (compartilhada, ex.: AWS, Azure, Google), privada (dedicada) ou híbrida.
+::v C:Computação em nuvem
+@@ Pay-as-you-go
+::o Modelo de cobrança da nuvem: paga-se só pelo que foi usado (horas de servidor, gigabytes guardados, dados consultados).
+::v C:Computação em nuvem
+@@ Serverless
+::o Serviço em que o usuário não administra servidores: só usa (ex.: BigQuery, em que você envia SQL e o Google cuida da infraestrutura).
+::v C:BigQuery e Power BI
+@@ Data lake
+::o Repositório de dados brutos, em qualquer formato, guardados como chegam para usos futuros. Ex.: Google Cloud Storage, Amazon S3.
+::v C:Data Lake e Data Warehouse
+@@ Data warehouse
+::o Repositório de dados limpos e estruturados, otimizado para consultas, relatórios e BI. Ex.: BigQuery, Amazon Redshift.
+::v C:Data Lake e Data Warehouse
+@@ ETL e ELT
+::o Extract, Transform, Load: extrair, transformar e carregar. No ELT, carrega-se primeiro e transforma-se no destino (ex.: SQL no BigQuery).
+::v C:ETL, ELT e pipeline de dados
+@@ Pipeline de dados
+::o Sequência organizada e repetível de etapas (extração, validação, transformação, carga) que move e processa dados entre sistemas.
+::v C:ETL, ELT e pipeline de dados
+@@ Business Intelligence (BI)
+::o Processos e ferramentas que transformam dados em informação acionável: coleta, ETL, armazenamento, análise, visualização (dashboards) e decisão.
+::v C:Business Intelligence e tipos de análise
+@@ Dashboard e KPI
+::o Painel visual com os indicadores-chave de desempenho (KPIs) de um negócio, em geral interativo e atualizado continuamente.
+::v C:Business Intelligence e tipos de análise
+@@ Análise descritiva, diagnóstica, preditiva e prescritiva
+::o O que aconteceu? Por que aconteceu? O que pode acontecer? O que deve ser feito?
+::v C:Business Intelligence e tipos de análise
+@@ BigQuery Sandbox
+::o Modo gratuito do BigQuery, sem cartão de crédito: 10 GiB de armazenamento, 1 TiB de consultas por mês e tabelas que expiram em 60 dias.
+::v C:BigQuery e Power BI
+@@ Lote (batch) e speedup
+::o Lote: grupo de registros processado separadamente. Speedup: ganho do paralelismo, S(p) = tempo sequencial ÷ tempo paralelo.
+::v C:Escalabilidade, processamento em lotes e speedup
+@@ Mineração de dados
+::o Descoberta de padrões e relações não óbvios em bases de dados (associação, classificação, agrupamento, anomalias). Uma etapa do KDD.
+::v C:Mineração de dados e KDD
+@@ KDD
+::o Knowledge Discovery in Databases: processo de descoberta de conhecimento (seleção, pré-processamento, transformação, mineração e interpretação).
+::v C:Mineração de dados e KDD
+@@ CRISP-DM
+::o Metodologia em 6 fases para projetos de dados: negócio, dados, preparação, modelagem, avaliação e implantação.
+::v C:CRISP-DM
+@@ Feature (atributo) e rótulo (label)
+::o Feature é uma variável de entrada; rótulo é a saída que o modelo deve aprender a prever (classe ou valor).
+::v C:Aprendizado supervisionado, não supervisionado e por reforço
+@@ MCAR e MNAR
+::o Tipos de dados ausentes: faltando completamente ao acaso (MCAR) ou não ao acaso, por um motivo ligado ao próprio valor ou à situação (MNAR).
+::v C:Problemas de qualidade dos dados
+@@ Imputação (MICE, KNN, MissForest)
+::o Preencher valores ausentes com estimativas: média/mediana (com cuidado) ou métodos que usam as outras variáveis.
+::v C:Problemas de qualidade dos dados
+@@ One-hot encoding
+::o Transformar uma variável categórica sem ordem em várias colunas 0/1, uma por categoria.
+::v C:Codificação e discretização | model.matrix()
+@@ Bag of Words e TF-IDF
+::o Formas de transformar textos em números: contagem de palavras (BoW) e frequência ponderada pela raridade da palavra no conjunto de documentos (TF-IDF).
+::v C:Engenharia de atributos e redução de dimensionalidade
+@@ Maldição da dimensionalidade
+::o Com muitos atributos, o espaço fica esparso, as distâncias perdem sentido e são necessários muitíssimos mais objetos para aprender (Bellman, 1961).
+::v C:Engenharia de atributos e redução de dimensionalidade
+@@ Oversampling e undersampling
+::o Técnicas para dados desbalanceados: aumentar a classe minoritária (replicando ou criando exemplos sintéticos) ou reduzir a majoritária.
+::v C:Dados desbalanceados
+@@ Hiperparâmetro e tuning
+::o Configuração escolhida antes do treino (k do kNN, profundidade da árvore, nº de árvores, taxa de aprendizagem). Tuning é procurar a melhor combinação na validação.
+::v C:Treino, teste e validação cruzada
+@@ Overfitting e underfitting
+::o Sobreajuste: o modelo decora o treino e generaliza mal. Subajuste: o modelo é simples demais e erra até no treino.
+::v C:Treino, teste e validação cruzada
+@@ Data leakage (vazamento de dados)
+::o Quando informação do conjunto de teste entra no treino (normalizar com tudo, duplicados nos dois lados...), inflando as métricas.
+::v C:Treino, teste e validação cruzada
+@@ Holdout e k-fold
+::o Holdout: uma única divisão treino/teste. k-fold: k divisões, cada parte vira teste uma vez, e a média dos k resultados estima o desempenho.
+::v C:Treino, teste e validação cruzada
+@@ Época
+::o Uma passada completa de ajuste pelos dados de treino (no gradiente descendente e nas redes neurais).
+::v C:Gradiente descendente
+@@ Função de ativação
+::o Função aplicada à soma ponderada de um neurônio: degrau, sigmoide (logística), ReLU, tangente hiperbólica.
+::v C:Redes neurais: perceptron e MLP
+@@ Backpropagation
+::o Algoritmo que ajusta os pesos de uma rede neural de várias camadas propagando o erro da saída para trás.
+::v C:Redes neurais: perceptron e MLP
+@@ Deep learning
+::o Aprendizado com redes neurais de muitas camadas, que aprendem representações complexas (CNN, RNN, LSTM, Transformers).
+::v C:Redes neurais: perceptron e MLP
+@@ Centroide
+::o Ponto médio (centro) de um grupo; no k-means, cada grupo é representado pelo seu centroide.
+::v C:Agrupamento k-means
+@@ WCSS e silhueta
+::o WCSS: soma dos quadrados das distâncias aos centroides (menor = grupos compactos). Silhueta: de −1 a 1, mede coesão e separação de cada ponto.
+::v C:Agrupamento k-means | silhouette() (cluster)
+@@ Matriz de confusão (TP, FP, FN, TN)
+::o Tabela previsto × real: verdadeiros positivos, falsos positivos, falsos negativos e verdadeiros negativos.
+::v C:Matriz de confusão e métricas de classificação
+@@ Sensibilidade (recall), especificidade e precisão
+::o Recall: positivos encontrados ÷ positivos reais. Especificidade: negativos acertados ÷ negativos reais. Precisão: acertos ÷ tudo que foi apontado como positivo.
+::v C:Matriz de confusão e métricas de classificação
+@@ Curva ROC e AUC
+::o Gráfico da taxa de verdadeiros positivos × taxa de falsos positivos para todos os limiares; AUC é a área sob ela (0,5 = aleatório, 1 = perfeito).
+::v C:Matriz de confusão e métricas de classificação
+@@ MAE, RMSE e R²
+::o Métricas de regressão: erro absoluto médio, raiz do erro quadrático médio e proporção da variabilidade explicada.
+::v C:Métricas de regressão (MAE, RMSE e R²)

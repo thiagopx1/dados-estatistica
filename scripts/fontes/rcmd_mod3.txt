@@ -734,3 +734,543 @@ power.t.test(n = 100, delta = 5, sd = 20)$power
 [1] 0.4204383
 ::a Deixe NULL (ou omita) exatamente o parâmetro que você quer calcular. Com plano complexo, multiplique o n pelo EPA.
 ::v nCont() e nPropMoe() (PracTools) | C:Efeito do plano amostral e ajustes do tamanho | C:Erros tipo I e II
+
+@G Machine learning no R | #f15bb5 | Preparar dados e treinar modelos: padronização, casos completos, codificação, regressão linear e logística, árvores, Random Forest, kNN, redes neurais, k-means, distâncias, silhueta e PCA. Material: Big Data Analytics, Aulas 5 a 12 e práticas (iris, Melbourne Housing, K-means, PCA).
+@@ scale()
+::k base
+::f Big Data Analytics · Aulas 10 e 11
+::o Padroniza as colunas de uma matriz ou data frame numérico: subtrai a média (center) e divide pelo desvio padrão (scale). Devolve uma matriz com os atributos em média 0 e desvio 1 (z-score).
+::q x_treino <- scale(treino[, atributos]); para o teste, use a média e o desvio do TREINO: scale(teste[, atributos], center = medias, scale = desvios).
+::s scale(x, center = TRUE, scale = TRUE)
+::p center | TRUE (usa a média) ou um vetor de valores a subtrair.
+::p scale | TRUE (usa o desvio) ou um vetor de valores para dividir.
+::e
+d <- data.frame(area = c(50, 70, 90, 120), quartos = c(1, 2, 2, 4))
+z <- scale(d)
+round(z, 3)
+round(colMeans(z), 10)
+medias <- colMeans(d); desvios <- apply(d, 2, sd)
+round(scale(data.frame(area = 100, quartos = 3), center = medias, scale = desvios), 3)   # "teste" com os parâmetros do treino
+::r
+       area quartos
+[1,] -1.088  -0.993
+[2,] -0.419  -0.199
+[3,]  0.251  -0.199
+[4,]  1.256   1.391
+attr(,"scaled:center")
+   area quartos 
+  82.50    2.25 
+attr(,"scaled:scale")
+     area   quartos 
+29.860788  1.258306 
+   area quartos 
+      0       0 
+      area quartos
+[1,] 0.586   0.596
+attr(,"scaled:center")
+   area quartos 
+  82.50    2.25 
+attr(,"scaled:scale")
+     area   quartos 
+29.860788  1.258306 
+::a O resultado é uma matriz (com atributos "scaled:center" e "scaled:scale"). Para voltar a data frame: as.data.frame(scale(d)).
+::v colMeans() | C:Normalização e padronização | knn() (class) | prcomp()
+@@ colMeans()
+::k base
+::f Big Data Analytics · Aulas 6 e 11
+::o Média de cada coluna de uma matriz ou data frame numérico (rowMeans() faz o mesmo por linha). Muito usada com is.na() para medir a proporção de ausentes por coluna.
+::q colMeans(is.na(dados)) dá a proporção de NA de cada coluna; colMeans(dados, na.rm = TRUE), as médias ignorando NA.
+::s colMeans(x, na.rm = FALSE) ;  rowMeans(x, na.rm = FALSE)
+::e
+d <- data.frame(a = c(1, NA, 3, 4), b = c(10, 20, NA, NA))
+colMeans(d, na.rm = TRUE)
+round(100 * colMeans(is.na(d)), 1)     # % de ausentes por coluna
+::r
+        a         b 
+ 2.666667 15.000000 
+ a  b 
+25 50 
+::a Só funciona com colunas numéricas (ou lógicas). Para data frames com texto, selecione antes as colunas numéricas.
+::v colSums() e rowSums() | is.na() e !is.na() | scale()
+@@ complete.cases()
+::k base (stats)
+::f Big Data Analytics · Aulas 6, 8 e 10
+::o Devolve TRUE para as linhas sem nenhum NA. É o jeito usado nas práticas para manter só as amostras completas (exclusão de casos), registrando quantas foram excluídas.
+::q dados <- dados[complete.cases(dados), ]; nrow(original) − nrow(dados) dá quantas linhas saíram.
+::s complete.cases(...)
+::e
+d <- data.frame(Price = c(1.2, NA, 0.9, 1.5), Rooms = c(3, 2, NA, 4), Car = c(1, 1, 2, NA))
+complete.cases(d)
+validas <- d[complete.cases(d), ]
+validas
+c(original = nrow(d), completas = nrow(validas), excluidas = nrow(d) - nrow(validas))
+::r
+[1]  TRUE FALSE FALSE FALSE
+  Price Rooms Car
+1   1.2     3   1
+ original completas excluidas 
+        4         1         3 
+::a Excluir casos incompletos pode jogar fora muita informação e criar viés se os NA não forem aleatórios. Confira antes quantos NA há em cada coluna.
+::v na.omit() | is.na() e !is.na() | C:Problemas de qualidade dos dados
+@@ model.matrix()
+::k base (stats)
+::f Big Data Analytics · Aula 6
+::o Cria a matriz numérica que os modelos usam, transformando fatores em colunas 0/1 (variáveis dummy). Com "- 1" na fórmula, faz o one-hot completo (uma coluna por categoria).
+::q model.matrix(~ cidade - 1) gera uma coluna 0/1 para cada cidade.
+::s model.matrix(formula, data)
+::p formula | ~ variáveis (use - 1 para tirar o intercepto e ter todas as categorias).
+::e
+d <- data.frame(cidade = factor(c("Goiânia", "Anápolis", "Goiânia")), area = c(70, 55, 90))
+model.matrix(~ cidade + area, data = d)[, ]
+as.data.frame(model.matrix(~ cidade - 1, data = d))
+::r
+  (Intercept) cidadeGoiânia area
+1           1             1   70
+2           1             0   55
+3           1             1   90
+  cidadeAnápolis cidadeGoiânia
+1              0             1
+2              1             0
+3              0             1
+::a Sem o "- 1", uma categoria vira referência (fica sem coluna): é o que lm() e glm() fazem por dentro.
+::v factor() | C:Codificação e discretização
+@@ lm()
+::k base (stats)
+::f Big Data Analytics · Aula 8
+::o Ajusta um modelo de regressão linear (simples ou múltipla) por mínimos quadrados. A fórmula y ~ x1 + x2 diz quem é a saída e quem são as entradas; "y ~ ." usa todas as outras colunas.
+::q modelo <- lm(Price ~ Rooms + Distance, data = treino); coef(modelo) mostra θ₀, θ₁, θ₂.
+::s lm(formula, data)
+::p formula | saída ~ entradas (ex.: mpg ~ wt + hp).
+::p data | data frame de treino.
+::e
+data(mtcars)
+modelo <- lm(mpg ~ wt + hp, data = mtcars)
+coef(modelo)
+round(summary(modelo)$r.squared, 4)
+::r
+(Intercept)          wt          hp 
+37.22727012 -3.87783074 -0.03177295 
+[1] 0.8268
+::a Depois de ajustar: summary() (testes e R²), predict() (previsões), plot(x, y) + abline(modelo) (reta, no caso simples).
+::v summary() de modelos (lm e glm) | predict() | C:Regressão linear simples | C:Regressão linear múltipla
+@@ summary() de modelos (lm e glm)
+::k base (stats)
+::f Big Data Analytics · Aulas 8 e 10
+::o Mostra o resumo de um modelo ajustado: coeficientes com erro-padrão, estatística t (ou z) e valor-p, além do R² e do erro residual (lm) ou da deviance e AIC (glm).
+::q summary(modelo_simples) e summary(modelo_multiplo); as estrelas indicam os coeficientes significativos.
+::s summary(modelo)
+::e
+data(mtcars)
+summary(lm(mpg ~ wt, data = mtcars))
+::r
+Call:
+lm(formula = mpg ~ wt, data = mtcars)
+
+Residuals:
+    Min      1Q  Median      3Q     Max 
+-4.5432 -2.3647 -0.1252  1.4096  6.8727 
+
+Coefficients:
+            Estimate Std. Error t value Pr(>|t|)    
+(Intercept)  37.2851     1.8776  19.858  < 2e-16 ***
+wt           -5.3445     0.5591  -9.559 1.29e-10 ***
+---
+Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1
+
+Residual standard error: 3.046 on 30 degrees of freedom
+Multiple R-squared:  0.7528,	Adjusted R-squared:  0.7446 
+F-statistic: 91.38 on 1 and 30 DF,  p-value: 1.294e-10
+::a Coeficiente significativo não quer dizer que o modelo prevê bem dados novos: avalie no teste (MAE, RMSE, R²).
+::v lm() | glm(family = binomial) | C:Regressão linear simples
+@@ predict()
+::k base (stats)
+::f Big Data Analytics · Aulas 8 e 10
+::o Usa um modelo ajustado para prever novos dados (newdata). Em glm binomial, type = "response" devolve probabilidades; em árvores e Random Forest, type = "class" devolve a classe.
+::q previsao <- predict(modelo, newdata = teste); depois compare com teste$y.
+::s predict(modelo, newdata, type)
+::p newdata | data frame com as mesmas colunas usadas no treino.
+::p type | "response" (glm: probabilidade), "class" (árvore/RF: classe), "prob".
+::e
+data(mtcars)
+m <- lm(mpg ~ wt, data = mtcars)
+predict(m, newdata = data.frame(wt = c(2.5, 3.5)))
+g <- glm(am ~ wt, data = mtcars, family = binomial())
+round(predict(g, data.frame(wt = 3), type = "response"), 3)
+::r
+       1        2 
+23.92395 18.57948 
+    1 
+0.492 
+::a newdata precisa ter colunas com os MESMOS nomes do treino. Sem newdata, predict() devolve as previsões do próprio treino.
+::v lm() | glm(family = binomial) | C:Métricas de regressão (MAE, RMSE e R²)
+@@ glm(family = binomial)
+::k base (stats)
+::f Big Data Analytics · Aula 10
+::o Ajusta a regressão logística (modelo linear generalizado com família binomial) para uma resposta binária (0/1 ou fator com 2 níveis). O modelo dá a probabilidade da segunda categoria.
+::q glm(FaixaPreco ~ Rooms + Distance, data = treino, family = binomial()); prob <- predict(modelo, teste, type = "response"); classe <- ifelse(prob >= 0.5, "Alto", "Baixo").
+::s glm(formula, data, family = binomial())
+::e
+data(mtcars)
+modelo <- glm(am ~ wt + hp, data = mtcars, family = binomial())
+round(coef(modelo), 4)
+prob <- predict(modelo, type = "response")
+table(previsto = ifelse(prob >= 0.5, 1, 0), real = mtcars$am)
+::r
+(Intercept)          wt          hp 
+    18.8663     -8.0835      0.0363 
+        real
+previsto  0  1
+       0 18  1
+       1  1 12
+::a Se a resposta for um fator, a probabilidade é da SEGUNDA categoria (levels). Na prática da aula, levels = c("Baixo", "Alto") → probabilidade de "Alto".
+::v predict() | lm() | C:Regressão logística | C:Matriz de confusão e métricas de classificação
+@@ rpart() e rpart.plot()
+::k rpart, rpart.plot
+::f Big Data Analytics · Aula 10
+::o rpart() treina uma árvore de decisão (CART) para classificação (method = "class") ou regressão (method = "anova"); rpart.plot() desenha a árvore. rpart.control() limita o crescimento (cp, maxdepth, minsplit).
+::q arvore <- rpart(Classe ~ ., data = treino, method = "class", control = rpart.control(maxdepth = 3)); predict(arvore, teste, type = "class").
+::s rpart(formula, data, method = "class", control = rpart.control(cp = 0.01, maxdepth = 30, minsplit = 20))
+::p cp | parâmetro de complexidade: ganho mínimo para dividir (maior = árvore menor).
+::p maxdepth | profundidade máxima.
+::p minsplit | número mínimo de observações num nó para tentar dividir.
+::e
+library(rpart)
+data(iris)
+arvore <- rpart(Species ~ ., data = iris, method = "class", control = rpart.control(maxdepth = 2))
+arvore
+table(previsto = predict(arvore, iris, type = "class"), real = iris$Species)
+::r
+n= 150 
+
+node), split, n, loss, yval, (yprob)
+      * denotes terminal node
+
+1) root 150 100 setosa (0.33333333 0.33333333 0.33333333)  
+  2) Petal.Length< 2.45 50   0 setosa (1.00000000 0.00000000 0.00000000) *
+  3) Petal.Length>=2.45 100  50 versicolor (0.00000000 0.50000000 0.50000000)  
+    6) Petal.Width< 1.75 54   5 versicolor (0.00000000 0.90740741 0.09259259) *
+    7) Petal.Width>=1.75 46   1 virginica (0.00000000 0.02173913 0.97826087) *
+            real
+previsto     setosa versicolor virginica
+  setosa         50          0         0
+  versicolor      0         49         5
+  virginica       0          1        45
+::a Para desenhar: library(rpart.plot); rpart.plot(arvore, type = 2, extra = 104). O rpart vem com o R; o rpart.plot precisa ser instalado.
+::v randomForest() e importance() | predict() | C:Árvore de decisão
+@@ randomForest() e importance()
+::k randomForest
+::f Big Data Analytics · Aulas 10 e 14
+::o Treina uma Random Forest (muitas árvores com amostras e atributos sorteados) e combina as previsões por voto (classificação) ou média (regressão). importance() mede a contribuição de cada atributo.
+::q rf <- randomForest(Classe ~ ., data = treino, ntree = 200, importance = TRUE); predict(rf, teste); importance(rf, type = 2).
+::s randomForest(formula, data, ntree = 500, mtry, importance = FALSE)
+::p ntree | número de árvores.
+::p mtry | número de atributos sorteados em cada divisão.
+::p importance | TRUE calcula a importância dos atributos.
+::e
+library(randomForest)
+set.seed(123)
+data(iris)
+rf <- randomForest(Species ~ ., data = iris, ntree = 200, importance = TRUE)
+rf
+round(importance(rf, type = 2), 2)
+::r
+Call:
+ randomForest(formula = Species ~ ., data = iris, ntree = 200,      importance = TRUE) 
+               Type of random forest: classification
+                     Number of trees: 200
+No. of variables tried at each split: 2
+
+        OOB estimate of  error rate: 5.33%
+Confusion matrix:
+           setosa versicolor virginica class.error
+setosa         50          0         0        0.00
+versicolor      0         46         4        0.08
+virginica       0          4        46        0.08
+             MeanDecreaseGini
+Sepal.Length            10.61
+Sepal.Width              1.81
+Petal.Length            41.82
+Petal.Width             44.98
+::a O "OOB estimate of error rate" é o erro estimado nas observações que cada árvore NÃO viu (out-of-bag): uma validação embutida.
+::v rpart() e rpart.plot() | predict() | C:Random Forest
+@@ knn() (class)
+::k class
+::f Big Data Analytics · Aula 10
+::o Classifica cada linha de test pela classe mais frequente entre os k vizinhos mais próximos (distância euclidiana) em train. Não há "modelo": a função já devolve as previsões.
+::q prev <- knn(train = x_treino, test = x_teste, cl = treino$Classe, k = 7), com atributos padronizados.
+::s class::knn(train, test, cl, k = 1)
+::p train, test | matrizes ou data frames numéricos (de preferência padronizados).
+::p cl | fator com as classes do treino.
+::p k | número de vizinhos (ímpar evita empates).
+::e
+library(class)
+data(iris)
+set.seed(1)
+i <- sample(1:150, 100)
+x <- scale(iris[, 1:4])
+prev <- knn(train = x[i, ], test = x[-i, ], cl = iris$Species[i], k = 5)
+table(previsto = prev, real = iris$Species[-i])
+mean(prev == iris$Species[-i])
+::r
+            real
+previsto     setosa versicolor virginica
+  setosa         16          0         0
+  versicolor      0         18         2
+  virginica       0          1        13
+[1] 0.94
+::a Padronize com os parâmetros do treino (na prática da aula: scale(teste, center = medias_treino, scale = desvios_treino)).
+::v scale() | dist() | C:k-vizinhos mais próximos (kNN)
+@@ neuralnet()
+::k neuralnet
+::f Big Data Analytics · Aula 10
+::o Treina uma rede neural (MLP) com retropropagação. hidden define os neurônios das camadas ocultas (c(4, 2) = duas camadas); act.fct, a ativação; linear.output = FALSE para classificação. compute() faz as previsões.
+::q modelo <- neuralnet(Alto ~ ., data = dados_mlp, hidden = c(4, 2), act.fct = "logistic", linear.output = FALSE, err.fct = "ce"); prob <- compute(modelo, x_teste)$net.result.
+::s neuralnet(formula, data, hidden = 1, act.fct = "logistic", linear.output = TRUE, err.fct = "sse", threshold = 0.01, stepmax = 1e5)
+::p hidden | vetor com o número de neurônios por camada oculta.
+::p linear.output | FALSE para classificação (aplica a ativação na saída).
+::p err.fct | "sse" (soma dos quadrados) ou "ce" (entropia cruzada, para 0/1).
+::e
+library(neuralnet)
+set.seed(123)
+d <- data.frame(x1 = c(0, 0, 1, 1), x2 = c(0, 1, 0, 1), y = c(0, 1, 1, 0))   # XOR
+rede <- neuralnet(y ~ x1 + x2, data = d, hidden = 2, act.fct = "logistic", linear.output = FALSE, stepmax = 1e6)
+round(compute(rede, d[, 1:2])$net.result, 3)
+::a A resposta precisa ser numérica (0/1): na aula, y_treino <- as.integer(treino$FaixaPreco == "Alto"). E as entradas devem estar padronizadas.
+::a O pacote neuralnet pode demorar a instalar e treinar aqui no navegador; no RStudio, instale com install.packages("neuralnet").
+::v scale() | C:Redes neurais: perceptron e MLP
+@@ kmeans()
+::k base (stats)
+::f Big Data Analytics · Aula 11
+::o Agrupa os dados em k grupos pelo algoritmo k-means. Devolve cluster (grupo de cada ponto), centers (centroides), tot.withinss (WCSS) e size. nstart roda várias inicializações e fica com a melhor.
+::q km <- kmeans(dados, centers = 3, nstart = 20); km$cluster; km$tot.withinss.
+::s kmeans(x, centers, iter.max = 10, nstart = 1)
+::p centers | número de grupos k (ou os centroides iniciais).
+::p nstart | número de inícios aleatórios (20 é um bom valor).
+::e
+set.seed(7)
+data(iris)
+km <- kmeans(scale(iris[, 1:4]), centers = 3, nstart = 20)
+km$size
+round(km$tot.withinss, 2)
+table(grupo = km$cluster, especie = iris$Species)
+::r
+[1] 53 47 50
+[1] 138.89
+     especie
+grupo setosa versicolor virginica
+    1      0         39        14
+    2      0         11        36
+    3     50          0         0
+::a Os números dos grupos (1, 2, 3) são arbitrários e podem mudar entre execuções: o que importa é quem ficou junto.
+::v dist() | silhouette() (cluster) | scale() | C:Agrupamento k-means
+@@ dist()
+::k base (stats)
+::f Big Data Analytics · Aulas 10 e 11
+::o Calcula a matriz de distâncias entre as linhas de uma matriz ou data frame: "euclidean" (padrão), "manhattan", "minkowski" (com p), entre outras. É a base do kNN, da silhueta e do agrupamento hierárquico.
+::q dist(dados) para a euclidiana; dist(dados, method = "manhattan") para a de Manhattan.
+::s dist(x, method = "euclidean", p = 2)
+::p method | "euclidean", "manhattan", "minkowski", "maximum"...
+::p p | expoente da distância de Minkowski.
+::e
+pontos <- rbind(A = c(1, 1), B = c(4, 5), C = c(1, 3))
+dist(pontos)
+dist(pontos, method = "manhattan")
+dist(pontos, method = "minkowski", p = 3)
+::r
+         A        B
+B 5.000000         
+C 2.000000 3.605551
+  A B
+B 7  
+C 2 5
+         A        B
+B 4.497941         
+C 2.000000 3.271066
+::a Padronize antes se os atributos estiverem em escalas diferentes: senão o de números maiores domina a distância.
+::v knn() (class) | silhouette() (cluster) | hclust()
+@@ silhouette() (cluster)
+::k cluster
+::f Big Data Analytics · Aula 11
+::o Calcula a silhueta de cada observação a partir dos grupos e da matriz de distâncias: de −1 (provavelmente no grupo errado) a 1 (bem agrupada). A média resume a qualidade do agrupamento.
+::q sil <- cluster::silhouette(km$cluster, dist(dados)); mean(sil[, "sil_width"]).
+::s cluster::silhouette(x, dist)
+::p x | vetor com o grupo de cada observação.
+::p dist | matriz de distâncias (dist()).
+::e
+library(cluster)
+set.seed(7)
+data(iris)
+x <- scale(iris[, 1:4])
+for (k in 2:4) {
+  km <- kmeans(x, centers = k, nstart = 20)
+  cat("k =", k, " silhueta média =", round(mean(silhouette(km$cluster, dist(x))[, "sil_width"]), 3), "\n")
+}
+::r
+k = 2  silhueta média = 0.582 
+k = 3  silhueta média = 0.46 
+k = 4  silhueta média = 0.384 
+::a Compare silhuetas médias para escolher k (junto com o gráfico do cotovelo).
+::v kmeans() | dist() | C:Agrupamento k-means
+@@ hclust()
+::k base (stats)
+::f Big Data Analytics · Aula 11
+::o Agrupamento hierárquico: junta as observações mais parecidas passo a passo, formando uma árvore (dendrograma). cutree() corta a árvore em k grupos.
+::q h <- hclust(dist(dados)); plot(h); cutree(h, k = 3).
+::s hclust(d, method = "complete") ;  cutree(arvore, k)
+::p d | matriz de distâncias.
+::p method | "complete", "average", "single", "ward.D2"...
+::e
+data(iris)
+h <- hclust(dist(scale(iris[, 1:4])), method = "ward.D2")
+table(grupo = cutree(h, k = 3), especie = iris$Species)
+::r
+     especie
+grupo setosa versicolor virginica
+    1     49          0         0
+    2      1         27         2
+    3      0         23        48
+::a O dendrograma (plot(h)) ajuda a escolher onde cortar: grandes "saltos" de altura indicam grupos bem separados.
+::v dist() | kmeans() | C:Agrupamento k-means
+@@ prcomp()
+::k base (stats)
+::f Big Data Analytics · Aula 11
+::o Análise de componentes principais. Com scale. = TRUE, padroniza os atributos. summary() mostra a variância explicada; $rotation, as cargas; $x, os escores (dados nos novos eixos).
+::q pca <- prcomp(X, scale. = TRUE); summary(pca); biplot(pca).
+::s prcomp(x, center = TRUE, scale. = FALSE)
+::p scale. | TRUE para padronizar (recomendado com atributos em escalas diferentes).
+::e
+data(iris)
+pca <- prcomp(iris[, 1:4], scale. = TRUE)
+round(summary(pca)$importance, 3)
+head(round(pca$x[, 1:2], 2), 3)
+::r
+                         PC1   PC2   PC3   PC4
+Standard deviation     1.708 0.956 0.383 0.144
+Proportion of Variance 0.730 0.229 0.037 0.005
+Cumulative Proportion  0.730 0.958 0.995 1.000
+       PC1   PC2
+[1,] -2.26 -0.48
+[2,] -2.07  0.67
+[3,] -2.36  0.34
+::a Repare no ponto em scale. (com ponto no final): escrever scale = TRUE não padroniza.
+::v scale() | cor() | C:Análise de componentes principais (PCA)
+@@ pairs()
+::k base (graphics)
+::f Big Data Analytics · Aula 5
+::o Matriz de gráficos de dispersão: um gráfico para cada par de variáveis numéricas. Com cores por grupo, mostra quais pares separam as classes.
+::q pairs(iris[, 1:4], col = cores[iris$Species], pch = 16).
+::s pairs(x, col, pch, main)
+::e
+data(iris)
+cores <- c("#D64B4B", "#27924A", "#3055D7")
+pairs(iris[, 1:4], col = cores[as.integer(iris$Species)], pch = 16, main = "Matriz de dispersão da íris")
+::a Com muitas variáveis, a matriz fica ilegível: escolha as mais relevantes ou use um mapa de calor da correlação.
+::v plot() | cor() | C:Análise exploratória de dados (EDA)
+
+@G Big Data no R: paralelismo e BigQuery | #48cae4 | Processar em paralelo com o pacote parallel, medir tempo, dividir em lotes e consultar o Google BigQuery a partir do R com o bigrquery. Material: Fundamentos de Big Data, Aulas 3 e 10, e Big Data Analytics, Aulas 13 e 14.
+@@ detectCores() e makeCluster()
+::k parallel
+::f Fundamentos de Big Data · Aula 3
+::o detectCores() informa quantos núcleos de processamento o computador tem; makeCluster(n) cria um cluster com n processos de trabalho para executar tarefas em paralelo.
+::q cl <- makeCluster(detectCores() − 1): usa todos os núcleos menos um, para não travar o computador.
+::s parallel::detectCores() ;  parallel::makeCluster(spec)
+::p spec | número de processos (workers) do cluster.
+::e
+library(parallel)
+n <- detectCores()
+n > 0
+cl <- makeCluster(2)
+length(cl)
+stopCluster(cl)
+::r
+[1] TRUE
+[1] 2
+::a Criar mais processos do que núcleos gera overhead: o sistema alterna entre tarefas e tudo pode ficar mais lento.
+::a O paralelismo do pacote parallel não funciona aqui no navegador (webR): rode no RStudio.
+::v parLapply() e stopCluster() | C:Computação distribuída e paralela
+@@ parLapply() e stopCluster()
+::k parallel
+::f Fundamentos de Big Data · Aula 3 · Big Data Analytics · Aula 14
+::o parLapply(cl, X, FUN) é a versão paralela do lapply(): distribui os elementos de X entre os processos do cluster. stopCluster(cl) encerra os processos no fim (sempre faça isso).
+::q resultados <- parLapply(cl, 1:10, minha_funcao). Objetos e pacotes usados pela função precisam ser enviados aos workers (clusterExport(), clusterEvalQ()).
+::s parLapply(cl, X, fun, ...) ;  stopCluster(cl)
+::e
+library(parallel)
+minha_funcao <- function(x) { Sys.sleep(0.5); x^2 }
+cl <- makeCluster(2)
+t_seq <- system.time(r1 <- lapply(1:4, minha_funcao))["elapsed"]
+t_par <- system.time(r2 <- parLapply(cl, 1:4, minha_funcao))["elapsed"]
+stopCluster(cl)
+identical(r1, r2)
+c(sequencial = round(t_seq), paralelo = round(t_par))
+::r
+[1] TRUE
+sequencial.elapsed   paralelo.elapsed 
+                 2                  1 
+::a Os tempos variam de computador para computador. O ganho só aparece quando cada tarefa é "pesada" o bastante para compensar o custo de distribuir.
+::v detectCores() e makeCluster() | lapply(), sapply(), tapply() e mapply() | system.time() | C:Computação distribuída e paralela
+@@ system.time()
+::k base
+::f Fundamentos de Big Data · Aula 3 · Big Data Analytics · Aulas 13 e 14
+::o Mede quanto tempo uma expressão leva para rodar. "elapsed" é o tempo de relógio; "user" e "system", o tempo de CPU. Útil para comparar sequencial × paralelo ou estratégias de processamento.
+::q system.time(resultado <- lapply(dados, f))["elapsed"]. A aula também usa Sys.time() antes e depois.
+::s system.time(expr)
+::e
+x <- runif(1e6)
+t1 <- system.time(s1 <- sum(x))
+t2 <- system.time({ s2 <- 0; for (v in x[1:1e5]) s2 <- s2 + v })
+c(vetorizado_rapido = t1["elapsed"] < 1, mesmo_resultado = all.equal(sum(x[1:1e5]), s2))
+::r
+vetorizado_rapido.elapsed           mesmo_resultado 
+                     TRUE                      TRUE 
+::a Tempos muito pequenos (milissegundos) são imprecisos: repita a operação várias vezes para comparar.
+::v Sys.Date() e Sys.time() | parLapply() e stopCluster() | C:Escalabilidade, processamento em lotes e speedup
+@@ split()
+::k base
+::f Big Data Analytics · Aula 13
+::o Divide um vetor ou data frame em grupos, devolvendo uma lista. Serve para processar em lotes (split por um índice de lote) ou por categoria (split por um fator).
+::q lotes <- split(dados, ceiling(seq_len(nrow(dados)) / 1e6)) divide em lotes de 1 milhão de linhas.
+::s split(x, f)
+::p f | fator ou vetor que define os grupos.
+::e
+x <- 1:10
+lotes <- split(x, ceiling(seq_along(x) / 4))
+lotes
+sapply(lotes, sum)
+split(iris$Sepal.Length, iris$Species)[["setosa"]][1:5]
+::r
+$`1`
+[1] 1 2 3 4
+
+$`2`
+[1] 5 6 7 8
+
+$`3`
+[1]  9 10
+
+ 1  2  3 
+10 26 19 
+[1] 5.1 4.9 4.7 4.6 5.0
+::a Para não estourar a memória, processe e descarte cada lote (processamento incremental); manter todos os lotes carregados não economiza nada.
+::v lapply(), sapply(), tapply() e mapply() | C:Escalabilidade, processamento em lotes e speedup
+@@ bq_project_query() e bq_table_download() (bigrquery)
+::k bigrquery
+::f Fundamentos de Big Data · Aula 10 · Big Data Analytics · Aula 14
+::o Funções do pacote bigrquery para usar o Google BigQuery a partir do R: bq_auth() autentica; bq_project_query(projeto, sql) envia a consulta e cria uma tabela temporária; bq_table_download() traz o resultado para um data frame; bq_table_upload() envia dados do R para uma tabela.
+::q project_id <- "seu-projeto"; tb <- bq_project_query(project_id, query); dados <- bq_table_download(tb).
+::s bq_project_query(x, query) ;  bq_table_download(x, n_max = Inf, page_size)
+::p x | ID do seu projeto no Google Cloud (o conjunto público não aceita consulta externa).
+::p query | texto com a consulta SQL (tabelas como `projeto.dataset.tabela`).
+::p n_max | máximo de linhas a baixar (útil para baixar em lotes).
+::e
+library(bigrquery)
+project_id <- "meu-projeto-123456"
+query <- "SELECT state, SUM(cases_total) AS total_casos
+          FROM `meu-projeto-123456.covidPrivado.casos`
+          GROUP BY state ORDER BY total_casos DESC"
+tb <- bq_project_query(project_id, query)    # abre o navegador para autenticar na 1ª vez
+resultado <- bq_table_download(tb)
+head(resultado)
+::a Precisa de internet, de uma conta Google e de um projeto no BigQuery (o sandbox é grátis): só funciona no RStudio, não aqui no navegador.
+::a Aula 14: consulta de 3 milhões de registros baixados em 3 lotes de 1 milhão; depois da limpeza, envio de 100 mil registros processados de volta com bq_table_upload().
+::v Nome de tabela no BigQuery (`projeto.dataset.tabela`) | GROUP BY | C:BigQuery e Power BI
