@@ -46,6 +46,16 @@ saída esperada
 
 Fórmulas, exemplos do dia a dia e as historinhas ilustradas das fórmulas (`::pic`) ficam em `scripts/fontes/extras_conceitos.txt`; os símbolos em `scripts/fontes/simbolos.txt`; as animações "No dia a dia" de cada conceito em `scripts/fontes/cenas.txt` (o formato está explicado no topo de cada arquivo).
 
+Arquivos por disciplina (o gerador junta todos, na ordem em que aparecem no menu):
+
+| Disciplina | Conceitos | Comandos | Problemas | Glossário | Extras / cenas |
+|---|---|---|---|---|---|
+| Programação, Linguagem R, Banco de Dados, Estatística Descritiva | `conc.txt` | `rcmd.txt`, `qcmd.txt` | `rprob.txt`, `qprob.txt` | `glos.txt` | `extras_conceitos.txt`, `cenas.txt` |
+| Análise Estatística para Data Science | `conc_mod2.out.txt` | `rcmd_mod2.out.txt` | `rprob_mod2.out.txt` | `glos_mod2.txt` | idem |
+| Várias populações, Tópicos de Amostragem, Fundamentos de Big Data, Big Data Analytics | `conc_mod3.txt`, `conc_amostragem.txt`, `conc_bigdata.txt` | `rcmd_mod3.txt`, `qcmd_mod3.txt` | `rprob_mod3.txt` | `glos_mod3.txt` | `extras_mod3.txt`, `cenas_mod3.txt` |
+
+As figuras interativas ("Mexa e veja") ficam em `lib/widgets.js`; cada conceito aponta para uma delas com `::w nome`.
+
 Depois de editar, rode:
 
 ```bash
